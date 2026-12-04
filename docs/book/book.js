@@ -626,7 +626,15 @@ window.algjaRunner = (function () {
         layout.autosize = true;
         delete layout.width;                 // 창 너비에 맞춘다
         window.Plotly.newPlot(div, spec.data || [], layout,
-                              { responsive: true, displaylogo: false });
+                              { responsive: true, displaylogo: false })
+          .then(function () {
+            // 애니메이션(animate_transform 등)의 프레임을 등록해야 슬라이더·
+            // Play 가 동작한다. to_json 에는 들어 있지만 newPlot 은 data·layout
+            // 만 받으므로 따로 넣어 준다.
+            if (spec.frames && spec.frames.length) {
+              window.Plotly.addFrames(div, spec.frames);
+            }
+          });
       });
     }).catch(function (e) {
       append('err', (e.message || e) + '\n');
