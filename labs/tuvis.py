@@ -636,7 +636,7 @@ def transform(A, P):
 
 def animate_transform(A, shape=None, steps=30, xlim=(-4, 4), ylim=(-4, 4),
                       grid_n=3, grid_color='steelblue', fill_color='crimson',
-                      title='', duration=60):
+                      title='', duration=60, vectors=None):
     """항등변환에서 2x2 행렬 A까지 서서히 변해 가는 과정을 보여 준다.
 
         fig = animate_transform([[1, 1], [0, 1]], UNIT_SQUARE)
@@ -647,11 +647,20 @@ def animate_transform(A, shape=None, steps=30, xlim=(-4, 4), ylim=(-4, 4),
     하나에 담으므로 상태가 그림 안에 직렬화되고, 노트북·웹 어디서나 그대로
     동작한다(ipywidgets 같은 살아 있는 커널이 필요 없다). 지면에는 변환이
     끝난 마지막 상태(t=1)가 실린다.
+
+    vectors 에 벡터들을 주면 각 벡터도 v -> M(t)v 로 함께 변형된다. 벡터의
+    처음 방향을 지나는 옅은 점선('집 직선')을 깔아 두므로, 고유벡터는 그
+    직선 위에 그대로 남고(길이만 변함) 다른 벡터는 직선을 벗어나는 것이
+    한눈에 보인다. 고유벡터를 눈으로 확인할 때 쓴다(9장).
+
+        A = [[3, 1], [0, 2]]
+        fig = animate_transform(A, vectors=[[1, 0], [-1, 1], [1, 1.5]])
     """
     A = np.asarray(A, dtype=float)
     if A.shape != (2, 2):
         raise ValueError('animate_transform 은 2x2 행렬만 지원한다')
     shape = UNIT_SQUARE if shape is None else np.asarray(shape, dtype=float)
+    vecs = None if vectors is None else np.atleast_2d(np.asarray(vectors, float))
     Id = np.eye(2)
     ts = np.linspace(0.0, 1.0, steps)
 
@@ -661,9 +670,17 @@ def animate_transform(A, shape=None, steps=30, xlim=(-4, 4), ylim=(-4, 4),
         base = len(scratch.data)
         draw_grid(sax, M, n=grid_n, color=grid_color)
         draw_polygon(sax, transform(M, shape), color=fill_color, alpha=0.5)
+        if vecs is not None:                  # 함께 변형되는 벡터들
+            for j, v in enumerate(vecs):
+                draw_vector(sax, M @ v, color=PALETTE[j % len(PALETTE)])
         return list(scratch.data[base:])
 
     fig, ax = new_axes(xlim=xlim, ylim=ylim, title=title)
+    if vecs is not None:                      # 고정 배경: 각 벡터의 '집 직선'
+        D = max(abs(xlim[0]), abs(xlim[1]), abs(ylim[0]), abs(ylim[1]))
+        for v in vecs:
+            u = v / (np.linalg.norm(v) or 1.0)
+            draw_line(ax, -D * u, D * u, color='lightgray', linestyle='--')
     n_bg = len(fig.data)
     for tr in content(A):                 # 처음 화면·지면은 변환이 끝난 상태
         ax.add_trace(tr)

@@ -463,6 +463,19 @@ fig.show()</code></pre>
 <div class="listing-caption">코드 7.9: 여섯 가지 기본 변환을 한 화면에 비교하기</div></p>
 <div class="listing-caption">코드 7.10: 변환을 반복하면 넓이 배율도 거듭제곱된다</div>
 <div class="center"><img class="tikz" src="img/ch07/fig08.svg" alt="figure"></div>
+<h3>변환이 일어나는 과정 보기</h3>
+<p>위 표와 그림은 변환 전후를 나란히 놓은 것이다. 변환이 <strong>일어나는 과정</strong>도 슬라이더로 돌려 볼 수 있다. <code>animate_transform</code>은 항등변환에서 \(\mm{A}\)까지 \(\mm{M}(t) = (1-t)\Id + t\mm{A}\)로 격자와 도형을 연속적으로 바꿔 준다.</p>
+<p><pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+# 전단: det = 1 이라 넓이가 보존되는 것을 눈으로 확인한다
+A = np.array([[1., 1.2],
+              [0., 1.]])
+fig = animate_transform(A, UNIT_SQUARE)
+fig.show()</code></pre>
+<div class="listing-caption">코드 7.11: 전단이 일어나는 과정  —  넓이는 그대로다</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig09.svg" alt="figure"></div>
+<p>슬라이더를 끌면 정사각형이 평행사변형으로 기울어지지만 <strong>칠해진 넓이는 변하지 않는다</strong>(\(\det=1\)). 회전도 마찬가지다. 반대로 대각행렬 \(\diag(1.8,\,0.8)\)을 넣으면 가로로 늘고 세로로 줄며 넓이가 \(\det=1.44\)배가 된다. 행렬식이 곧 넓이의 배율임을 과정으로 확인하는 셈이다.</p>
 <h3>행렬식으로 변환을 읽어 내기</h3>
 <p>행렬식 하나로 변환의 성격을 상당 부분 알 수 있다.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 행렬식</th><th> 변환의 성격</th></tr><tr><td>\(\det = 1\)</td><td>넓이와 방향을 모두 보존 (회전, 전단)</td></tr><tr><td>\(\det = -1\)</td><td>넓이는 보존하되 뒤집음 (반사)</td></tr><tr><td>\(\abs{\det} > 1\)</td><td>도형이 커진다</td></tr><tr><td>\(0 < \abs{\det} < 1\)</td><td>도형이 작아진다</td></tr><tr><td>\(\det = 0\)</td><td>차원이 무너진다 (역행렬 없음)</td></tr><tr><td>\(\det < 0\)</td><td>방향이 뒤집힌다</td></tr></table></div></div>
@@ -495,7 +508,7 @@ A^1: det = 1.04000, det(A)^1 = 1.04000
 A^2: det = 1.08160, det(A)^2 = 1.08160
 A^3: det = 1.12486, det(A)^3 = 1.12486
 A^4: det = 1.16986, det(A)^4 = 1.16986</pre>
-<div class="center"><img class="tikz" src="img/ch07/fig09.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch07/fig10.svg" alt="figure"></div>
 <div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">행렬식은 어디에 쓰이는가</span><p>행렬식은 이론적으로는 매우 중요하지만, 실무에서 직접 계산할 일은 생각보다 적다. 크기가 큰 행렬에서는 값이 지나치게 커지거나 작아져 부동소수점으로 표현하기 어려워지기 때문이다(\(100\times100\) 행렬의 행렬식은 흔히 \(10^{\pm100}\) 수준이 된다).</p>
 <p>그래서 실무에서는 "가역인가"를 판단할 때 행렬식 대신 <strong>조건수</strong>(<code>np.linalg.cond</code>)나 <strong>랭크</strong>(<code>np.linalg.matrix_rank</code>)를 쓴다. 그럼에도 행렬식을 배우는 이유는 다음과 같다.
 <ul>
@@ -574,7 +587,7 @@ for ax, t in zip(axes, [2.0, 1.0, 0.0, -1.0, -2.0]):
     draw_vector(ax, A[:, 1], color='navy', width=0.015)
     ax.set_title(f't={t}, det={np.linalg.det(A):.1f}', fontsize=9)
 fig.show()</code></pre>
-<div class="center"><img class="tikz" src="img/ch07/fig10.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch07/fig11.svg" alt="figure"></div>
 <p>\(t=0\)일 때 두 열벡터가 완전히 겹쳐 도형이 선분으로 찌부러진다. 그 전후로 행렬식의 부호도 바뀌는데, 이는 두 벡터의 좌우 관계가 뒤바뀌었기 때문이다.</li>
 <li><strong>회전은 넓이를 바꾸지 않는다.</strong> 여러 각도의 회전행렬에 대해 행렬식이 언제나 1인지 확인하고, 도형을 실제로 회전시켜 보시오.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -594,7 +607,7 @@ for deg in range(0, 360, 45):
 fig.show()
 
 print([round(np.linalg.det(rot(d)), 12) for d in range(0, 360, 45)])</code></pre>
-<div class="center"><img class="tikz" src="img/ch07/fig11.svg" alt="figure"></div></li>
+<div class="center"><img class="tikz" src="img/ch07/fig12.svg" alt="figure"></div></li>
 <li><strong>\(4\times4\) 이상에서 알고리즘의 차이를 체감하자.</strong> 여인자 전개와 소거법의 실행 시간을 비교하시오.
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 import time
