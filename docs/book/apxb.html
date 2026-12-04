@@ -115,13 +115,13 @@ for ax, M in zip(axs, [np.eye(2), A, A @ A]):
     draw_polygon(ax, transform(M, UNIT_SQUARE))
 fig.show()</code></pre>
 <div class="listing-caption">코드 B.1: 세 칸을 나란히 놓고 변환을 비교하기</div></p>
-<div class="center"><p>&gt;!</p></div>
+<div class="center"></div>
 <p>행렬 자체를 색으로 들여다볼 때는 히트맵 캔버스를 쓴다. <code>show_matrix</code>와 짝을 이룬다.</p>
 <pre class="line-numbers"><code class="language-python">fig, axs = new_matrix_axes(ncols=2)
 show_matrix(axs[0], A, title='A')
 show_matrix(axs[1], A @ A, title='A A')
 fig.show()</code></pre>
-<div class="center"><p>&gt;!</p></div>
+<div class="center"></div>
 <h2 id="sec3">전체 소스</h2>
 <div class="filecode-wrap"><div class="file-label">tuvis.py</div><pre class="filecode"><code class="language-python">"""tuvis.py — 『알짜 선형대수』 시각화 도구
 
@@ -177,6 +177,13 @@ PALETTE = ['crimson', 'royalblue', 'seagreen', 'darkorange',
 UNIT_SQUARE = np.array([[0., 0.], [1., 0.], [1., 1.], [0., 1.]])
 UNIT_CUBE = np.array([[x, y, z] for x in (0., 1.)
                       for y in (0., 1.) for z in (0., 1.)])
+
+# 3차원 솔리드(화살촉·상자 등)에 입체감을 주는 조명. 평면 단색보다 모양이
+# 훨씬 잘 읽힌다. 2차원(z=0 평면, 위에서 수직으로 내려다봄)에서는 면 법선이
+# 빛을 정면으로 받아 결과적으로 단색처럼 보이므로 그림이 달라지지 않는다.
+_LIGHT = dict(ambient=0.55, diffuse=0.8, specular=0.18, roughness=0.5,
+              fresnel=0.1)
+_LIGHTPOS = dict(x=120, y=180, z=260)
 
 
 # ================================================================ 칸(panel)
@@ -295,7 +302,10 @@ def _scene_grid(kind, nrows, ncols, titles, xlim, ylim, zlim,
                 sc = dict(xaxis=dict(range=list(xlim), title=labels[0]),
                           yaxis=dict(range=list(ylim), title=labels[1]),
                           zaxis=dict(range=list(zlim), title=labels[2]),
-                          aspectmode='cube')
+                          aspectmode='cube',
+                          # 살짝 들어 올린 등각 시점 — 첫 화면이 바로 읽힌다
+                          # (setCam 을 부르면 그 값이 이 기본값을 덮어쓴다)
+                          camera=dict(eye=dict(x=1.45, y=1.45, z=1.15)))
             fig.update_layout(**{_scene(i): sc})
     fig.update_layout(title=title,
                       width=width or 380 * ncols + 40,
@@ -438,6 +448,7 @@ def draw_vec3d(fig, v, color='crimson', start_from=None, alpha=1.0, label=None,
         if cx is not None:
             fig.add_trace(go.Mesh3d(x=cx, y=cy, z=cz, i=ci, j=cj, k=ck,
                                     color=color, opacity=alpha, showlegend=False,
+                                    lighting=_LIGHT, lightposition=_LIGHTPOS,
                                     meta='head'))
     if label is not None:
         m = s + v / 2
@@ -591,6 +602,7 @@ def draw_line(fig, p1, p2, kind='segment', color='steelblue', alpha=0.9,
         if cx is not None:
             fig.add_trace(go.Mesh3d(x=cx, y=cy, z=cz, i=ci, j=cj, k=ck,
                                     color=color, opacity=alpha, showlegend=False,
+                                    lighting=_LIGHT, lightposition=_LIGHTPOS,
                                     meta='head'))
     if label is not None:
         m = (a + b) / 2
@@ -745,6 +757,65 @@ def transform(A, P):
     return (np.asarray(A, dtype=float) @ np.asarray(P, dtype=float).T).T
 
 
+# ================================================================ 애니메이션
+
+def animate_transform(A, shape=None, steps=30, xlim=(-4, 4), ylim=(-4, 4),
+                      grid_n=3, grid_color='steelblue', fill_color='crimson',
+                      title='', duration=60):
+    """항등변환에서 2x2 행렬 A까지 서서히 변해 가는 과정을 보여 준다.
+
+        fig = animate_transform([[1, 1], [0, 1]], UNIT_SQUARE)
+        fig.show()
+
+    M(t) = (1-t) I + t A 로 중간 단계를 만든다. 슬라이더를 끌거나 Play 를
+    누르면 격자와 도형이 변형되는 모습이 이어진다. plotly의 frames 로 그림
+    하나에 담으므로 상태가 그림 안에 직렬화되고, 노트북·웹 어디서나 그대로
+    동작한다(ipywidgets 같은 살아 있는 커널이 필요 없다). 지면에는 변환이
+    끝난 마지막 상태(t=1)가 실린다.
+    """
+    A = np.asarray(A, dtype=float)
+    if A.shape != (2, 2):
+        raise ValueError('animate_transform 은 2x2 행렬만 지원한다')
+    shape = UNIT_SQUARE if shape is None else np.asarray(shape, dtype=float)
+    Id = np.eye(2)
+    ts = np.linspace(0.0, 1.0, steps)
+
+    def content(M):
+        """배경(격자·축)을 뺀, t에 따라 변하는 도형들만 뽑아 온다."""
+        scratch, sax = new_axes(xlim=xlim, ylim=ylim)
+        base = len(scratch.data)
+        draw_grid(sax, M, n=grid_n, color=grid_color)
+        draw_polygon(sax, transform(M, shape), color=fill_color, alpha=0.5)
+        return list(scratch.data[base:])
+
+    fig, ax = new_axes(xlim=xlim, ylim=ylim, title=title)
+    n_bg = len(fig.data)
+    for tr in content(A):                 # 처음 화면·지면은 변환이 끝난 상태
+        ax.add_trace(tr)
+    idx = list(range(n_bg, len(fig.data)))
+
+    fig.frames = [go.Frame(name=f'{k}', traces=idx,
+                           data=content((1 - t) * Id + t * A))
+                  for k, t in enumerate(ts)]
+
+    sl_steps = [dict(method='animate', label=f'{t:.2f}',
+                     args=[[f'{k}'], dict(mode='immediate',
+                                          frame=dict(duration=0, redraw=True),
+                                          transition=dict(duration=0))])
+                for k, t in enumerate(ts)]
+    play = dict(type='buttons', showactive=False, x=0.08, y=0,
+                xanchor='right', yanchor='top', pad=dict(t=6),
+                buttons=[dict(label='Play', method='animate',
+                              args=[None, dict(fromcurrent=True,
+                                   frame=dict(duration=duration, redraw=True),
+                                   transition=dict(duration=0))])])
+    fig.update_layout(
+        updatemenus=[play],
+        sliders=[dict(active=steps - 1, x=0.12, len=0.82, y=0,
+                      currentvalue=dict(prefix='t = '), steps=sl_steps)])
+    return fig
+
+
 def show_matrix(ax, A, fmt='{:.2f}', cmap='RdBu_r', title=None,
                 xticks=None, yticks=None):
     """행렬을 색상 격자(히트맵)로 보여 준다.
@@ -808,7 +879,8 @@ def draw_aabb(fig, min_pt, max_pt, color='seagreen', alpha=0.2):
                   [hi[0], hi[1], hi[2]], [lo[0], hi[1], hi[2]]])
     i, j, k = _box_faces()
     fig.add_trace(go.Mesh3d(x=V[:, 0], y=V[:, 1], z=V[:, 2], i=i, j=j, k=k,
-                            color=color, opacity=alpha, showlegend=False))
+                            color=color, opacity=alpha, showlegend=False,
+                            lighting=_LIGHT, lightposition=_LIGHTPOS))
     return fig
 
 
@@ -822,7 +894,8 @@ def draw_obb(fig, center, half_extents, rotation, color='darkorange', alpha=0.2)
     V = np.array([c + R @ (s * h) for s in signs])
     i, j, k = _box_faces()
     fig.add_trace(go.Mesh3d(x=V[:, 0], y=V[:, 1], z=V[:, 2], i=i, j=j, k=k,
-                            color=color, opacity=alpha, showlegend=False))
+                            color=color, opacity=alpha, showlegend=False,
+                            lighting=_LIGHT, lightposition=_LIGHTPOS))
     for idx, col in enumerate(('crimson', 'seagreen', 'royalblue')):
         draw_vec3d(fig, R[:, idx] * h[idx], color=col, start_from=c)
     return fig</code></pre></div>
@@ -904,26 +977,14 @@ print('A @ v   :', A @ v)</code></pre>
 <li><code>draw_ellipse(ax, A)</code>  —  행렬 \(\mm{A}\)가 단위원을 보내는 타원을 그린다 (11장)</li>
 <li><code>draw_eigen(ax, A)</code>  —  고유벡터를 고유값 크기만큼의 화살표로 그린다 (9장)</li>
 <li><code>draw_span(ax, vs)</code>  —  주어진 벡터들이 생성하는 직선이나 평면을 표시한다 (8장)</li>
-<li><code>animate_transform(A, steps)</code>  —  항등변환에서 \(\mm{A}\)까지 서서히 변해 가는 여러 장의 그림을 만든다</li>
 </ul>
-<p>마지막 항목은 특히 유용하다. \(\mm{M}(t) = (1-t)\Id + t\mm{A}\)로 중간 단계를 만들면 변환이 일어나는 과정을 연속적으로 볼 수 있다.</p>
+<p>변환이 일어나는 과정을 눈으로 따라가고 싶을 때가 많다. 이를 위한 <code>animate_transform(A, shape)</code>은 이미 모듈에 들어 있다. \(\mm{M}(t) = (1-t)\Id + t\mm{A}\)로 중간 단계를 만들어, 슬라이더를 끌거나 Play를 누르면 항등변환에서 \(\mm{A}\)까지 격자와 도형이 변해 가는 모습을 볼 수 있다. 그림의 상태가 그림 안에 담기므로 노트북과 웹에서 그대로 돌아간다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
 
-def animate_transform(A, shape, steps=5):
-    # 항등변환에서 A까지 서서히 변해 가는 모습을 한 줄로 늘어놓는다
-    fig, axs = new_axes(xlim=(-3, 3), ylim=(-3, 3), ncols=steps)
-    for k, ax in enumerate(axs):
-        t = k / (steps - 1)
-        M = (1 - t) * np.eye(2) + t * np.asarray(A, float)
-        draw_grid(ax, M, n=2, color='lightsteelblue')
-        draw_polygon(ax, transform(M, shape), color='crimson', alpha=0.5)
-        ax.set_title(f't = {t:.2f}')
-    return fig
-
+# 90도 회전으로 변해 가는 과정을 슬라이더로 넘겨 본다
 fig = animate_transform([[0., -1.], [1., 0.]], UNIT_SQUARE)
 fig.show()</code></pre>
-<div class="center"><p>&gt;!</p></div>
 <div class="pager-row"><a class="pager prev" href="apxa.html">&larr; 부록 A</a><a class="pager next" href="apxc.html">부록 C &rarr;</a></div>
 </main>
 </div>

@@ -17,7 +17,10 @@
         io.unobserve(e.target);
       }
     });
-  }, { threshold: 0.08, rootMargin: '0px 0px -5% 0px' });
+    // threshold 0: 요소가 조금이라도 보이면 드러낸다. (고정값을 쓰면 뷰포트보다
+    // 훨씬 큰 블록 — 예: 부록 B의 전체 소스 — 은 가시 비율이 그 값에 못 미쳐
+    // 영영 드러나지 않는다)
+  }, { threshold: 0, rootMargin: '0px 0px -5% 0px' });
   targets.forEach(function (el) { io.observe(el); });
 })();
 

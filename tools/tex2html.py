@@ -452,6 +452,14 @@ def inline(ch, s):
                 out.append(f'<span class="chipdemo" style="background:{hexmap.get(colr, "#888")}">'
                            + inline(ch, txt) + "</span> <strong>" + inline(ch, ttl) + "</strong>")
                 continue
+            if cmd == "resizebox":
+                # \resizebox{폭}{높이}{내용} — 크기 인자 둘만 버리고 내용 그룹은
+                # 기존 처리에 그대로 넘긴다(그 안의 tikzpicture 가 img 로 바뀐다).
+                # (폭 인자의 \ifdim\width>\linewidth 의 '>' 와 높이 '{!}' 의 '!' 가
+                #  본문에 '>!' 로 새어 나오던 문제를 막는다)
+                if i < n and s[i] == "{": _, i = grab_group(s, i)
+                if i < n and s[i] == "{": _, i = grab_group(s, i)
+                continue
             unknown.add(cmd)
             # swallow a single brace group if present, render its content
             if i < n and s[i] == "{":

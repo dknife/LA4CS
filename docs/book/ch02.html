@@ -594,7 +594,7 @@ fig, ax = new_axes(xlim=(-1, 5), ylim=(-1, 5))
 draw_vector(ax, [3, 2], label='v')
 fig.show()</code></pre>
 <div class="listing-caption">코드 2.15: <code>tuvis</code>로 다시 그린 1장의 그림</div></p>
-<div class="center"><p>&gt;!<img class="tikz" src="img/ch02/fig04.svg" alt="figure"></p></div>
+<div class="center"><img class="tikz" src="img/ch02/fig04.svg" alt="figure"></div>
 <p>1장에서 여덟 줄이었던 코드가 두 줄이 되었다. 앞으로 모든 예제는 이 형태로 시작한다. 그림이 뜨면 마우스로 끌어 옮기고 휠을 굴려 확대해 보자.</p>
 <p><strong>평면 그림은 돌아가지 않는다.</strong> 속은 3차원이지만 위에서 내려다보는 시점으로 고정해 두었기 때문이다(<code>dragmode='pan'</code>). 좌표평면이 비스듬히 기울면 각도와 길이가 왜곡되어 보여서 오히려 방해가 된다. 마우스로 돌려 보는 것은 <code>new_axes3d()</code>로 만든 3차원 그림에서 하면 된다.</p>
 <h3>맛보기  —  격자를 변형해 보기</h3>
@@ -638,7 +638,7 @@ fig, ax = new_axes3d()    # 3차원 — 나머지 코드는 그대로</code></pr
 <pre class="line-numbers"><code class="language-python">fig, axs = new_axes(ncols=3, titles=['before', 'A', 'A A'])
 draw_grid(axs[0]); draw_grid(axs[1], A); draw_grid(axs[2], A @ A)
 fig.show()</code></pre>
-<div class="center"><p>&gt;!<img class="tikz" src="img/ch02/fig06.svg" alt="figure"></p></div>
+<div class="center"><img class="tikz" src="img/ch02/fig06.svg" alt="figure"></div>
 <div class="box note"><span class="chip">잠깐</span><span class="box-title">그림을 파일로 저장하려면</span><p>대화형 그림은 화면에서 돌려 보는 것이고, 보고서나 인쇄물에는 정지 화면이 필요하다. <code>write_image</code>를 쓰면 된다.</p>
 <pre class="line-numbers"><code class="language-python">fig.write_image('figure.png', scale=2)    # pip install kaleido 가 한 번 필요</code></pre>
 <p>이 책의 지면에 실린 3차원 도판도 모두 이렇게 저장한 것이다. 화면에서 마음에 드는 각도로 돌린 다음 저장하면 되고, 각도를 코드로 지정하고 싶다면 <code>setCam(ax, (1.5, 1.2, 0.9))</code>처럼 카메라의 위치를 직접 준다.</p></div>
@@ -696,7 +696,7 @@ draw_polygon(ax, P, color='skyblue', alpha=0.3)
 draw_vectors(ax, P, labels=['a', 'b', 'c'])
 draw_points(ax, P, color='black', s=25)
 fig.show()</code></pre>
-<div class="center"><p>&gt;!<img class="tikz" src="img/ch02/fig07.svg" alt="figure"></p></div></li>
+<div class="center"><img class="tikz" src="img/ch02/fig07.svg" alt="figure"></div></li>
 <li><strong>행렬을 그림으로 보자.</strong> \(5 \times 5\) 크기의 무작위 행렬을 만들고 <code>show_matrix()</code>로 표시한 뒤, 그 행렬과 자기 자신의 전치를 나란히 비교하시오.
 <pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
@@ -708,7 +708,7 @@ fig, (ax1, ax2) = new_matrix_axes(ncols=2)
 show_matrix(ax1, M, title='M')
 show_matrix(ax2, M.T, title='M.T')
 fig.show()</code></pre>
-<div class="center"><p>&gt;!<img class="tikz" src="img/ch02/fig08.svg" alt="figure"></p></div>
+<div class="center"><img class="tikz" src="img/ch02/fig08.svg" alt="figure"></div>
 <p>두 그림은 대각선을 기준으로 서로 뒤집힌 모양이다. 전치가 무엇을 하는 연산인지 숫자를 보지 않고도 알 수 있다.</li>
 <li><strong>벡터화의 위력을 직접 재어 보자.</strong> 원소 100만 개짜리 배열의 모든 값에 \(\sin\)을 적용하는 작업을, 반복문과 벡터화로 각각 수행하고 시간을 비교하시오.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np

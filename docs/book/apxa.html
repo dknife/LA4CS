@@ -81,7 +81,7 @@
 </div>
 <div class="nav-part">부록</div>
 <div class="nav-ch current"><a class="nav-ch-link" href="apxa.html"><span class="nav-num">A</span> 실습 환경 준비</a>
-<div class="nav-secs"><a class="nav-sec" href="apxa.html#sec1">구글 코랩 (권장)</a><a class="nav-sec" href="apxa.html#sec2">내 컴퓨터에 설치하기</a><a class="nav-sec" href="apxa.html#sec3">자주 만나는 문제</a></div>
+<div class="nav-secs"><a class="nav-sec" href="apxa.html#sec1">웹북: 설치 없이 바로 (권장)</a><a class="nav-sec" href="apxa.html#sec2">실습 번들: 내 컴퓨터에서 고치며 하기</a><a class="nav-sec" href="apxa.html#sec3">맨바닥부터 직접 설치하기</a><a class="nav-sec" href="apxa.html#sec4">자주 만나는 문제</a></div>
 </div>
 <div class="nav-ch"><a class="nav-ch-link" href="apxb.html"><span class="nav-num">B</span> 시각화 모듈 전체 소스</a>
 </div>
@@ -93,31 +93,26 @@
   <div class="ch-label">APPENDIX A</div>
   <h1>실습 환경 준비</h1>
 </div>
-<p>이 책의 모든 예제는 <strong>넘파이</strong>와 <strong>맷플롯립</strong>만 있으면 실행된다. 가장 쉬운 방법은 설치가 필요 없는 구글 코랩이고, 내 컴퓨터에 직접 갖추고 싶다면 파이썬과 두 패키지를 설치하면 된다.</p>
-<h2 id="sec1">구글 코랩 (권장)</h2>
-<ol>
-<li>브라우저에서 <code>colab.research.google.com</code>에 접속한다.</li>
-<li>구글 계정으로 로그인한 뒤 [새 노트]를 선택한다.</li>
-<li>코드 셀에 예제를 입력하고 <code>Shift + Enter</code>로 실행한다.</li>
-</ol>
-<p>넘파이·맷플롯립·plotly가 이미 설치되어 있으므로 바로 시작할 수 있다. 버전은 다음으로 확인한다.</p>
-<pre class="line-numbers"><code class="language-python">import numpy as np
-import plotly
-print(np.__version__, plotly.__version__)</code></pre>
-<h3><code>tuvis.py</code> 만들기</h3>
-<p>2장에서 만든 시각화 모듈은 코랩에서 다음과 같이 저장한다. 셀 맨 위에 <code>%%writefile</code>을 적고 그 아래에 모듈 내용을 붙여 넣은 뒤 실행하면 된다.</p>
-<pre class="line-numbers"><code class="language-python">"""tuvis.py — 부록 B의 내용을 여기에 붙여 넣는다"""
-import numpy as np
-import plotly.graph_objects as go
-# ... (이하 생략)</code></pre>
-<p>한 번 저장하면 같은 세션 동안 <code>from tuvis import *</code>로 불러 쓸 수 있다. 다만 <strong>코랩 런타임이 초기화되면 파일이 사라지므로</strong> 다시 실행해야 한다. 구글 드라이브에 저장해 두면 매번 만들 필요가 없다.</p>
-<pre class="line-numbers"><code class="language-python">from google.colab import drive
-drive.mount('/content/drive')
-
-import sys
-sys.path.append('/content/drive/MyDrive/linalg')   # tuvis.py를 둔 폴더
-from tuvis import *</code></pre>
-<h2 id="sec2">내 컴퓨터에 설치하기</h2>
+<p>이 책의 모든 예제는 <strong>넘파이</strong>와 <strong>plotly</strong>, 그리고 일반 그래프용 <strong>맷플롯립</strong>만 있으면 실행된다. 수고를 덜 들이는 순서대로 세 가지 길이 있다. 가장 쉬운 길은 <strong>설치가 전혀 필요 없는 웹북</strong>이고, 직접 코드를 고치며 해 보고 싶으면 <strong>실습 번들</strong>을 내려받아 한 번만 설치하면 된다.</p>
+<h2 id="sec1">웹북: 설치 없이 바로 (권장)</h2>
+<p>따라 해 보기만 할 거라면 아무것도 준비할 필요가 없다. 웹북에서 책을 읽다가 코드 블록의 [실행] 버튼을 누르면 브라우저 안에서 바로 돌아가고, 그림도 그 자리에서 대화형으로 뜬다.</p>
+<div class="center"><p><a href="https://dknife.github.io/LA4CS/" target="_blank">https://dknife.github.io/LA4CS/</a></p></div>
+<p><code>tuvis</code>가 미리 심어져 있으므로 <code>from tuvis import *</code>도 곧바로 동작한다. 설치도, 파일도, 경로 설정도 없다.</p>
+<h2 id="sec2">실습 번들: 내 컴퓨터에서 고치며 하기</h2>
+<p>직접 코드를 바꾸고 저장하고 싶다면 실습 번들을 내려받는다. 웹북 저장소의 <code>labs/</code> 폴더에 <code>tuvis.py</code>와 장별 실습 파일(<code>ch03.py</code> 등)이 모여 있다.</p>
+<pre class="pyout">git clone https://github.com/dknife/LA4CS.git
+cd LA4CS/labs</pre>
+<p>번들 폴더에서 <strong>딱 한 번만</strong> 다음을 실행한다. 이 한 줄이 <code>tuvis.py</code>(단일 파일 라이브러리)를 파이썬에 등록하고, 필요한 패키지(넘파이·plotly·맷플롯립)도 함께 설치한다.</p>
+<pre class="pyout">pip install -e .</pre>
+<p>그 뒤로는 어느 장의 어느 파일에서든 경로를 건드릴 필요 없이 다음 한 줄로 끝난다.</p>
+<pre class="line-numbers"><code class="language-python">from tuvis import *</code></pre>
+<p>장별 실습 파일을 그대로 실행하면 각 LAB의 그림이 차례로 뜬다. 주피터나 VS Code로 폴더를 열고 블록을 한 칸씩 실행하면 학습에 더 잘 맞는다.</p>
+<pre class="pyout">python ch03.py</pre>
+<div class="box note"><span class="chip">잠깐</span><span class="box-title">코랩에서 실습 번들 쓰기</span><p>코랩을 쓴다면 노트 맨 위 셀에서 번들을 한 번 내려받아 설치한다. 런타임이 초기화되면 다시 실행하면 된다.</p>
+<pre class="line-numbers"><code class="language-python">!git clone -q https://github.com/dknife/LA4CS.git
+!pip install -q -e LA4CS/labs
+from tuvis import *</code></pre></div>
+<h2 id="sec3">맨바닥부터 직접 설치하기</h2>
 <h3>파이썬 설치</h3>
 <p>파이썬 3.10 이상을 권장한다. <code>python.org</code>에서 내려받거나, 아나콘다 배포판을 설치해도 좋다.</p>
 <h3>패키지 설치</h3>
@@ -136,7 +131,7 @@ pip install numpy matplotlib plotly</pre>
 <p>주피터 노트북이나 VS Code를 권한다. 특히 이 책처럼 코드를 조금씩 실행하며 그림을 확인하는 학습에는 노트북 방식이 잘 맞는다.</p>
 <pre class="pyout">pip install jupyterlab
 jupyter lab</pre>
-<h2 id="sec3">자주 만나는 문제</h2>
+<h2 id="sec4">자주 만나는 문제</h2>
 <h3>그림 속 한글이 깨져 보인다</h3>
 <p>맷플롯립의 기본 폰트에 한글이 없어서 생기는 문제다. 이 책은 그림 속 문자열을 모두 영어로 적어 두었으므로 이 문제를 겪지 않는다. 한글을 쓰고 싶다면 폰트를 지정해야 한다.</p>
 <pre class="line-numbers"><code class="language-python">import matplotlib.pyplot as plt

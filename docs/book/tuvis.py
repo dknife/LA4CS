@@ -53,6 +53,13 @@ UNIT_SQUARE = np.array([[0., 0.], [1., 0.], [1., 1.], [0., 1.]])
 UNIT_CUBE = np.array([[x, y, z] for x in (0., 1.)
                       for y in (0., 1.) for z in (0., 1.)])
 
+# 3차원 솔리드(화살촉·상자 등)에 입체감을 주는 조명. 평면 단색보다 모양이
+# 훨씬 잘 읽힌다. 2차원(z=0 평면, 위에서 수직으로 내려다봄)에서는 면 법선이
+# 빛을 정면으로 받아 결과적으로 단색처럼 보이므로 그림이 달라지지 않는다.
+_LIGHT = dict(ambient=0.55, diffuse=0.8, specular=0.18, roughness=0.5,
+              fresnel=0.1)
+_LIGHTPOS = dict(x=120, y=180, z=260)
+
 
 # ================================================================ 칸(panel)
 
@@ -170,7 +177,10 @@ def _scene_grid(kind, nrows, ncols, titles, xlim, ylim, zlim,
                 sc = dict(xaxis=dict(range=list(xlim), title=labels[0]),
                           yaxis=dict(range=list(ylim), title=labels[1]),
                           zaxis=dict(range=list(zlim), title=labels[2]),
-                          aspectmode='cube')
+                          aspectmode='cube',
+                          # 살짝 들어 올린 등각 시점 — 첫 화면이 바로 읽힌다
+                          # (setCam 을 부르면 그 값이 이 기본값을 덮어쓴다)
+                          camera=dict(eye=dict(x=1.45, y=1.45, z=1.15)))
             fig.update_layout(**{_scene(i): sc})
     fig.update_layout(title=title,
                       width=width or 380 * ncols + 40,
@@ -313,6 +323,7 @@ def draw_vec3d(fig, v, color='crimson', start_from=None, alpha=1.0, label=None,
         if cx is not None:
             fig.add_trace(go.Mesh3d(x=cx, y=cy, z=cz, i=ci, j=cj, k=ck,
                                     color=color, opacity=alpha, showlegend=False,
+                                    lighting=_LIGHT, lightposition=_LIGHTPOS,
                                     meta='head'))
     if label is not None:
         m = s + v / 2
@@ -466,6 +477,7 @@ def draw_line(fig, p1, p2, kind='segment', color='steelblue', alpha=0.9,
         if cx is not None:
             fig.add_trace(go.Mesh3d(x=cx, y=cy, z=cz, i=ci, j=cj, k=ck,
                                     color=color, opacity=alpha, showlegend=False,
+                                    lighting=_LIGHT, lightposition=_LIGHTPOS,
                                     meta='head'))
     if label is not None:
         m = (a + b) / 2
@@ -620,6 +632,65 @@ def transform(A, P):
     return (np.asarray(A, dtype=float) @ np.asarray(P, dtype=float).T).T
 
 
+# ================================================================ 애니메이션
+
+def animate_transform(A, shape=None, steps=30, xlim=(-4, 4), ylim=(-4, 4),
+                      grid_n=3, grid_color='steelblue', fill_color='crimson',
+                      title='', duration=60):
+    """항등변환에서 2x2 행렬 A까지 서서히 변해 가는 과정을 보여 준다.
+
+        fig = animate_transform([[1, 1], [0, 1]], UNIT_SQUARE)
+        fig.show()
+
+    M(t) = (1-t) I + t A 로 중간 단계를 만든다. 슬라이더를 끌거나 Play 를
+    누르면 격자와 도형이 변형되는 모습이 이어진다. plotly의 frames 로 그림
+    하나에 담으므로 상태가 그림 안에 직렬화되고, 노트북·웹 어디서나 그대로
+    동작한다(ipywidgets 같은 살아 있는 커널이 필요 없다). 지면에는 변환이
+    끝난 마지막 상태(t=1)가 실린다.
+    """
+    A = np.asarray(A, dtype=float)
+    if A.shape != (2, 2):
+        raise ValueError('animate_transform 은 2x2 행렬만 지원한다')
+    shape = UNIT_SQUARE if shape is None else np.asarray(shape, dtype=float)
+    Id = np.eye(2)
+    ts = np.linspace(0.0, 1.0, steps)
+
+    def content(M):
+        """배경(격자·축)을 뺀, t에 따라 변하는 도형들만 뽑아 온다."""
+        scratch, sax = new_axes(xlim=xlim, ylim=ylim)
+        base = len(scratch.data)
+        draw_grid(sax, M, n=grid_n, color=grid_color)
+        draw_polygon(sax, transform(M, shape), color=fill_color, alpha=0.5)
+        return list(scratch.data[base:])
+
+    fig, ax = new_axes(xlim=xlim, ylim=ylim, title=title)
+    n_bg = len(fig.data)
+    for tr in content(A):                 # 처음 화면·지면은 변환이 끝난 상태
+        ax.add_trace(tr)
+    idx = list(range(n_bg, len(fig.data)))
+
+    fig.frames = [go.Frame(name=f'{k}', traces=idx,
+                           data=content((1 - t) * Id + t * A))
+                  for k, t in enumerate(ts)]
+
+    sl_steps = [dict(method='animate', label=f'{t:.2f}',
+                     args=[[f'{k}'], dict(mode='immediate',
+                                          frame=dict(duration=0, redraw=True),
+                                          transition=dict(duration=0))])
+                for k, t in enumerate(ts)]
+    play = dict(type='buttons', showactive=False, x=0.08, y=0,
+                xanchor='right', yanchor='top', pad=dict(t=6),
+                buttons=[dict(label='Play', method='animate',
+                              args=[None, dict(fromcurrent=True,
+                                   frame=dict(duration=duration, redraw=True),
+                                   transition=dict(duration=0))])])
+    fig.update_layout(
+        updatemenus=[play],
+        sliders=[dict(active=steps - 1, x=0.12, len=0.82, y=0,
+                      currentvalue=dict(prefix='t = '), steps=sl_steps)])
+    return fig
+
+
 def show_matrix(ax, A, fmt='{:.2f}', cmap='RdBu_r', title=None,
                 xticks=None, yticks=None):
     """행렬을 색상 격자(히트맵)로 보여 준다.
@@ -683,7 +754,8 @@ def draw_aabb(fig, min_pt, max_pt, color='seagreen', alpha=0.2):
                   [hi[0], hi[1], hi[2]], [lo[0], hi[1], hi[2]]])
     i, j, k = _box_faces()
     fig.add_trace(go.Mesh3d(x=V[:, 0], y=V[:, 1], z=V[:, 2], i=i, j=j, k=k,
-                            color=color, opacity=alpha, showlegend=False))
+                            color=color, opacity=alpha, showlegend=False,
+                            lighting=_LIGHT, lightposition=_LIGHTPOS))
     return fig
 
 
@@ -697,7 +769,8 @@ def draw_obb(fig, center, half_extents, rotation, color='darkorange', alpha=0.2)
     V = np.array([c + R @ (s * h) for s in signs])
     i, j, k = _box_faces()
     fig.add_trace(go.Mesh3d(x=V[:, 0], y=V[:, 1], z=V[:, 2], i=i, j=j, k=k,
-                            color=color, opacity=alpha, showlegend=False))
+                            color=color, opacity=alpha, showlegend=False,
+                            lighting=_LIGHT, lightposition=_LIGHTPOS))
     for idx, col in enumerate(('crimson', 'seagreen', 'royalblue')):
         draw_vec3d(fig, R[:, idx] * h[idx], color=col, start_from=c)
     return fig

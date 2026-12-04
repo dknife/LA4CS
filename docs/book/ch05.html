@@ -185,7 +185,7 @@ show_matrix(axes[2], A + B, fmt='', title='A + B')
 show_matrix(axes[3], -A, fmt='', title='-A')
 fig.show()</code></pre>
 <div class="listing-caption">코드 5.3: 행렬 연산의 효과를 색으로 보기</div></p>
-<div class="center"><p>&gt;!<img class="tikz" src="img/ch05/fig02.svg" alt="figure"></p></div>
+<div class="center"><img class="tikz" src="img/ch05/fig02.svg" alt="figure"></div>
 <p><code>A + B</code>에서는 대각선만 색이 진해지고 나머지는 그대로다. <code>-A</code>에서는 모든 색이 정반대로 뒤집힌다(붉은 칸은 파랗게, 파란 칸은 붉게). 숫자를 하나하나 확인하지 않아도 연산이 무엇을 했는지 알 수 있다.</p>
 <div class="box note"><span class="chip">잠깐</span><span class="box-title"><code>fmt=''</code>로 숫자 숨기기</span><p><code>show_matrix()</code>의 <code>fmt</code> 인자에 빈 문자열을 주면 숫자가 표시되지 않고 색만 남는다. 행렬이 커서 숫자를 읽을 수 없을 때 유용하다. 이 책에서는 \(6 \times 6\)을 넘어가면 대체로 숫자를 숨긴다.</p></div>
 <h2 id="sec2">5.2 행렬의 곱셈과 아다마르 곱</h2>
@@ -403,7 +403,7 @@ print('조각의 합 == A @ B :', np.allclose(total, A @ B))
 fig.show()</code></pre>
 <p><pre class="pyout">조각의 합 == A @ B : True</pre>
 <div class="listing-caption">코드 5.10: 행렬 곱을 랭크-1 조각들의 합으로 분해하기</div></p>
-<div class="center"><p>&gt;!<img class="tikz" src="img/ch05/fig05.svg" alt="figure"></p></div>
+<div class="center"><img class="tikz" src="img/ch05/fig05.svg" alt="figure"></div>
 <h3>네 관점의 정리</h3>
 <div class="center"><div class="table-wrap"><table><tr><th></th><th> 관점</th><th> 보는 방식</th><th> 쓰이는 곳</th></tr><tr><td>1</td><td>행 \(\cdot\) 열</td><td>성분을 하나씩 계산</td><td>손 계산</td></tr><tr><td>2</td><td>열의 선형결합</td><td>\(\mm{A}\vv{x} = \sum x_j \vv{a}_j\)</td><td>8장, 12장</td></tr><tr><td>3</td><td>열 단위 처리</td><td>각 열에 같은 변환 적용</td><td>데이터 일괄 변환</td></tr><tr><td>4</td><td>랭크-1의 합</td><td>\(\sum_k \vv{a}_k\vv{b}_k\tp\)</td><td>11장 (SVD)</td></tr></table></div></div>
 <p>같은 숫자를 놓고 네 가지 이야기를 할 수 있다는 것  —  이것이 선형대수의 힘이다. 어떤 문제를 만나면 <strong>"어느 관점에서 보면 쉬워지는가"</strong>를 먼저 묻는 것이 좋은 습관이다.</p>
@@ -460,7 +460,7 @@ ax2.set_title('after')
 fig.show()</code></pre>
 <div class="listing-caption">코드 5.11: 행렬이 평면을 어떻게 바꾸는지 확인하기</div></p>
 <div class="listing-caption">코드 5.12: 순서를 바꾸면 결과가 달라진다</div>
-<div class="center"><p>&gt;!<img class="tikz" src="img/ch05/fig07.svg" alt="figure"></p></div>
+<div class="center"><img class="tikz" src="img/ch05/fig07.svg" alt="figure"></div>
 <h3>여러 개의 점을 한꺼번에 변환하기</h3>
 <p>이 책에서 앞으로 계속 쓰게 될 패턴을 여기서 확립해 두자. 점들을 <strong>행마다 하나씩</strong> 담은 배열 \(\mm{P}\)가 있을 때, 모든 점에 \(\mm{A}\)를 적용하는 방법은 두 가지로 적을 수 있다.</p>
 <div class="mathblock">\begin{equation}
@@ -524,7 +524,7 @@ print('S @ R =\n', S @ R)</code></pre>
 S @ R =
  [[ 0. -2.]
  [ 1.  0.]]</pre>
-<div class="center"><p>&gt;!<img class="tikz" src="img/ch05/fig09.svg" alt="figure"></p></div>
+<div class="center"><img class="tikz" src="img/ch05/fig09.svg" alt="figure"></div>
 <p>두 그림은 눈에 띄게 다르다. 왼쪽은 가로로 늘인 집이 세워진 모양이고, 오른쪽은 세워진 집이 가로로 늘어난 모양이다. <strong>\(\mm{A}\mm{B} \neq \mm{B}\mm{A}\)는 계산상의 특이 사항이 아니라 기하학적 사실이다.</strong></p>
 <div class="box caution"><span class="chip">주의</span><p>\(\mm{A}\mm{B}\)에서 <strong>오른쪽 행렬이 먼저 적용된다.</strong> \(\mm{A}\mm{B}\vv{x}\)를 읽을 때는 \(\vv{x}\)에 가장 가까운 \(\mm{B}\)부터 작용한다고 생각해야 한다. 함수 합성 \(f(g(x))\)에서 \(g\)가 먼저 적용되는 것과 같은 이치다. 여러 변환을 연달아 적용하는 그래픽스 코드에서 이 순서를 헷갈리면 물체가 엉뚱한 곳으로 날아간다.</p></div>
 <div class="box keypoint"><span class="chip">요점</span><ul>
@@ -595,7 +595,7 @@ draw_vector(ax, e2, color='lightskyblue', width=0.010)
 draw_vector(ax, A[:, 0], color='crimson', label='A e1')
 draw_vector(ax, A[:, 1], color='royalblue', label='A e2')
 fig.show()</code></pre>
-<div class="center"><p>&gt;!<img class="tikz" src="img/ch05/fig10.svg" alt="figure"></p></div></li>
+<div class="center"><img class="tikz" src="img/ch05/fig10.svg" alt="figure"></div></li>
 <li><strong>변환을 이어 붙여 보자.</strong> 회전과 확대를 두 가지 순서로 합성하여 결과가 다름을 그림으로 보이시오.
 <pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
@@ -617,7 +617,7 @@ for ax, M, t in [(axes[0], np.eye(2), 'original'),
     draw_polygon(ax, transform(M, shape), color='crimson', alpha=0.45)
     ax.set_title(t, fontsize=10)
 fig.show()</code></pre>
-<div class="center"><p>&gt;!<img class="tikz" src="img/ch05/fig11.svg" alt="figure"></p></div></li>
+<div class="center"><img class="tikz" src="img/ch05/fig11.svg" alt="figure"></div></li>
 <li><strong>신경망 두 층을 계산해 보자.</strong> 입력 4차원, 은닉 3차원, 출력 2차원인 신경망의 순전파를 행렬 곱으로 구현하시오. 활성화 함수는 ReLU를 쓴다.
 <pre class="line-numbers"><code class="language-python">import numpy as np
 
