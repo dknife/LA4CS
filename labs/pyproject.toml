@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tuvis"
+version = "1.0"
+description = "쓸모 있는 선형대수 with NumPy — 대화형 시각화 라이브러리"
+requires-python = ">=3.10"
+dependencies = ["numpy", "plotly", "matplotlib"]
+
+# tuvis 는 단일 파일(tuvis.py)이다. 패키지로 쪼개지 않는다.
+[tool.setuptools]
+py-modules = ["tuvis"]
