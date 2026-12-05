@@ -511,6 +511,18 @@ var PLOTLY_HOOK = [
   '    show._algja = True',
   '    go.Figure.show = show',
   '    go.Figure._algja = True',
+  // 준비 코드(앞 예제)가 만든 그림은 이번 예제의 결과가 아니다.
+  // 본문 실행 직전에 이름공간에 있던 그림을 기억해 두고 아래 되살리기에서 뺀다.
+  // (예: 코드 13.2 를 실행하면 13.1 의 fig 가 대신 그려지던 문제)
+  '_algja_pre_figs = set()',
+  'def _algja_mark_prelude(ns):',
+  '    _algja_pre_figs.clear()',
+  '    go = sys.modules.get("plotly.graph_objects")',
+  '    if go is None:',
+  '        return',
+  '    for v in ns.values():',
+  '        if isinstance(v, go.Figure):',
+  '            _algja_pre_figs.add(id(v))',
   'def _algja_plotly_dump(ns=None):',
   '    go = _algja_go()',
   '    if go is None:',
@@ -518,7 +530,8 @@ var PLOTLY_HOOK = [
   '    figs = list(_algja_plotly)',
   '    if not figs and ns:',            // show() 를 부르지 않은 예제도 살린다
   '        for v in ns.values():',
-  '            if isinstance(v, go.Figure) and v not in figs:',
+  '            if (isinstance(v, go.Figure) and v not in figs',
+  '                    and id(v) not in _algja_pre_figs):',
   '                figs.append(v)',
   '    out = [f.to_json() for f in figs]',
   '    _algja_plotly.clear()',
@@ -703,6 +716,11 @@ self.onmessage = async function (ev) {
         }
         p.runPython('_algja_reset_figs()');            // 준비 코드의 그림도 버린다
       }
+    }
+
+    if (p._algjaPlotly) {
+      p.globals.set('_algja_ns', ns);
+      p.runPython('_algja_mark_prelude(_algja_ns)');
     }
 
     post('status', '실행 중…');
