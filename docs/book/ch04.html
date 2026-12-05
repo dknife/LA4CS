@@ -135,11 +135,11 @@ b = np.array([1., 3.])
 print('a + b =', a + b)
 print('a - b =', a - b)
 
-fig, ax = new_axes(xlim=(-1, 5), ylim=(-1, 5))
+ax = tuvis_start(lim=(-1, 5))
 draw_vector(ax, a, color='crimson', label='a')
 draw_vector(ax, b, origin=a, color='royalblue', label='b')   # a 끝에서 시작
 draw_vector(ax, a + b, color='seagreen', label='a+b')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">a + b = [4. 4.]
 a - b = [ 2. -2.]</pre>
 <div class="listing-caption">코드 4.1: 벡터의 덧셈을 꼬리–머리 방식으로 그리기</div></p>
@@ -153,8 +153,8 @@ a = np.array([3., 1.])
 b = np.array([1., 3.])
 c = np.array([-1., 1.5])
 
-fig, (ax1, ax2) = new_axes(xlim=(-1, 5), ylim=(-1, 6), ncols=2,
-                           titles=['a + b = b + a', 'a + b + c = c + a + b'])
+ax1, ax2 = tuvis_start(xlim=(-1, 5), ylim=(-1, 6), ncols=2,
+                       titles=['a + b = b + a', 'a + b + c = c + a + b'])
 # 왼쪽: a 다음 b (아래 길), b 다음 a (위 길)
 draw_polygon(ax1, [[0, 0], a, a + b, b], color='goldenrod', alpha=0.2, edge=False)
 draw_vector(ax1, a, color='crimson', label='a')
@@ -174,7 +174,7 @@ draw_vector(ax2, a + b + c, color='seagreen', label='sum')
 
 print('a + b     =', a + b, '  b + a     =', b + a)
 print('a + b + c =', a + b + c, '  c + a + b =', c + a + b)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">a + b     = [4. 4.]   b + a     = [4. 4.]
 a + b + c = [3.  5.5]   c + a + b = [3.  5.5]</pre>
 <div class="listing-caption">코드 4.2: 이어 붙이는 순서를 바꿔도 도착점은 같다</div></p>
@@ -194,12 +194,12 @@ a = np.array([3., 1.])
 b = np.array([1., 3.])
 d = a - b
 
-fig, ax = new_axes(xlim=(-1, 5), ylim=(-1, 5))
+ax = tuvis_start(lim=(-1, 5))
 draw_vector(ax, a, color='crimson', label='a')
 draw_vector(ax, b, color='royalblue', label='b')
 draw_vector(ax, d, origin=b, color='seagreen', label='a-b')   # b 끝에서 시작
 print('두 점 사이의 거리 :', np.linalg.norm(d))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">두 점 사이의 거리 : 2.8284271247461903</pre>
 <div class="listing-caption">코드 4.3: 차이 벡터와 두 점 사이의 거리</div></p>
 <div class="center"><img class="tikz" src="img/ch04/fig05.svg" alt="figure"></div>
@@ -249,11 +249,11 @@ from tuvis import *
 
 v = np.array([1.5, 0.75])
 
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-3, 3))
+ax = tuvis_start(xlim=(-4, 4), ylim=(-3, 3))
 for c, color in [(2, 'lightsteelblue'), (1, 'crimson'),
                  (0.5, 'seagreen'), (-1.5, 'mediumpurple')]:
     draw_vector(ax, c * v, color=color, label=f'{c}v')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="listing-caption">코드 4.5: 같은 벡터의 여러 스칼라 배</div></p>
 <div class="center"><img class="tikz" src="img/ch04/fig07.svg" alt="figure"></div>
 <p>스칼라 \(c\)를 \(-2\)부터 \(2\)까지 촘촘히 바꾸어 가며 \(c\vv{v}\)의 끝점을 모두 찍어 보자. 두 벡터 \(\vv{v}\)와 \(\vv{w}\)에 대해 같은 일을 하고, 점선은 각 벡터가 지나는 직선이다.</p>
@@ -264,7 +264,7 @@ v = np.array([1.5, 0.75])
 w = np.array([-0.5, 1.])
 cs = np.linspace(-2, 2, 9)             # -2, -1.5, ..., 2
 
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-3, 3))
+ax = tuvis_start(xlim=(-4, 4), ylim=(-3, 3))
 for vec, color in [(v, 'crimson'), (w, 'royalblue')]:
     P = np.outer(cs, vec)              # 행마다 c * vec 하나
     draw_line(ax, -2 * vec, 2 * vec, color='lightgray', linestyle='--')
@@ -275,7 +275,7 @@ draw_text(ax, 2 * w + [0.4, 0], 'cw', color='royalblue')
 
 print('c 의 값 :', cs[:5], '...')
 print('2v 와 -2v :', 2 * v, -2 * v)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">c 의 값 : [-2.  -1.5 -1.  -0.5  0. ] ...
 2v 와 -2v : [3.  1.5] [-3.  -1.5]</pre>
 <div class="listing-caption">코드 4.6: 스칼라 배의 끝점은 모두 한 직선 위에 놓인다</div></p>
@@ -330,12 +330,12 @@ units = vs / np.linalg.norm(vs, axis=1, keepdims=True)   # 행마다 정규화
 print('원래 크기 :', np.linalg.norm(vs, axis=1))
 print('정규화 후 :', np.linalg.norm(units, axis=1))
 
-fig, ax = new_axes(xlim=(-4, 5), ylim=(-4, 5))
+ax = tuvis_start(lim=(-4, 5))
 draw_circle(ax, (0, 0), 1.0, color='gray',     # 단위원
             fill=False, linestyle='--')
 draw_vectors(ax, vs, alpha=0.35)
 draw_vectors(ax, units)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">원래 크기 : [5.         2.23606798 3.16227766 4.12310563]
 정규화 후 : [1. 1. 1. 1.]</pre>
 <div class="listing-caption">코드 4.8: 여러 벡터를 한꺼번에 정규화하기</div></p>
@@ -357,13 +357,13 @@ print('정규화 전 길이 범위 :', lens.min().round(3), '~', lens.max().roun
 print('정규화 후 길이 범위 :', np.linalg.norm(units, axis=1).min().round(3), '~',
       np.linalg.norm(units, axis=1).max().round(3))
 
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-4, 4))
+ax = tuvis_start(lim=(-4, 4))
 draw_circle(ax, (0, 0), 1.0, color='gray', fill=False, linestyle='--')
 for p, u in zip(pts, units):
     draw_line(ax, p, u, color='lightgray')                # 원래 점 -&gt; 단위원 위의 점
 draw_points(ax, pts, color='steelblue', size=3)
 draw_points(ax, units, color='crimson', size=4)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">정규화 전 길이 범위 : 0.173 ~ 3.603
 정규화 후 길이 범위 : 1.0 ~ 1.0</pre>
 <div class="listing-caption">코드 4.9: 정규화는 모든 끝점을 단위원 위로 끌어당긴다</div></p>
@@ -427,9 +427,9 @@ print('a . b =', a @ b)      # 0 -&gt; 직교
 print('a . c =', a @ c)      # 양수 -&gt; 예각
 print('b . c =', b @ c)      # 양수 -&gt; 예각
 
-fig, ax = new_axes(xlim=(-3, 4), ylim=(-2, 4))
+ax = tuvis_start(xlim=(-3, 4), ylim=(-2, 4))
 draw_vectors(ax, [a, b, c], labels=['a', 'b', 'c'])
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">a . b = 0.0
 a . c = 9.0
 b . c = 7.0</pre>
@@ -504,14 +504,12 @@ print('a, b와 수직 :', np.isclose(n @ a, 0), np.isclose(n @ b, 0))
 print('넓이 |a x b|:', np.linalg.norm(n).round(3))
 print('b x a       :', np.cross(b, a).round(3))
 
-fig, ax = new_axes3d(xlim=(-2.5, 2.5), ylim=(-2.5, 2.5), zlim=(-2.5, 2.5))
+ax = tuvis_start('3d', lim=(-2.5, 2.5),
+                 cam=(1.7, -1.3, 0.6))    # 평행사변형이 비스듬히 보이는 각도
 draw_polygon(ax, [[0, 0, 0], a, a + b, b], color='goldenrod', alpha=0.4)
-draw_vector(ax, a, color='crimson', label='a')
-draw_vector(ax, b, color='royalblue', label='b')
-draw_vector(ax, n, color='seagreen', label='a x b')
+draw_vectors(ax, [a, b, n], labels=['a', 'b', 'a x b'])   # 빨강, 파랑, 초록
 draw_vector(ax, -n, color='gray', label='b x a', linestyle='--')
-setCam(ax, (1.7, -1.3, 0.6))                 # 평행사변형이 비스듬히 보이는 각도
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">a x b       : [ 0.2  -0.8   2.12]
 a, b와 수직 : True True
 넓이 |a x b|: 2.275
@@ -587,7 +585,7 @@ docs = np.array([[3.5, 1.2], [1., 2.5], [-1.5, 3.], [-3., -1.],
                  [0.5, -3.], [1.5, -0.5]])
 sims = np.array([cosine_similarity(q, d) for d in docs])
 
-fig, ax = new_axes(xlim=(-4, 5), ylim=(-4, 4.5))
+ax = tuvis_start(xlim=(-4, 5), ylim=(-4, 4.5))
 for d, s in zip(docs, sims):
     color = 'seagreen' if s &gt; 0.8 else ('crimson' if s &lt; 0 else 'darkorange')
     draw_vector(ax, d, color=color)
@@ -597,7 +595,7 @@ draw_vector(ax, q, color='black', label='q')
 
 for d, s in sorted(zip(docs.tolist(), sims), key=lambda t: -t[1]):
     print(f'{str(d):12s} 길이 {np.linalg.norm(d):.2f}  sim = {s:+.3f}')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">[3.5, 1.2]   길이 3.70  sim = +0.991
 [1.0, 2.5]   길이 2.69  sim = +0.747
 [1.5, -0.5]  길이 1.58  sim = +0.707
@@ -646,12 +644,12 @@ print('정사영     :', p)
 print('잔차       :', r)
 print('잔차와 b의 내적 :', r @ b)     # 0이어야 한다
 
-fig, ax = new_axes(xlim=(-1, 5), ylim=(-1, 4))
+ax = tuvis_start(xlim=(-1, 5), ylim=(-1, 4))
 draw_vector(ax, b, color='royalblue', label='b')
 draw_vector(ax, a, color='crimson', label='a')
 draw_vector(ax, p, color='seagreen', label='proj')
 draw_line(ax, a, p, color='gray', linestyle='--')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">정사영     : [2.07058824 0.51764706]
 잔차       : [-0.57058824  2.28235294]
 잔차와 b의 내적 : -8.881784197001252e-16</pre>
@@ -677,7 +675,7 @@ rng = np.random.default_rng(5)
 pts = rng.uniform(-3, 3, (10, 2)) * [1, 0.8]     # 흩어진 점 10개
 shadows = np.array([project(p, b) for p in pts])  # 각 점의 그림자
 
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-3, 3))
+ax = tuvis_start(xlim=(-4, 4), ylim=(-3, 3))
 draw_line(ax, -1.8 * b, 1.8 * b, color='royalblue')         # b 가 지나는 직선
 for p, s in zip(pts, shadows):
     draw_line(ax, p, s, color='gray', linestyle='--')       # 잔차(수직)
@@ -688,7 +686,7 @@ draw_vector(ax, b, color='royalblue', label='b')
 res = pts - shadows
 print('잔차와 b의 내적 (최대 절댓값):', np.abs(res @ b).max() &lt; 1e-12)
 print('그림자 좌표 (b 방향 길이):', (pts @ b / np.linalg.norm(b)).round(2)[:6], '...')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">잔차와 b의 내적 (최대 절댓값): True
 그림자 좌표 (b 방향 길이): [ 2.3  -0.38 -2.64 -1.47 -1.35  0.25] ...</pre>
 <div class="listing-caption">코드 4.18: 흩어진 점들을 한 직선 위로 정사영하기</div></p>
@@ -708,21 +706,20 @@ from tuvis import *
 a = np.array([3., 1.])
 b = np.array([1., 3.])
 
-fig, (ax1, ax2) = new_axes(xlim=(-1, 5), ylim=(-1, 5), ncols=2)
+ax1, ax2 = tuvis_start(lim=(-1, 5), ncols=2,
+                       titles=['parallelogram', 'head to tail'])
 
 # ① 평행사변형
 draw_polygon(ax1, np.array([[0, 0], a, a + b, b]), color='goldenrod', alpha=0.2)
 draw_vector(ax1, a, color='crimson', label='a')
 draw_vector(ax1, b, color='royalblue', label='b')
 draw_vector(ax1, a + b, color='seagreen', label='a+b')
-ax1.set_title('parallelogram')
 
 # ② 꼬리-머리
 draw_vector(ax2, a, color='crimson', label='a')
 draw_vector(ax2, b, origin=a, color='royalblue', label='b')
 draw_vector(ax2, a + b, color='seagreen', label='a+b')
-ax2.set_title('head to tail')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch04/fig20.svg" alt="figure"></div></li>
 <li><strong>정규화를 눈으로 확인하자.</strong> 무작위 벡터 12개를 그리고, 정규화한 결과가 모두 단위원 위에 놓이는지 확인하시오.
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -732,12 +729,12 @@ rng = np.random.default_rng(42)
 V = rng.normal(0, 1.5, (12, 2))
 U = V / np.linalg.norm(V, axis=1, keepdims=True)
 
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-4, 4))
+ax = tuvis_start(lim=(-4, 4))
 draw_circle(ax, (0, 0), 1.0, color='gray', fill=False, linestyle='--')
 for v, u in zip(V, U):
     draw_vector(ax, v, color='lightsteelblue', width=0.008)
     draw_vector(ax, u, color='crimson', width=0.010)
-fig.show()
+tuvis_render()
 
 print('정규화 후 크기 :', np.round(np.linalg.norm(U, axis=1), 6))</code></pre>
 <div class="center"><img class="tikz" src="img/ch04/fig21.svg" alt="figure"></div></li>
@@ -749,13 +746,13 @@ a = np.array([3., 1.])
 t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
 V = np.column_stack([3 * np.cos(t), 3 * np.sin(t)])
 
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-4, 4), figsize=(5, 5))
+ax = tuvis_start(lim=(-4, 4))
 for v in V:
     d = a @ v
     color = 'crimson' if d &gt; 0.01 else ('royalblue' if d &lt; -0.01 else 'black')
     draw_vector(ax, v, color=color, width=0.008)
 draw_vector(ax, a, color='seagreen', width=0.016, label='a')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch04/fig22.svg" alt="figure"></div>
 <p>붉은색은 \(\vv{a}\)와 예각, 파란색은 둔각을 이루는 벡터다. 두 색을 가르는 경계선이 정확히 \(\vv{a}\)에 수직인 직선이 된다. <strong>내적의 부호는 공간을 두 쪽으로 나눈다</strong>는 사실을 눈으로 확인할 수 있으며, 이것이 곧 분류기의 결정 경계다.</li>
 <li><strong>각도를 재는 함수를 만들자.</strong> 두 벡터 사이의 각을 도(degree) 단위로 반환하는 함수를 작성하고, 여러 벡터 쌍에 대해 시험하시오.</p>
@@ -786,9 +783,9 @@ docs = np.array([[8., 6., 0., 1., 0.],      # 반려동물
 U = docs / np.linalg.norm(docs, axis=1, keepdims=True)
 S = U @ U.T                  # 모든 쌍의 코사인 유사도를 한 번에!
 
-fig, ax = new_matrix_axes()
+ax = tuvis_start('matrix')
 show_matrix(ax, S, fmt='{:.2f}', cmap='YlOrRd', title='cosine similarity')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch04/fig23.svg" alt="figure"></div>
 <p>핵심은 <code>U @ U.T</code> 한 줄이다. 정규화된 벡터들을 행으로 쌓은 뒤 자기 자신의 전치와 곱하면, <strong>모든 쌍의 코사인 유사도가 한 번에</strong> 계산된다. 이중 반복문이 행렬 곱 하나로 사라졌다. 검색 엔진과 추천 시스템이 실제로 쓰는 방식이다.</li>
 <li><strong>정사영으로 벡터를 분해하자.</strong> 임의의 벡터를 주어진 방향의 성분과 그에 수직인 성분으로 나누고, 두 성분의 합이 원래 벡터가 되는지 확인하시오.</p>
@@ -806,12 +803,12 @@ r = a - p               # b에 수직인 성분
 print('p + r == a ?  :', np.allclose(p + r, a))
 print('r . b         :', round(r @ b, 12))
 
-fig, ax = new_axes(xlim=(-1, 5), ylim=(-1, 4.5))
+ax = tuvis_start(xlim=(-1, 5), ylim=(-1, 4.5))
 draw_vector(ax, b, color='royalblue', label='b')
 draw_vector(ax, a, color='crimson', label='a')
 draw_vector(ax, p, color='seagreen', label='parallel')
 draw_vector(ax, r, origin=p, color='mediumpurple', label='perpendicular')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch04/fig24.svg" alt="figure"></div></li>
 <li><strong>외적으로 삼각형 메시의 법선을 구하자.</strong> 3차원 삼각형 네 개의 법선 벡터를 각각 구하고 단위 길이로 정규화하시오.
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -841,13 +838,13 @@ a = np.array([2., 0.5, 0.])
 b = np.array([0.5, 2., 0.])
 n = np.cross(a, b)
 
-fig, ax = new_axes3d(xlim=(-1, 3), ylim=(-1, 3), zlim=(0, 4.5))
+ax = tuvis_start('3d', xlim=(-1, 3), ylim=(-1, 3), zlim=(0, 4.5),
+                 cam=(1.76, 0.94, 0.65))
 draw_polygon(ax, np.array([np.zeros(3), a, a + b, b]), alpha=0.4)
 draw_vector(ax, a, color='crimson', label='a')
 draw_vector(ax, b, color='seagreen', label='b')
 draw_vector(ax, n, color='royalblue', label='a x b')
-setCam(ax, (1.76, 0.94, 0.65))
-fig.show()
+tuvis_render()
 
 print('a 와 수직 :', np.isclose(n @ a, 0))
 print('b 와 수직 :', np.isclose(n @ b, 0))
@@ -856,7 +853,7 @@ print('넓이      :', np.linalg.norm(n))</code></pre>
 b 와 수직 : True
 넓이      : 3.75</pre>
 <div class="center"><img class="shot" src="img/ch04/ch04_img01.png" alt="figure"></div>
-<p>두 벡터가 만드는 평행사변형(노란 면)에 파란 화살표가 못처럼 꽂혀 있다. <code>interactive=True</code>를 붙여 돌려 보면 어느 각도에서 보아도 수직임을 알 수 있다. \(\vv{b}\)와 \(\vv{a}\)의 순서를 바꿔 실행하면 화살표가 아래로 뒤집히는 것도 확인해 보자.</li>
+<p>두 벡터가 만드는 평행사변형(노란 면)에 파란 화살표가 못처럼 꽂혀 있다. 화면의 그림을 마우스로 돌려 보면 어느 각도에서 보아도 수직임을 알 수 있다. \(\vv{b}\)와 \(\vv{a}\)의 순서를 바꿔 실행하면 화살표가 아래로 뒤집히는 것도 확인해 보자.</li>
 </ol></p></div></p>
 <details class="box summary" id="summary"><summary class="box-head">4장 요약</summary><div class="sum-body"><ul>
 <li>벡터의 <strong>덧셈과 뺄셈</strong>은 대응하는 성분끼리 이루어지며, 각 축에서 독립적으로 계산된다. 차원이 다른 벡터끼리는 정의되지 않는다.</li>
@@ -905,6 +902,7 @@ b 와 수직 : True
 </div>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+<script src="tuvis-hl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
 <script src="book.js"></script>
 <script src="grader.js"></script>

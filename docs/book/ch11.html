@@ -227,16 +227,16 @@ stages = [(np.eye(2), 'start (unit circle)'),
           (np.diag(s) @ Vt, 'step 2: Sigma (stretch)'),
           (U @ np.diag(s) @ Vt, 'step 3: U (rotate) = A')]
 
-fig, axes = new_axes(xlim=(-3, 3), ylim=(-3, 3), ncols=4)
+axes = tuvis_start(lim=(-3, 3), ncols=4,
+                   titles=[title for M, title in stages])
 for ax, (M, title) in zip(axes, stages):
     C = transform(M, circle)
     draw_curve(ax, C, color='steelblue', width=3)
-    draw_points(ax, transform(M, dots), color='crimson', s=18)
-    ax.set_title(title, fontsize=9)
+    draw_points(ax, transform(M, dots), color='crimson', size=2)
 
 print('특이값 :', np.round(s, 4))
 print('타원의 반장축, 반단축과 같다')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="listing-caption">코드 11.4: SVD를 세 단계로 나누어 보기</div></p>
 <figure class="fig">
 <img class="tikz" src="img/ch11/fig03.svg" alt="figure">
@@ -263,21 +263,19 @@ for i in range(2):
     print(f'A v{i} == sigma{i} u{i} :',
           np.allclose(A @ V[:, i], s[i] * U[:, i]))
 
-fig, (ax1, ax2) = new_axes(xlim=(-3, 3), ylim=(-3, 3), ncols=2)
+ax1, ax2 = tuvis_start(lim=(-3, 3), ncols=2,
+                       titles=['input: orthogonal v1, v2',
+                               'output: still orthogonal!'])
 
 t = np.linspace(0, 2 * np.pi, 200)
 circle = np.column_stack([np.cos(t), np.sin(t)])
 draw_curve(ax1, circle, color='lightgray', width=2)
-draw_vector(ax1, V[:, 0], color='crimson', label='v1')
-draw_vector(ax1, V[:, 1], color='royalblue', label='v2')
-ax1.set_title('input: orthogonal v1, v2')
+draw_columns(ax1, V, labels=['v1', 'v2'])                   # V의 열 v1, v2
 
 E = transform(A, circle)
 draw_curve(ax2, E, color='steelblue', width=3)
-draw_vector(ax2, s[0] * U[:, 0], color='crimson', label='s1 u1')
-draw_vector(ax2, s[1] * U[:, 1], color='royalblue', label='s2 u2')
-ax2.set_title('output: still orthogonal!')
-fig.show()</code></pre>
+draw_columns(ax2, U @ np.diag(s), labels=['s1 u1', 's2 u2'])  # U Sigma의 열
+tuvis_render()</code></pre>
 <pre class="pyout">A v0 == sigma0 u0 : True
 A v1 == sigma1 u1 : True</pre>
 <div class="listing-caption">코드 11.5: \(\mm{A}\vv{v}_i = \sigma_i\vv{u}_i\) 관계 확인</div>
@@ -301,17 +299,16 @@ stages = [np.eye(2), Vt, np.diag(s) @ Vt, U @ np.diag(s) @ Vt]
 titles = ['start: v1, v2', 'V.T: v1-&gt;e1, v2-&gt;e2',
           'Sigma: stretch to s1, s2', 'U: s1 u1, s2 u2']
 
-fig, axes = new_axes(xlim=(-3, 3), ylim=(-3, 3), ncols=4, titles=titles)
+axes = tuvis_start(lim=(-3, 3), ncols=4, titles=titles)
 for ax, M in zip(axes, stages):
     draw_curve(ax, transform(M, circle), color='steelblue', width=3)
-    draw_vector(ax, M @ V[:, 0], color='crimson', label='v1')     # v1이 가는 곳
-    draw_vector(ax, M @ V[:, 1], color='royalblue', label='v2')   # v2가 가는 곳
+    draw_columns(ax, M @ V, labels=['v1', 'v2'])     # v1, v2가 가는 곳
 
 print('V.T v1 =', np.round(Vt @ V[:, 0], 4))
 print('V.T v2 =', np.round(Vt @ V[:, 1], 4))
 print('A v1 =', np.round(A @ V[:, 0], 4), '  s1 u1 =', np.round(s[0] * U[:, 0], 4))
 print('A v2 =', np.round(A @ V[:, 1], 4), '  s2 u2 =', np.round(s[1] * U[:, 1], 4))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">V.T v1 = [1. 0.]
 V.T v2 = [0. 1.]
 A v1 = [-2.4937 -1.0329]   s1 u1 = [-2.4937 -1.0329]
@@ -333,28 +330,24 @@ t = np.linspace(0, 2 * np.pi, 200)
 circle = np.column_stack([np.cos(t), np.sin(t)])      # 입력 공간 R^2
 E = transform(A, circle)                              # 출력 공간 R^3
 
-fig, (ax1, ax2) = new_axes3d(xlim=(-2.5, 2.5), ylim=(-2.5, 2.5), zlim=(-2.5, 2.5), ncols=2,
-                             titles=['input R^2 (z=0): unit circle',
-                                     'output R^3: ellipse in Col(A)'])
+# 왼쪽은 위에서, 오른쪽은 열공간을 비스듬히 마주 보도록 카메라를 둔다
+n = U[:, 2] * np.sign(U[2, 2])             # 위쪽을 향하는 법선 u3
+ax1, ax2 = tuvis_start('3d', lim=(-2.5, 2.5), ncols=2,
+                       titles=['input R^2 (z=0): unit circle',
+                               'output R^3: ellipse in Col(A)'],
+                       cam=[(0.6, -1.4, 1.6), 1.8 * n + [0.9, -0.9, 0.5]])
 draw_curve(ax1, circle, color='steelblue', width=4)
-draw_vector(ax1, V[:, 0], color='crimson', label='v1')
-draw_vector(ax1, V[:, 1], color='royalblue', label='v2')
+draw_columns(ax1, V[:, :2], labels=['v1', 'v2'])
 
 draw_plane(ax2, [0, 0, 0], U[:, 2], r=2.6, color='goldenrod', alpha=0.2,
            show_normal=False)                 # A의 열공간 (u3에 수직인 평면)
 draw_curve(ax2, E, color='steelblue', width=4)
-draw_vector(ax2, s[0] * U[:, 0], color='crimson', label='s1 u1')
-draw_vector(ax2, s[1] * U[:, 1], color='royalblue', label='s2 u2')
-
-# 왼쪽은 위에서, 오른쪽은 열공간을 비스듬히 마주 보도록 카메라를 둔다
-n = U[:, 2] * np.sign(U[2, 2])             # 위쪽을 향하는 법선 u3
+draw_columns(ax2, U[:, :2] @ np.diag(s), labels=['s1 u1', 's2 u2'])
 draw_vector(ax2, n, color='gray', label='u3')
-setCam(ax1, eye=(0.6, -1.4, 1.6))
-setCam(ax2, eye=1.8 * n + np.array([0.9, -0.9, 0.5]))
 
 print('특이값 :', np.round(s, 4))
 print('u3 는 A의 두 열과 수직 :', np.allclose(U[:, 2] @ A, 0))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">특이값 : [2.3452 1.118 ]
 u3 는 A의 두 열과 수직 : True</pre>
 <div class="listing-caption">코드 11.7: \(3\times2\) 행렬은 원을 공간 속 평면 위의 타원으로 보낸다</div></p>
@@ -376,7 +369,7 @@ rng = np.random.default_rng(0)
 A = rng.normal(0, 1, (6, 6))
 U, s, Vt = np.linalg.svd(A)
 
-fig, axes = new_matrix_axes(ncols=4)
+axes = tuvis_start('matrix', ncols=4)
 partial = np.zeros_like(A)
 for k, ax in enumerate(axes[:3]):
     piece = s[k] * np.outer(U[:, k], Vt[k, :])
@@ -387,7 +380,7 @@ show_matrix(axes[3], A, fmt='', title='A (sum of all 6)')
 full = sum(s[i] * np.outer(U[:, i], Vt[i, :]) for i in range(6))
 print('모든 조각의 합 == A :', np.allclose(full, A))
 print('특이값 :', np.round(s, 4))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="listing-caption">코드 11.8: 행렬을 랭크-1 조각으로 분해하기</div></p>
 <div class="center"><img class="tikz" src="img/ch11/fig07.svg" alt="figure"></div>
 <h2 id="sec3">11.3 저계수 근사와 데이터 압축</h2>
@@ -424,12 +417,12 @@ r = np.linalg.matrix_rank(A)
 print('rank   :', r)
 print('특이값 :', np.round(s[:r], 3))
 
-fig, axes = new_matrix_axes(ncols=4)
+axes = tuvis_start('matrix', ncols=4)
 for ax, k in zip(axes, [1, 2, 4, r]):
     Ak = U[:, :k] @ np.diag(s[:k]) @ Vt[:k]          # 앞의 k개 조각만 더한다
     err = np.linalg.norm(A - Ak) / np.linalg.norm(A)
     show_matrix(ax, Ak, fmt='', title=f'k={k}  (error {err:.2f})')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">rank   : 8
 특이값 : [6.329 1.906 1.268 0.978 0.6   0.6   0.38  0.199]</pre>
 <div class="listing-caption">코드 11.9: 앞쪽 \(k\)개의 조각만 더한 저계수 근사</div></p>
@@ -489,11 +482,11 @@ for name, M in [('noisy', noisy), ('rank-2', denoised)]:
     err = np.linalg.norm(M - clean) / np.linalg.norm(clean)
     print(f'{name:8s} 와 원래 신호의 상대 오차 : {err:.4f}')
 
-fig, axes = new_matrix_axes(ncols=3)
+axes = tuvis_start('matrix', ncols=3)
 show_matrix(axes[0], clean, fmt='', title='clean signal (rank 2)')
 show_matrix(axes[1], noisy, fmt='', title='+ noise')
 show_matrix(axes[2], denoised, fmt='', title='keep top 2 pieces')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">noisy 의 특이값 : [7.193 4.428 1.883 1.775 1.585 1.326]
 noisy    와 원래 신호의 상대 오차 : 0.5361
 rank-2   와 원래 신호의 상대 오차 : 0.2533</pre>
@@ -611,8 +604,8 @@ print('주성분 방향 :\n', np.round(PCs, 4))
 print('분산        :', np.round(var, 4))
 print('설명 비율   :', np.round(ratio * 100, 2), '%')
 
-fig, (ax1, ax2) = new_axes(
-    xlim=(-9, 9), ylim=(-9, 9), ncols=2,
+ax1, ax2 = tuvis_start(
+    lim=(-9, 9), ncols=2,
     titles=['original data with PC directions', 'rotated to PC1-PC2 axes'])
 draw_points(ax1, X, color='steelblue', size=3)
 for i in range(2):
@@ -620,7 +613,7 @@ for i in range(2):
     draw_vector(ax1, v, origin=mean, color=PALETTE[i], label=f'PC{i + 1}')
 
 draw_points(ax2, Z, color='crimson', size=3)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">주성분 방향 :
  [[-0.8601 -0.5101]
  [-0.5101  0.8601]]
@@ -646,8 +639,8 @@ th = np.deg2rad(40)
 R = np.array([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
 dirs = [Vt[0], R @ Vt[0]]
 
-fig, axes = new_axes(xlim=(-6, 6), ylim=(-5, 5), ncols=2,
-                     titles=['project onto PC1', 'project onto another line'])
+axes = tuvis_start(xlim=(-6, 6), ylim=(-5, 5), ncols=2,
+                   titles=['project onto PC1', 'project onto another line'])
 for ax, d, name in zip(axes, dirs, ['PC1', 'other']):
     P = np.outer(Xc @ d, d)                 # 직선 위로의 정사영 (1차원 복원)
     draw_line(ax, -7 * d, 7 * d, color='gray', linestyle='--')
@@ -658,7 +651,7 @@ for ax, d, name in zip(axes, dirs, ['PC1', 'other']):
     kept = np.var(Xc @ d) / np.var(Xc, axis=0).sum()
     lost = np.mean(np.sum((Xc - P) ** 2, axis=1))
     print(f'{name:5s}: 남은 분산 {kept * 100:5.1f} %,  평균 제곱 오차 {lost:.4f}')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">PC1  : 남은 분산  96.0 %,  평균 제곱 오차 0.2412
 other: 남은 분산  58.0 %,  평균 제곱 오차 2.5398</pre>
 <div class="listing-caption">코드 11.14: PC1 위로의 정사영은 버려지는 성분이 가장 작다</div></p>
@@ -684,8 +677,8 @@ ratio = s ** 2 / (s ** 2).sum()
 print('표준편차  :', np.round(std, 3))
 print('설명 비율 :', np.round(ratio * 100, 2), '%')
 
-fig, axes = new_axes3d(xlim=(-3, 3), ylim=(-3, 3), zlim=(-3, 3), ncols=2,
-                       titles=['PC1-PC2 plane', 'side view: thin along PC3'])
+axes = tuvis_start('3d', lim=(-3, 3), ncols=2,
+                   titles=['PC1-PC2 plane', 'side view: thin along PC3'])
 draw_plane(axes[0], mean, Vt[2], r=3.0, color='goldenrod', alpha=0.25,
            show_normal=False)                      # PC1, PC2가 펼치는 평면
 for ax in axes:
@@ -694,9 +687,9 @@ for ax in axes:
         draw_vector(ax, 2 * std[i] * Vt[i], origin=mean, color=col,
                     label=f'PC{i + 1}')            # 길이 = 표준편차의 2배
 nrm = Vt[2] * np.sign(Vt[2, 2])                    # 위를 향하는 PC3
-setCam(axes[0], eye=2.0 * nrm + [0.5, -0.5, 0.3])   # 평면을 마주 보는 시점
-setCam(axes[1], eye=-2.2 * Vt[1] + 0.3 * nrm)       # 평면을 옆에서 보는 시점
-fig.show()</code></pre>
+set_cam(axes[0], eye=2.0 * nrm + [0.5, -0.5, 0.3])   # 평면을 마주 보는 시점
+set_cam(axes[1], eye=-2.2 * Vt[1] + 0.3 * nrm)       # 평면을 옆에서 보는 시점
+tuvis_render()</code></pre>
 <p><pre class="pyout">표준편차  : [1.404 0.611 0.117]
 설명 비율 : [83.58 15.83  0.58] %</pre>
 <div class="listing-caption">코드 11.15: 3차원 데이터와 PC1--PC2 평면</div></p>
@@ -777,14 +770,13 @@ dots = circle[::16]
 steps = [(np.eye(2), 'unit circle'), (Vt, 'V.T'),
          (np.diag(s) @ Vt, 'Sigma V.T'), (A, 'A = U Sigma V.T')]
 
-fig, axes = new_axes(xlim=(-3, 3), ylim=(-3, 3), ncols=4)
+axes = tuvis_start(lim=(-3, 3), ncols=4, titles=[name for M, name in steps])
 for ax, (M, name) in zip(axes, steps):
     C = transform(M, circle)
     draw_curve(ax, C, color='steelblue', width=3)
-    draw_points(ax, transform(M, dots), color='crimson', s=16)
-    ax.set_title(name, fontsize=9)
+    draw_points(ax, transform(M, dots), color='crimson', size=2)
 print('특이값 :', np.round(s, 4))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch11/fig15.svg" alt="figure"></div></li>
 <li><strong>특이값의 감쇠를 관찰하자.</strong> 랭크가 낮은 행렬과 무작위 행렬의 특이값 분포를 비교하시오.
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -935,7 +927,7 @@ A = np.array([[1.8, 0.4, 0.0],
 U, s, Vt = np.linalg.svd(A)
 
 t = np.linspace(0, 2 * np.pi, 120)         # 구를 철사틀처럼 그린다
-fig, ax = new_axes3d(xlim=(-2, 2), ylim=(-2, 2), zlim=(-2, 2))
+ax = tuvis_start('3d', lim=(-2, 2), cam=(1.18, -1.51, 0.85))
 
 for phi in np.linspace(0.001, np.pi, 7):   # 위도선
     ring = np.column_stack([np.cos(t) * np.sin(phi),
@@ -947,12 +939,10 @@ for th in np.linspace(0, np.pi, 6):        # 경도선
                             np.sin(th) * np.sin(t), np.cos(t)])
     draw_curve(ax, transform(A, ring), color='lightsteelblue', width=2)
 
-for k in range(3):                         # 타원체의 세 축
-    draw_vector(ax, s[k] * U[:, k],
-                color=['crimson', 'seagreen', 'darkorange'][k],
-                label=f'{s[k]:.2f}')
-setCam(ax, (1.18, -1.51, 0.85))
-fig.show()
+# 타원체의 세 축 = U Sigma 의 열 (길이는 특이값)
+draw_columns(ax, U @ np.diag(s), labels=[f'{v:.2f}' for v in s],
+             colors=['crimson', 'seagreen', 'darkorange'])
+tuvis_render()
 
 print('특이값 :', np.round(s, 4))
 print('부피비 :', round(np.prod(s), 4), '=', round(abs(np.linalg.det(A)), 4))</code></pre>
@@ -1007,6 +997,7 @@ print(np.allclose(U @ np.diag(S) @ V.T, A))</code></pre></li>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+<script src="tuvis-hl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
 <script src="book.js"></script>
 <script src="grader.js"></script>

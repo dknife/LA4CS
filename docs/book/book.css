@@ -847,3 +847,9 @@ img.tikz {
   border-radius: 10px;
   overflow: hidden;
 }
+
+/* tuvis 함수 강조 — 독자가 "여기서 tuvis 를 쓴다"는 것을 바로 알아보게.
+   토큰은 tex2html.py 가 만드는 tuvis-hl.js 가 정의한다.
+   tuvis.py 소스 자체(pre.filecode)는 물들이지 않는다. */
+pre:not(.filecode) .token.tuvis { color: #c81e2d; font-weight: 700; }
+pre.filecode .token.tuvis { color: inherit; font-weight: inherit; }

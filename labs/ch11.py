@@ -26,14 +26,13 @@ dots = circle[::16]
 steps = [(np.eye(2), 'unit circle'), (Vt, 'V.T'),
          (np.diag(s) @ Vt, 'Sigma V.T'), (A, 'A = U Sigma V.T')]
 
-fig, axes = new_axes(xlim=(-3, 3), ylim=(-3, 3), ncols=4)
+axes = tuvis_start(lim=(-3, 3), ncols=4, titles=[name for M, name in steps])
 for ax, (M, name) in zip(axes, steps):
     C = transform(M, circle)
     draw_curve(ax, C, color='steelblue', width=3)
-    draw_points(ax, transform(M, dots), color='crimson', s=16)
-    ax.set_title(name, fontsize=9)
+    draw_points(ax, transform(M, dots), color='crimson', size=2)
 print('특이값 :', np.round(s, 4))
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  2. 특이값의 감쇠를 관찰하자.
@@ -206,7 +205,7 @@ A = np.array([[1.8, 0.4, 0.0],
 U, s, Vt = np.linalg.svd(A)
 
 t = np.linspace(0, 2 * np.pi, 120)         # 구를 철사틀처럼 그린다
-fig, ax = new_axes3d(xlim=(-2, 2), ylim=(-2, 2), zlim=(-2, 2))
+ax = tuvis_start('3d', lim=(-2, 2), cam=(1.18, -1.51, 0.85))
 
 for phi in np.linspace(0.001, np.pi, 7):   # 위도선
     ring = np.column_stack([np.cos(t) * np.sin(phi),
@@ -218,12 +217,10 @@ for th in np.linspace(0, np.pi, 6):        # 경도선
                             np.sin(th) * np.sin(t), np.cos(t)])
     draw_curve(ax, transform(A, ring), color='lightsteelblue', width=2)
 
-for k in range(3):                         # 타원체의 세 축
-    draw_vector(ax, s[k] * U[:, k],
-                color=['crimson', 'seagreen', 'darkorange'][k],
-                label=f'{s[k]:.2f}')
-setCam(ax, (1.18, -1.51, 0.85))
-fig.show()
+# 타원체의 세 축 = U Sigma 의 열 (길이는 특이값)
+draw_columns(ax, U @ np.diag(s), labels=[f'{v:.2f}' for v in s],
+             colors=['crimson', 'seagreen', 'darkorange'])
+tuvis_render()
 
 print('특이값 :', np.round(s, 4))
 print('부피비 :', round(np.prod(s), 4), '=', round(abs(np.linalg.det(A)), 4))

@@ -399,9 +399,15 @@ def inline(ch, s):
             if cmd == "textbackslash":
                 if i < n and s[i] == "{": _, i = grab_group(s, i)
                 out.append("\\"); continue
-            if cmd in ("ldots", "cdots", "times", "to", "geq", "leq",
+            if cmd == "textcolor":           # \textcolor{색}{글} — 원고의 색 이름을 CSS 로
+                color, i = grab_group(s, i)
+                arg, i = grab_group(s, i)
+                css = {"tuvisred": "#c81e2d"}.get(color.strip(), color.strip())
+                out.append(f'<span style="color:{css}">{inline(ch, arg)}</span>')
+                continue
+            if cmd in ("ldots", "dots", "cdots", "times", "to", "geq", "leq",
                        "textasciitilde", "rightarrow"):
-                sym = {"ldots": "…", "cdots": "⋯", "times": "×", "to": "→",
+                sym = {"ldots": "…", "dots": "…", "cdots": "⋯", "times": "×", "to": "→",
                        "geq": "≥", "leq": "≤", "textasciitilde": "~",
                        "rightarrow": "→"}[cmd]
                 if i < n and s[i] == "{": _, i = grab_group(s, i)
@@ -1007,6 +1013,7 @@ def render_page(ch, body, all_meta):
 </div>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+<script src="tuvis-hl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
 <script src="book.js"></script>
 <script src="grader.js"></script>
@@ -1107,6 +1114,7 @@ def render_appendix(idx, ch, body, all_meta):
 </div>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+<script src="tuvis-hl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
 <script src="book.js"></script>
 </body>
@@ -1212,6 +1220,28 @@ def build_cover():
         print("cover ->", dest)
 
 
+def write_tuvis_highlight():
+    """본문 코드에서 tuvis 함수를 붉은 굵은 글씨로 표시하는 Prism 토큰을 만든다.
+
+    함수 목록은 code/tuvis.py 의 공개 함수(def 이름)에서 직접 뽑는다.
+    지면(minted)의 \\tuvisnames 와 같은 역할이다.
+    """
+    src = TEX / "code" / "tuvis.py"
+    names = re.findall(r"^def ([A-Za-z]\w*)", src.read_text(encoding="utf-8"), re.M)
+    names += re.findall(r"^([A-Za-z]\w*) = [a-z_]+\s", src.read_text(encoding="utf-8"), re.M)
+    alt = "|".join(sorted(set(names), key=len, reverse=True))
+    js = ("// tex2html.py 가 code/tuvis.py 에서 생성한다. 직접 고치지 말 것.\n"
+          "(function () {\n"
+          "  if (!window.Prism || !Prism.languages.python) return;\n"
+          "  Prism.languages.insertBefore('python', 'class-name', {\n"
+          "    'tuvis': { pattern: /(^|[^.\\w])(?:" + alt + ")(?=\\s*\\()/,"
+          " lookbehind: true }\n"
+          "  });\n"
+          "})();\n")
+    (OUT / "tuvis-hl.js").write_text(js, encoding="utf-8")
+    print(f"tuvis-hl.js 생성 (함수 {len(set(names))}개)")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     results = {}
@@ -1240,6 +1270,7 @@ def main():
         if src.exists():
             shutil.copyfile(src, OUT / name)
     print("tuvis.py 복사 (웹 실행기용)")
+    write_tuvis_highlight()
 
     build_cover()
     pre, gu = convert_preface()

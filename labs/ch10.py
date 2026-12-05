@@ -42,13 +42,12 @@ t = np.linspace(0, 2 * np.pi, 200)
 circle = np.column_stack([np.cos(t), np.sin(t)])
 dots = circle[::20]
 
-fig, axes = new_axes(xlim=(-4.5, 4.5), ylim=(-4.5, 4.5), ncols=4)
-for ax, M, name in zip(axes, steps, names):
+axes = tuvis_start(lim=(-4.5, 4.5), ncols=4, titles=names)
+for ax, M in zip(axes, steps):
     C = transform(M, circle)
     draw_curve(ax, C, color='steelblue', width=3)
-    draw_points(ax, transform(M, dots), color='crimson', s=18)
-    ax.set_title(name, fontsize=9)
-fig.show()
+    draw_points(ax, transform(M, dots), color='crimson', size=2)
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  3. 거듭제곱을 두 방법으로 계산하고 속도를 비교하자.

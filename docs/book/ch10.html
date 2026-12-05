@@ -172,9 +172,9 @@ x = np.array([5., 1.])
 c = np.linalg.solve(V, x)                  # 고유벡터 좌표 (3, 2)
 v1, v2 = V[:, 0], V[:, 1]
 
-fig, (ax1, ax2) = new_axes(xlim=(-1, 7), ylim=(-3, 4), ncols=2,
-                           titles=['standard axes: x = 5 e1 + 1 e2',
-                                   'eigen axes: x = 3 v1 + 2 v2'])
+ax1, ax2 = tuvis_start(xlim=(-1, 7), ylim=(-3, 4), ncols=2,
+                       titles=['standard axes: x = 5 e1 + 1 e2',
+                               'eigen axes: x = 3 v1 + 2 v2'])
 # 왼쪽: 표준 격자에서 x 를 e1, e2 로 쌓기
 draw_grid(ax1, n=6, color='lightgray')
 draw_vector(ax1, [5, 0], color='crimson', label='5 e1')
@@ -189,7 +189,7 @@ draw_vector(ax2, x, color='black', label='x')
 
 print('표준 좌표      :', x)
 print('고유벡터 좌표  :', c)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">표준 좌표      : [5. 1.]
 고유벡터 좌표  : [3. 2.]</pre>
 <div class="listing-caption">코드 10.3: 같은 벡터를 두 좌표계에서 읽기</div></p>
@@ -301,15 +301,15 @@ t = np.linspace(0, 2 * np.pi, 200)
 circle = np.column_stack([np.cos(t), np.sin(t)])
 
 ks = [0, 1, 3, 10]
-fig, axes = new_axes(xlim=(-2, 2), ylim=(-2, 2), ncols=4,
-                     titles=[f'A^{k} / 5^{k}' for k in ks])
+axes = tuvis_start(lim=(-2, 2), ncols=4,
+                   titles=[f'A^{k} / 5^{k}' for k in ks])
 for ax, k in zip(axes, ks):
     Ak = np.linalg.matrix_power(A, k) / lam1 ** k     # 크기를 5^k 로 나눠 비교
     for j in range(2):                                 # 두 고유방향(점선)
         draw_line(ax, -3 * V[:, j], 3 * V[:, j], color='gray', linestyle='--')
     draw_curve(ax, transform(Ak, circle), color='steelblue', width=3)
     print(f'k={k:2d}  두 고유방향 성분의 비율 (2/5)^k = {(2 / 5) ** k:.6f}')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">k= 0  두 고유방향 성분의 비율 (2/5)^k = 1.000000
 k= 1  두 고유방향 성분의 비율 (2/5)^k = 0.400000
 k= 3  두 고유방향 성분의 비율 (2/5)^k = 0.064000
@@ -359,8 +359,8 @@ t = np.linspace(0, 2 * np.pi, 200)
 circle = np.column_stack([np.cos(t), np.sin(t)])
 marks = circle[::25]                       # 추적용 점
 
-fig, axes = new_axes(xlim=(-3.5, 3.5), ylim=(-3.5, 3.5), ncols=3,
-                     titles=['1 * q1 q1^T', '3 * q2 q2^T', 'sum = A'])
+axes = tuvis_start(lim=(-3.5, 3.5), ncols=3,
+                   titles=['1 * q1 q1^T', '3 * q2 q2^T', 'sum = A'])
 for ax, M, col in zip(axes, [P1, P2, A], ['seagreen', 'darkorange', 'steelblue']):
     draw_curve(ax, circle, color='lightgray', width=2)          # 원래 원
     draw_curve(ax, transform(M, circle), color=col, width=4)    # 변환 결과
@@ -369,7 +369,7 @@ for ax, M, col in zip(axes, [P1, P2, A], ['seagreen', 'darkorange', 'steelblue']
 print('조각1의 랭크 :', np.linalg.matrix_rank(P1))
 print('조각2의 랭크 :', np.linalg.matrix_rank(P2))
 print('합 == A      :', np.allclose(P1 + P2, A))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">조각1의 랭크 : 1
 조각2의 랭크 : 1
 합 == A      : True</pre>
@@ -405,9 +405,9 @@ A = np.array([[2., 1.],
               [0., 2.]])          # 결손행렬: 고유값 2 (중복), 고유방향 하나
 
 # 고유방향 (1,0) 과, 비교용 벡터 두 개
-fig = animate_transform(A, vectors=[[1., 0.], [0., 1.], [-1., 1.]],
-                        xlim=(-4, 4), ylim=(-4, 4))
-fig.show()</code></pre>
+animate_transform(A, vectors=[[1., 0.], [0., 1.], [-1., 1.]],
+                  lim=(-4, 4))
+tuvis_render()</code></pre>
 <div class="listing-caption">코드 10.10: 결손행렬에서 제자리 방향을 지키는 벡터는 하나뿐이다</div>
 <div class="center"><img class="tikz" src="img/ch10/fig06.svg" alt="figure"></div>
 <p>슬라이더를 끌어 보면 빨간 벡터 \((1,0)\)만 점선 위에 남아 길이가 2배가 된다. 파란 벡터와 초록 벡터는 둘 다 점선을 벗어난다. 고유값이 2로 같아도 두 번째 고유방향이 없으니, 단위 정사각형은 2배로 커지는 데 그치지 않고 옆으로 밀린 평행사변형이 된다. 대각화가 가능하려면 이런 <strong>제자리 방향이 \(n\)개</strong> 있어야 한다.</p>
@@ -431,22 +431,17 @@ t = np.linspace(0, 2 * np.pi, 200)
 circle = np.column_stack([np.cos(t), np.sin(t)])
 marks = np.column_stack([np.cos(t[::25]), np.sin(t[::25])])   # 추적용 점
 
-stages = [
-    (np.eye(2),                  'original'),
-    (Vinv,                       'step 1: V inverse'),
-    (np.diag(w) @ Vinv,          'step 2: Lambda'),
-    (V @ np.diag(w) @ Vinv,      'step 3: V  (= A)'),
-]
+stages = [np.eye(2), Vinv, np.diag(w) @ Vinv, V @ np.diag(w) @ Vinv]
+names  = ['original', 'step 1: V inverse', 'step 2: Lambda', 'step 3: V  (= A)']
 
-fig, axes = new_axes(xlim=(-4, 4), ylim=(-4, 4), ncols=4)
-for ax, (M, title) in zip(axes, stages):
+axes = tuvis_start(lim=(-4, 4), ncols=4, titles=names)
+for ax, M in zip(axes, stages):
     C = transform(M, circle)
     draw_curve(ax, C, color='steelblue', width=3)
-    draw_points(ax, transform(M, marks), color='crimson', s=22)
-    ax.set_title(title, fontsize=9)
+    draw_points(ax, transform(M, marks), color='crimson', size=2.2)
 
 print('고유값 :', w)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="listing-caption">코드 10.11: 고유값 분해를 세 단계로 나누어 보기</div></p>
 <figure class="fig">
 <img class="tikz" src="img/ch10/fig07.svg" alt="figure">
@@ -496,8 +491,7 @@ B = np.linalg.inv(P) @ A @ P               # A 와 닮은 행렬
 t = np.linspace(0, 2 * np.pi, 200)
 circle = np.column_stack([np.cos(t), np.sin(t)])
 
-fig, axes = new_axes(xlim=(-4, 4), ylim=(-4, 4), ncols=2,
-                     titles=['A', 'B = inv(P) A P'])
+axes = tuvis_start(lim=(-4, 4), ncols=2, titles=['A', 'B = inv(P) A P'])
 for ax, M in zip(axes, [A, B]):
     w, V = np.linalg.eig(M)
     draw_curve(ax, circle, color='lightgray', width=2)
@@ -508,7 +502,7 @@ for ax, M in zip(axes, [A, B]):
         draw_vector(ax, w[j] * v, color=col)          # A v = lambda v
     print(f'{"A" if M is A else "B"}: 고유값 {np.round(np.sort(w), 6)}, '
           f'고유방향 {np.round(V.T, 3).tolist()}')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">A: 고유값 [1. 3.], 고유방향 [[0.707, 0.707], [-0.707, 0.707]]
 B: 고유값 [1. 3.], 고유방향 [[0.0, 1.0], [0.894, -0.447]]</pre>
 <div class="listing-caption">코드 10.13: 닮은 행렬은 늘이는 배율은 같고 방향만 다르다</div></p>
@@ -611,7 +605,7 @@ w, V = np.linalg.eig(M)
 steady = np.real(V[:, np.argmin(np.abs(w - 1))])
 steady /= steady.sum()
 
-fig, ax = new_axes3d(xlim=(0, 1), ylim=(0, 1), zlim=(0, 1))
+ax = tuvis_start('3d', lim=(0, 1), cam=(1.4, 1.2, 1.0))
 # 확률분포가 사는 곳: 세 성분의 합이 1인 삼각형
 draw_polygon(ax, np.eye(3), color='lightsteelblue', alpha=0.3)
 draw_points(ax, np.eye(3), color='gray', size=4,
@@ -627,8 +621,7 @@ for x0, col in zip(np.eye(3), ['darkorange', 'seagreen', 'royalblue']):
 
 draw_points(ax, steady, color='crimson', size=8, labels=['steady'])
 print('정상상태 :', np.round(steady, 6))
-setCam(fig, eye=(1.4, 1.2, 1.0))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">정상상태 : [0.567164 0.268657 0.164179]</pre>
 <div class="listing-caption">코드 10.16: 세 출발점에서 정상상태로 모여드는 분포의 궤적</div></p>
 <div class="center"><img class="tikz" src="img/ch10/fig09.svg" alt="figure"></div>
@@ -673,7 +666,7 @@ F = np.array([[1., 1.],
 w, V = np.linalg.eig(F)
 golden = V[:, np.argmax(w)]                # 황금비 고유값의 고유벡터
 
-fig, ax = new_axes(xlim=(-0.2, 1.2), ylim=(-0.4, 1.0))
+ax = tuvis_start(xlim=(-0.2, 1.2), ylim=(-0.4, 1.0))
 draw_line(ax, -1.5 * golden, 1.5 * golden, color='gray', linestyle='--')
 
 x = np.array([1., 0.])                     # (F_1, F_0) 에서 출발
@@ -684,7 +677,7 @@ for k in range(8):
     print(f'(F_{k + 1}, F_{k}) = {x.astype(int)},  비율 {ratio}')
     x = F @ x
 print('황금비   :', round(w.max(), 6))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">(F_1, F_0) = [1 0],  비율 -
 (F_2, F_1) = [1 1],  비율 1.000000
 (F_3, F_2) = [2 1],  비율 2.000000
@@ -757,13 +750,12 @@ t = np.linspace(0, 2 * np.pi, 200)
 circle = np.column_stack([np.cos(t), np.sin(t)])
 dots = circle[::20]
 
-fig, axes = new_axes(xlim=(-4.5, 4.5), ylim=(-4.5, 4.5), ncols=4)
-for ax, M, name in zip(axes, steps, names):
+axes = tuvis_start(lim=(-4.5, 4.5), ncols=4, titles=names)
+for ax, M in zip(axes, steps):
     C = transform(M, circle)
     draw_curve(ax, C, color='steelblue', width=3)
-    draw_points(ax, transform(M, dots), color='crimson', s=18)
-    ax.set_title(name, fontsize=9)
-fig.show()</code></pre>
+    draw_points(ax, transform(M, dots), color='crimson', size=2)
+tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch10/fig11.svg" alt="figure"></div></li>
 <li><strong>거듭제곱을 두 방법으로 계산하고 속도를 비교하자.</strong>
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
@@ -915,6 +907,7 @@ a_{k+1} = 3a_k - 2a_{k-1}, \qquad a_0 = 1,\ a_1 = 3
 </div>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+<script src="tuvis-hl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
 <script src="book.js"></script>
 <script src="grader.js"></script>

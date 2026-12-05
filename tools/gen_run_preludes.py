@@ -112,8 +112,8 @@ def missing_imports(code: str) -> str:
         need.append("import numpy as np")
     if lacks(r"\bplt\.", r"import matplotlib"):
         need.append("import matplotlib.pyplot as plt")
-    if lacks(r"\b(draw_\w+|new_axes3?d?|new_matrix_axes|transform|show_matrix"
-             r"|setCam|UNIT_SQUARE|UNIT_CUBE|PALETTE)\b", r"tuvis"):
+    if lacks(r"\b(draw_\w+|tuvis_\w+|new_axes3?d?|new_matrix_axes|transform|show_matrix"
+             r"|set_cam|setCam|animate_transform|UNIT_SQUARE|UNIT_CUBE|PALETTE)\b", r"(?:from|import)\s+tuvis\b"):
         need.append("from tuvis import *")
     return "\n".join(need) + "\n\n" if need else ""
 

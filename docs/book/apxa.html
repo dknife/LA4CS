@@ -145,7 +145,7 @@ plt.rcParams['font.family'] = 'AppleGothic'
 
 plt.rcParams['axes.unicode_minus'] = False    # 마이너스 기호 깨짐 방지</code></pre>
 <h3>그림이 나타나지 않는다</h3>
-<p><code>tuvis</code>의 그림은 <code>fig.show()</code>로 띄운다. 스크립트로 실행하면 기본 브라우저에 새 탭이 열리고, 주피터·코랩에서는 셀 아래에 바로 나타난다. 맷플롯립으로 그린 일반 그래프는 <code>plt.show()</code>가 필요하다.</p>
+<p><code>tuvis</code>의 그림은 <code>tuvis_start()</code>로 시작해 <code>tuvis_render()</code>로 띄운다. 스크립트로 실행하면 기본 브라우저에 새 탭이 열리고, 주피터·코랩에서는 셀 아래에 바로 나타난다. 맷플롯립으로 그린 일반 그래프는 <code>plt.show()</code>가 필요하다.</p>
 <h3><code>ModuleNotFoundError: No module named 'tuvis'</code></h3>
 <p><code>tuvis.py</code>가 현재 작업 디렉터리에 없는 경우다. 파일 위치를 확인하거나 경로를 추가한다.</p>
 <pre class="line-numbers"><code class="language-python">import os, sys
@@ -160,6 +160,7 @@ sys.path.append('/파일이/있는/경로')</code></pre>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+<script src="tuvis-hl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
 <script src="book.js"></script>
 </body>

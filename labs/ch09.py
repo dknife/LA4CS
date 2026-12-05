@@ -24,12 +24,12 @@ W = transform(A, V)
 cos = np.abs((V * W).sum(axis=1) /
              (np.linalg.norm(V, axis=1) * np.linalg.norm(W, axis=1)))
 
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-4, 4), figsize=(5.5, 5.5))
+ax = tuvis_start(lim=(-4, 4))
 for v, w, c in zip(V, W, cos):
     ok = c > 0.9999
     draw_vector(ax, w, color=('crimson' if ok else 'lightsteelblue'),
                 width=(0.015 if ok else 0.005))
-fig.show()
+tuvis_render()
 
 print('고유값 :', np.linalg.eigh(A)[0])
 
@@ -183,15 +183,14 @@ w, V = np.linalg.eigh(A)
 u = V[:, -1]                          # 가장 큰 고유값의 고유벡터
 x = np.array([1.0, 0.2, 1.4])         # 고유벡터가 아닌 벡터
 
-fig, ax = new_axes3d(xlim=(-0.5, 2.5), ylim=(-0.5, 2.5), zlim=(-0.5, 2.5))
+ax = tuvis_start('3d', lim=(-0.5, 2.5), cam=(0.95, -1.78, 0.58))
 draw_line(ax, np.zeros(3), 2.4 * u, kind='segment',
           color='lightgray', linestyle='--')
 draw_vector(ax, u, color='lightcoral', label='u')
 draw_vector(ax, A @ u, color='crimson', label='A u')
 draw_vector(ax, x, color='lightsteelblue', label='x')
 draw_vector(ax, A @ x, color='royalblue', label='A x')
-setCam(ax, (0.95, -1.78, 0.58))
-fig.show()
+tuvis_render()
 
 print('고유값                :', np.round(w, 4))
 print('A u = lambda u 인가?  :', np.allclose(A @ u, w[-1] * u))

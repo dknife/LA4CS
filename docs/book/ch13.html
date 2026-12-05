@@ -133,14 +133,14 @@ print('거리       :', round(dist, 6))
 print('가장 가까운 점 :', np.round(foot, 6))
 print('수직 확인  :', round((q - foot) @ d, 12))
 
-fig, ax = new_axes(xlim=(-1, 7), ylim=(-1, 6))
+ax = tuvis_start(xlim=(-1, 7), ylim=(-1, 6))
 ts = np.linspace(-1, 3, 50)
 line = p + ts[:, None] * d
 draw_curve(ax, line, color='steelblue', width=3)
-draw_points(ax, q.reshape(1, 2), color='crimson', s=70)
-draw_points(ax, foot.reshape(1, 2), color='seagreen', s=70)
+draw_points(ax, [q], color='crimson', size=7)
+draw_points(ax, [foot], color='seagreen', size=7)
 draw_line(ax, q, foot, color='gray', linestyle='--')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">거리       : 1.341641
 가장 가까운 점 : [4.6 2.8]
 수직 확인  : 0.0</pre>
@@ -237,14 +237,14 @@ groups = [('inside', ~neg.any(axis=1), 'seagreen'),
           ('gamma&lt;0', neg[:, 2] &amp; (neg.sum(axis=1) == 1), 'darkorange'),
           ('two &lt; 0', neg.sum(axis=1) == 2, 'lightgray')]
 
-fig, ax = new_axes(xlim=(-1.5, 5.5), ylim=(-1.5, 4.5))
+ax = tuvis_start(xlim=(-1.5, 5.5), ylim=(-1.5, 4.5))
 for name, mask, col in groups:
     draw_points(ax, P[mask], color=col, size=3)
     print(f'{name:8s}: {mask.sum():3d} 점')
 draw_curve(ax, np.array([a, b, c, a]), color='black', width=3)   # 삼각형의 변
 for name, v, d in [('a', a, [-0.35, -0.3]), ('b', b, [0.35, -0.3]), ('c', c, [0, 0.35])]:
     draw_text(ax, v + d, name, size=14)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">inside  :  45 점
 alpha&lt;0 : 128 점
 beta&lt;0  :  72 점
@@ -312,10 +312,10 @@ def apply(M, pts):
 house = np.array([[0., 0.], [2., 0.], [2., 1.5], [1., 2.5], [0., 1.5]])
 
 M = translate(3, 1) @ rotate(30) @ scale(0.8, 0.8)   # 오른쪽부터 적용
-fig, ax = new_axes(xlim=(-1, 6), ylim=(-1, 5))
+ax = tuvis_start(xlim=(-1, 6), ylim=(-1, 5))
 draw_polygon(ax, house, color='lightgray', alpha=0.5)
 draw_polygon(ax, apply(M, house), color='crimson', alpha=0.5)
-fig.show()
+tuvis_render()
 
 print('합성 행렬 :\n', np.round(M, 4))</code></pre>
 <div class="listing-caption">코드 13.7: 동차좌표로 이동·회전·확대를 한 행렬에</div></p>
@@ -333,13 +333,13 @@ from tuvis import *
 house = np.array([[0., 0.], [2., 0.], [2., 1.5], [1., 2.5], [0., 1.5]])
 center = house.mean(axis=0)
 
-fig, ax = new_axes(xlim=(-3, 5), ylim=(-3, 5), figsize=(5.5, 5.5))
+ax = tuvis_start(lim=(-3, 5))
 draw_polygon(ax, house, color='lightgray', alpha=0.6)
 for deg, col in zip([45, 90, 135, 180], PALETTE):
     M = (translate(*center) @ rotate(deg) @ translate(*(-center)))
     draw_polygon(ax, apply(M, house), color=col, alpha=0.3)
-draw_points(ax, center.reshape(1, 2), color='black', s=40)
-fig.show()</code></pre>
+draw_points(ax, [center], color='black', size=4)
+tuvis_render()</code></pre>
 <div class="listing-caption">코드 13.8: 물체를 제자리에서 회전시키기</div></p>
 <div class="center"><img class="tikz" src="img/ch13/fig04.svg" alt="figure"></div>
 <h3>3차원 회전과 투영</h3>
@@ -418,9 +418,10 @@ s = f / (d - W[:, 2:3])                                       # 깊이에 따른
 persp = np.column_stack([s * W[:, :2], np.full(8, d - f)])
 eye = np.array([0., 0., d])
 
-fig, axes = new_axes3d(xlim=(-3, 3), ylim=(-3, 3), zlim=(-1.5, 5.5), ncols=2,
-                       titles=['orthographic: parallel rays',
-                               'perspective: rays meet at the eye'])
+axes = tuvis_start('3d', xlim=(-3, 3), ylim=(-3, 3), zlim=(-1.5, 5.5), ncols=2,
+                   titles=['orthographic: parallel rays',
+                           'perspective: rays meet at the eye'],
+                   cam=(1.6, -1.2, 1.1))
 for ax, Pimg, col in zip(axes, [ortho, persp], ['steelblue', 'crimson']):
     draw_polygon(ax, [[-2.5, -2.5, d - f], [2.5, -2.5, d - f], [2.5, 2.5, d - f], [-2.5, 2.5, d - f]],
                  color='lightgray', alpha=0.3)               # 화면(투영면)
@@ -430,11 +431,10 @@ for ax, Pimg, col in zip(axes, [ortho, persp], ['steelblue', 'crimson']):
     for k in range(8):                                        # 투영 광선
         end = Pimg[k] if col == 'steelblue' else eye
         draw_line(ax, W[k], end, color=col, linestyle=':', alpha=0.5)
-    setCam(ax, eye=(1.6, -1.2, 1.1))
 draw_points(axes[1], [eye], color='black', size=5, labels=['eye'])
 
 print('원근 배율 (가까운 꼭짓점일수록 크다):', np.round(np.sort(s.ravel()), 3))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">원근 배율 (가까운 꼭짓점일수록 크다): [0.375 0.419 0.453 0.483 0.518 0.557 0.62  0.749]</pre>
 <div class="listing-caption">코드 13.10: 직교투영과 원근투영을 광선으로 보기</div></p>
 <div class="center"><img class="tikz" src="img/ch13/fig06.svg" alt="figure"></div>
@@ -523,7 +523,7 @@ G = np.array([[x, y] for x in g for y in g])
 pred = np.tanh(G @ W1 + b1) @ W2 + b2               # 격자점마다 신경망 출력
 one = pred.ravel() &gt; 0.5
 
-fig, ax = new_axes(xlim=(-0.3, 1.3), ylim=(-0.3, 1.3))
+ax = tuvis_start(lim=(-0.3, 1.3))
 draw_points(ax, G[one], color='lightcoral', size=2.5)          # 1로 판정한 곳
 draw_points(ax, G[~one], color='lightskyblue', size=2.5)       # 0으로 판정한 곳
 
@@ -541,7 +541,7 @@ for k in range(W1.shape[1]):
 draw_points(ax, X[T.ravel() == 1], color='crimson', size=8)
 draw_points(ax, X[T.ravel() == 0], color='royalblue', size=8)
 print('1로 판정한 격자점 비율 :', round(one.mean(), 4))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">1로 판정한 격자점 비율 : 0.4948</pre>
 <div class="listing-caption">코드 13.13: 은닉 뉴런의 직선들과 신경망의 판정 영역</div></p>
 <div class="center"><img class="tikz" src="img/ch13/fig07.svg" alt="figure"></div>
@@ -722,9 +722,9 @@ A3 = A @ A @ A
 
 # 0번에서 4번으로 가는 경로: 길이 2 하나, 길이 3 둘
 paths = [[0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 4]]
-fig, axes = new_axes(xlim=(-2.5, 2.5), ylim=(-2, 3), ncols=3,
-                     titles=['length 2: 0-2-4', 'length 3: 0-1-3-4',
-                             'length 3: 0-1-2-4'])
+axes = tuvis_start(xlim=(-2.5, 2.5), ylim=(-2, 3), ncols=3,
+                   titles=['length 2: 0-2-4', 'length 3: 0-1-3-4',
+                           'length 3: 0-1-2-4'])
 for ax, path, col in zip(axes, paths, ['crimson', 'royalblue', 'royalblue']):
     for i in range(5):
         for j in range(i + 1, 5):
@@ -737,7 +737,7 @@ for ax, path, col in zip(axes, paths, ['crimson', 'royalblue', 'royalblue']):
         draw_text(ax, p + [0.3, 0.3], str(k), size=14)
 
 print('A^2[0,4] =', int((A @ A)[0, 4]), '  A^3[0,4] =', int(A3[0, 4]))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">A^2[0,4] = 1   A^3[0,4] = 2</pre>
 <div class="listing-caption">코드 13.18: 0번에서 4번으로 가는 길이 2, 3인 경로</div></p>
 <div class="center"><img class="tikz" src="img/ch13/fig08.svg" alt="figure"></div>
@@ -754,14 +754,14 @@ A = np.array([[0, 1, 1, 0, 0],
 A2 = A @ A
 A3 = A2 @ A
 
-fig, axes = new_matrix_axes(ncols=3)
+axes = tuvis_start('matrix', ncols=3)
 show_matrix(axes[0], A, fmt='{:.0f}', title='A')
 show_matrix(axes[1], A2, fmt='{:.0f}', title='A^2')
 show_matrix(axes[2], A3, fmt='{:.0f}', title='A^3')
 
 print('A^2 의 대각성분 (= 차수) :', np.diag(A2).astype(int))
 print('trace(A^3) / 6 (= 삼각형 수) :', np.trace(A3) / 6)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">A^2 의 대각성분 (= 차수) : [2 3 3 2 2]
 trace(A^3) / 6 (= 삼각형 수) : 1.0</pre>
 <div class="listing-caption">코드 13.19: 인접행렬의 거듭제곱은 경로의 개수를 센다</div></p>
@@ -816,7 +816,7 @@ out = np.vstack([ring[[2, 3, 0, 4, 5, 1]], ring[[5, 0, 3, 1, 2, 4]]])  # 바깥 
 centers = np.repeat([[-2.5, 0.], [2.5, 0.]], 6, axis=0)
 pos = centers + 1.0 * out          # 2번은 왼쪽 원의 오른쪽 끝, 8번은 오른쪽 원의 왼쪽 끝
 
-fig, ax = new_axes(xlim=(-5.4, 5.4), ylim=(-2, 2))
+ax = tuvis_start(xlim=(-5.4, 5.4), ylim=(-2, 2))
 for i in range(n):
     for j in range(i + 1, n):
         if A[i, j]:
@@ -829,7 +829,7 @@ for k in range(n):
     draw_text(ax, pos[k] + out[k] * [0.85, 0.55], f'{fiedler[k]:+.2f}', size=9)
 
 print('피들러 벡터 :', np.round(fiedler, 3))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">피들러 벡터 : [ 0.3    0.3    0.223  0.3    0.3    0.3   -0.3   -0.3   -0.223 -0.3
  -0.3   -0.3  ]</pre>
 <div class="listing-caption">코드 13.21: 피들러 벡터의 부호가 그래프를 두 덩어리로 가른다</div></p>
@@ -943,13 +943,13 @@ def apply(M, pts):
     return Q[:, :2] / Q[:, 2:3]
 
 arrow = np.array([[0., 0.], [0.8, 0.], [0.6, 0.2], [0.6, -0.2]])
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-4, 4), figsize=(5.5, 5.5))
+ax = tuvis_start(lim=(-4, 4))
 for k in range(12):
     deg = k * 30
     M = R(deg) @ T(2.5, 0) @ R(deg * 3)     # 공전 + 자전
     draw_polygon(ax, apply(M, arrow), color=PALETTE[k % len(PALETTE)],
                  alpha=0.55)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch13/fig11.svg" alt="figure"></div></li>
 <li><strong>3차원 물체를 회전시켜 여러 각도에서 보자.</strong> 정사면체를 만들고 회전 각도를 바꿔 가며 투영하시오.
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
@@ -1028,12 +1028,12 @@ d = 16
 Q = rng.normal(0, 1, (5, d)); K = rng.normal(0, 1, (5, d))
 W = softmax(Q @ K.T / np.sqrt(d))
 
-fig, ax = new_matrix_axes()
+ax = tuvis_start('matrix')
 show_matrix(ax, W, fmt='{:.2f}', cmap='YlOrRd', title='attention weights',
             xticks=tokens, yticks=tokens)
 
 print('각 행의 합 :', np.round(W.sum(axis=1), 6))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch13/fig12.svg" alt="figure"></div></li>
 <li><strong>그래프를 두 덩어리로 나누자.</strong> 스펙트럼 클러스터링을 구현하고 결과를 확인하시오.
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
@@ -1141,6 +1141,7 @@ print('가려진 칸 RMSE:', round(np.sqrt(((pred - true)[~mask] ** 2).mean()), 
 </div>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+<script src="tuvis-hl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
 <script src="book.js"></script>
 <script src="grader.js"></script>

@@ -18,11 +18,12 @@ from tuvis import *
 V = np.array([[3., 1.], [1., 3.], [-2., 2.],
               [-3., -1.], [0., -3.], [2., -2.]])
 
-fig, (ax1, ax2) = new_axes(xlim=(-4, 4), ylim=(-4, 4), ncols=2)
+ax1, ax2 = tuvis_start(lim=(-4, 4), ncols=2,
+                       titles=['vectors as arrows', 'vectors as points'])
 
-draw_vectors(ax1, V); ax1.set_title('vectors as arrows')
-draw_points(ax2, V, color='crimson', s=60); ax2.set_title('vectors as points')
-fig.show()
+draw_vectors(ax1, V)
+draw_points(ax2, V, color='crimson', size=6)
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  2. 성분 분해를 그림으로 확인하자.
@@ -35,7 +36,7 @@ v = np.array([4., 3.])
 e1 = np.array([1., 0.])
 e2 = np.array([0., 1.])
 
-fig, ax = new_axes(xlim=(-1, 5), ylim=(-1, 5))
+ax = tuvis_start(lim=(-1, 5))
 # e1을 4번 이어 붙이기
 for k in range(4):
     draw_vector(ax, e1, origin=k * e1, color='crimson', width=0.008)
@@ -43,7 +44,7 @@ for k in range(4):
 for k in range(3):
     draw_vector(ax, e2, origin=4 * e1 + k * e2, color='royalblue', width=0.008)
 draw_vector(ax, v, color='seagreen', label='v = 4e1 + 3e2')
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  3. 데이터 행렬을 산점도로 그리자.
@@ -60,12 +61,12 @@ X = np.column_stack([height, weight])    # (10, 2) 데이터 행렬
 print('shape :', X.shape)
 print('평균  :', X.mean(axis=0))
 
-fig, ax = new_axes(xlim=(150, 190), ylim=(40, 90),
-                   xlabel='height (cm)', ylabel='weight (kg)')
-draw_points(ax, X, color='steelblue', s=50, label='people')
+ax = tuvis_start(xlim=(150, 190), ylim=(40, 90),
+                 xlabel='height (cm)', ylabel='weight (kg)')
+draw_points(ax, X, color='steelblue', size=5, label='people')
 draw_points(ax, X.mean(axis=0).reshape(1, 2), color='crimson',
-            s=200, label='mean')
-fig.show()
+            size=20, label='mean')
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  4. 전치가 무슨 일을 하는지 눈으로 보자.
@@ -76,13 +77,13 @@ from tuvis import *
 
 A = np.arange(15).reshape(3, 5).astype(float)
 
-fig, (ax1, ax2) = new_matrix_axes(ncols=2)
+ax1, ax2 = tuvis_start('matrix', ncols=2)
 show_matrix(ax1, A, fmt='{:.0f}', title='A (3x5)')
 show_matrix(ax2, A.T, fmt='{:.0f}', title='A.T (5x3)')
 
 print('A[1, 3]   =', A[1, 3])
 print('A.T[3, 1] =', A.T[3, 1])    # 같은 값
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  5. 특별한 행렬을 만들어 보자.
@@ -145,8 +146,8 @@ from tuvis import *
 
 V = np.array([[2., 1., 0.5], [-1., 2., 1.5], [0.5, -1., 2.]])
 
-fig, ax = new_axes3d(xlim=(-2, 3), ylim=(-2, 3), zlim=(-1, 3))
+ax = tuvis_start('3d', xlim=(-2, 3), ylim=(-2, 3), zlim=(-1, 3),
+                 cam=(1.59, 1.12, 0.79))     # cam: 보는 각도
 draw_vectors(ax, V, labels=['a', 'b', 'c'])
 draw_points(ax, V, color='black', size=5)
-setCam(ax, (1.59, 1.12, 0.79))     # 보는 각도
-fig.show()
+tuvis_render()

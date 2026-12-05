@@ -134,18 +134,15 @@ A = np.array([[3., 1.],
 
 print('det(A) :', np.linalg.det(A))
 
-fig, (ax1, ax2) = new_axes(xlim=(-1, 5), ylim=(-1, 4), ncols=2)
+ax1, ax2 = tuvis_start(xlim=(-1, 5), ylim=(-1, 4), ncols=2,
+                       titles=['area = 1', f'area = {np.linalg.det(A):.0f}'])
 
-draw_polygon(ax1, UNIT_SQUARE)
-draw_vector(ax1, [1, 0], color='crimson')
-draw_vector(ax1, [0, 1], color='royalblue')
-ax1.set_title('area = 1')
+draw_polygon(ax1, UNIT_SQUARE)                 # 단위정사각형과 e1, e2
+draw_columns(ax1, np.eye(2))
 
-draw_polygon(ax2, transform(A, UNIT_SQUARE))
-draw_vector(ax2, A[:, 0], color='crimson')
-draw_vector(ax2, A[:, 1], color='royalblue')
-ax2.set_title(f'area = {np.linalg.det(A):.0f}')
-fig.show()</code></pre>
+draw_polygon(ax2, transform(A, UNIT_SQUARE))   # 옮겨 간 평행사변형과 A 의 열
+draw_columns(ax2, A)
+tuvis_render()</code></pre>
 <p><pre class="pyout">det(A) : 5.000000000000001</pre>
 <div class="listing-caption">코드 7.1: 단위 정사각형의 넓이 변화를 행렬식과 비교</div></p>
 <div class="center"><img class="tikz" src="img/ch07/fig03.svg" alt="figure"></div>
@@ -233,17 +230,16 @@ mats = {'identity': np.eye(2),
         'reflect y': np.array([[-1., 0.], [0., 1.]]),
         'A': np.array([[1., 1.], [1.5, 0.]])}
 
-fig, axes = new_axes(xlim=(-2, 4), ylim=(-2, 4), ncols=4)
+axes = tuvis_start(lim=(-2, 4), ncols=4)
 for ax, (name, M) in zip(axes, mats.items()):
     for piece in F:
         draw_polygon(ax, transform(M, piece), color='steelblue', alpha=0.5)
-    draw_vector(ax, M[:, 0], color='crimson')       # e1 이 간 곳
-    draw_vector(ax, M[:, 1], color='royalblue')     # e2 가 간 곳
+    draw_columns(ax, M)                             # e1, e2 가 간 곳
     turn_arc(ax, M[:, 0], M[:, 1])                  # e1 -&gt; e2 로 도는 방향
     d = np.linalg.det(M)
     ax.set_title(f'{name}: det = {d:.1f}')
     print(f'{name:10s} det = {d:5.2f}')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">identity   det =  1.00
 rotate 60  det =  1.00
 reflect y  det = -1.00
@@ -461,7 +457,7 @@ S = np.array([[1., 1., 1.5],
               [0., 2., 1.],
               [0., 0., 3.]])               # 열에 다른 열의 배수를 더해 기울인 상자
 
-fig, axes = new_axes3d(xlim=(-0.5, 3.5), ylim=(-0.5, 3.5), zlim=(-0.5, 3.5), ncols=2)
+axes = tuvis_start('3d', lim=(-0.5, 3.5), ncols=2, cam=(1.7, -1.1, 0.8))
 for ax, M, name in [(axes[0], B, 'box'), (axes[1], S, 'sheared box')]:
     a, b, c = M[:, 0], M[:, 1], M[:, 2]
     draw_polygon(ax, [0 * a, a, a + b, b], color='goldenrod', alpha=0.4)  # 밑면
@@ -469,8 +465,7 @@ for ax, M, name in [(axes[0], B, 'box'), (axes[1], S, 'sheared box')]:
     vol = a @ np.cross(b, c)               # 스칼라 삼중적
     ax.set_title(f'{name}: det = {np.linalg.det(M):.0f}')
     print(f'{name:12s} det = {np.linalg.det(M):5.2f}, a.(b x c) = {vol:5.2f}')
-    setCam(ax, eye=(1.7, -1.1, 0.8))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">box          det =  6.00, a.(b x c) =  6.00
 sheared box  det =  6.00, a.(b x c) =  6.00</pre>
 <div class="listing-caption">코드 7.10: 기울여도 부피가 같은 두 평행육면체</div></p>
@@ -522,12 +517,12 @@ transforms = {
 }
 house = np.array([[0., 0.], [1.6, 0.], [1.6, 1.2], [0.8, 2.], [0., 1.2]])
 
-fig, axes = new_axes(xlim=(-3, 3), ylim=(-3, 3), nrows=2, ncols=3)
+axes = tuvis_start(lim=(-3, 3), nrows=2, ncols=3)
 for ax, (name, M) in zip(axes.flat, transforms.items()):
     draw_polygon(ax, house, color='gray', alpha=0.3)
     draw_polygon(ax, transform(M, house), color='crimson', alpha=0.45)
     ax.set_title(f'{name}  (det={np.linalg.det(M):.2f})', fontsize=10)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="listing-caption">코드 7.11: 여섯 가지 기본 변환을 한 화면에 비교하기</div></p>
 <div class="center"><img class="tikz" src="img/ch07/fig10.svg" alt="figure"></div>
 <h3>변환이 일어나는 과정 보기</h3>
@@ -538,8 +533,8 @@ from tuvis import *
 # 전단: det = 1 이라 넓이가 보존되는 것을 눈으로 확인한다
 A = np.array([[1., 1.2],
               [0., 1.]])
-fig = animate_transform(A, UNIT_SQUARE)
-fig.show()</code></pre>
+animate_transform(A, UNIT_SQUARE)
+tuvis_render()</code></pre>
 <div class="listing-caption">코드 7.12: 전단이 일어나는 과정  —  넓이는 그대로다</div></p>
 <div class="center"><img class="tikz" src="img/ch07/fig11.svg" alt="figure"></div>
 <p>슬라이더를 끌면 정사각형이 평행사변형으로 기울어지지만 <strong>칠해진 넓이는 변하지 않는다</strong>(\(\det=1\)). 회전도 마찬가지다. 반대로 대각행렬 \(\diag(1.8,\,0.8)\)을 넣으면 가로로 늘고 세로로 줄며 넓이가 \(\det=1.44\)배가 된다. 행렬식이 곧 넓이의 배율임을 과정으로 확인하는 셈이다.</p>
@@ -554,7 +549,7 @@ a = np.array([1.5, 0., 0.5])
 b = np.array([0., 1.5, 0.5])
 n = np.cross(a, b) / np.linalg.norm(np.cross(a, b))   # a, b 가 만드는 평면의 법선
 
-fig, axes = new_axes3d(xlim=(-1, 3), ylim=(-1, 3), zlim=(-1, 3), ncols=3)
+axes = tuvis_start('3d', lim=(-1, 3), ncols=3, cam=(1.5, -1.6, 0.5))
 for ax, h in zip(axes, [1.5, 0.6, 0.0]):
     c = 0.5 * a + 0.5 * b + h * n          # 셋째 열: 평면에서 높이 h 만큼 떠 있다
     M = np.column_stack([a, b, c])
@@ -565,8 +560,7 @@ for ax, h in zip(axes, [1.5, 0.6, 0.0]):
     d = np.linalg.det(M)
     ax.set_title(f'height = {h}: det = {d:.2f}')
     print(f'height {h:.1f} -&gt; det = {d:6.3f}, rank = {np.linalg.matrix_rank(M)}')
-    setCam(ax, eye=(1.5, -1.6, 0.5))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">height 1.5 -&gt; det =  3.731, rank = 3
 height 0.6 -&gt; det =  1.492, rank = 3
 height 0.0 -&gt; det =  0.000, rank = 2</pre>
@@ -583,7 +577,7 @@ A = np.array([[1.2, 0.4],
 print('det(A) :', np.linalg.det(A))
 
 square = UNIT_SQUARE
-fig, axes = new_axes(xlim=(-1, 3), ylim=(-1, 3), ncols=5)
+axes = tuvis_start(lim=(-1, 3), ncols=5)
 P = square.copy()
 for k, ax in enumerate(axes):
     draw_polygon(ax, P, color='crimson', alpha=0.45)
@@ -595,7 +589,7 @@ for k, ax in enumerate(axes):
 for k in range(5):
     print(f'A^{k}: det = {np.linalg.det(np.linalg.matrix_power(A, k)):.5f},'
           f' det(A)^{k} = {np.linalg.det(A) ** k:.5f}')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">det(A) : 1.04
 A^0: det = 1.00000, det(A)^0 = 1.00000
 A^1: det = 1.04000, det(A)^1 = 1.04000
@@ -623,7 +617,7 @@ shapes = [('house', house),
           ('A house', transform(A, house)),
           ('BA house', transform(B @ A, house))]
 
-fig, axes = new_axes(xlim=(-1, 4), ylim=(-1, 4), ncols=3)
+axes = tuvis_start(lim=(-1, 4), ncols=3)
 for ax, (name, P) in zip(axes, shapes):
     draw_polygon(ax, house, color='lightgray', alpha=0.4)
     draw_polygon(ax, P, color='crimson', alpha=0.45)
@@ -634,7 +628,7 @@ for ax, (name, P) in zip(axes, shapes):
 
 print('넓이 비율 BA/house =', signed_area(shapes[2][1]) / signed_area(house))
 print('det(B) * det(A)    =', np.linalg.det(B) * np.linalg.det(A))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">house     넓이(부호 포함) =   2.560
 A house   넓이(부호 포함) =   3.840
 BA house  넓이(부호 포함) =  -3.533
@@ -713,14 +707,13 @@ print('넘파이   :', np.linalg.det(A))</code></pre></li>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
 
-fig, axes = new_axes(xlim=(-3, 3), ylim=(-3, 3), ncols=5)
+axes = tuvis_start(lim=(-3, 3), ncols=5)
 for ax, t in zip(axes, [2.0, 1.0, 0.0, -1.0, -2.0]):
     A = np.array([[1., 1.], [1., 1. + t]])
     draw_polygon(ax, transform(A, UNIT_SQUARE), color='crimson', alpha=0.5)
-    draw_vector(ax, A[:, 0], color='darkred', width=0.015)
-    draw_vector(ax, A[:, 1], color='navy', width=0.015)
+    draw_columns(ax, A, colors=['darkred', 'navy'])
     ax.set_title(f't={t}, det={np.linalg.det(A):.1f}', fontsize=9)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch07/fig15.svg" alt="figure"></div>
 <p>\(t=0\)일 때 두 열벡터가 완전히 겹쳐 도형이 선분으로 찌부러진다. 그 전후로 행렬식의 부호도 바뀌는데, 이는 두 벡터의 좌우 관계가 뒤바뀌었기 때문이다.</li>
 <li><strong>회전은 넓이를 바꾸지 않는다.</strong> 여러 각도의 회전행렬에 대해 행렬식이 언제나 1인지 확인하고, 도형을 실제로 회전시켜 보시오.</p>
@@ -734,11 +727,11 @@ def rot(deg):
 
 shape = np.array([[0., 0.], [2., 0.], [2., 1.], [1., 1.5], [0., 1.]])
 
-fig, ax = new_axes(xlim=(-3, 3), ylim=(-3, 3), figsize=(5, 5))
+ax = tuvis_start(lim=(-3, 3))
 for deg in range(0, 360, 45):
     draw_polygon(ax, transform(rot(deg), shape),
                  color=PALETTE[(deg // 45) % len(PALETTE)], alpha=0.25)
-fig.show()
+tuvis_render()
 
 print([round(np.linalg.det(rot(d)), 12) for d in range(0, 360, 45)])</code></pre>
 <div class="center"><img class="tikz" src="img/ch07/fig16.svg" alt="figure"></div></li>
@@ -810,10 +803,9 @@ M = np.array([[1.2, 0.4, 0.2],
               [0.3, 1.4, 0.1],
               [0.1, 0.2, 1.6]])
 
-fig, ax = new_axes3d(xlim=(-0.3, 2.2), ylim=(-0.3, 2.2), zlim=(-0.3, 2.2))
+ax = tuvis_start('3d', lim=(-0.3, 2.2), cam=(1.67, 1.05, 0.72))
 draw_matrix(ax, M, label='M')
-setCam(ax, (1.67, 1.05, 0.72))
-fig.show()
+tuvis_render()
 
 print('부피 = |det M| =', round(abs(np.linalg.det(M)), 4))</code></pre>
 <pre class="pyout">부피 = |det M| = 2.46</pre>
@@ -888,6 +880,7 @@ print('부피 = |det M| =', round(abs(np.linalg.det(M)), 4))</code></pre>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+<script src="tuvis-hl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
 <script src="book.js"></script>
 <script src="grader.js"></script>

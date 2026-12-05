@@ -66,14 +66,13 @@ e1, e2 = np.eye(2)
 print('A @ e1 :', A @ e1, ' A의 0열 :', A[:, 0])
 print('A @ e2 :', A @ e2, ' A의 1열 :', A[:, 1])
 
-fig, ax = new_axes(xlim=(-2, 3), ylim=(-2, 3))
+ax = tuvis_start(lim=(-2, 3))
 draw_grid(ax, None, n=2, color='lightgray')
 draw_grid(ax, A, n=2, color='steelblue')
 draw_vector(ax, e1, color='lightcoral', width=0.010)
 draw_vector(ax, e2, color='lightskyblue', width=0.010)
-draw_vector(ax, A[:, 0], color='crimson', label='A e1')
-draw_vector(ax, A[:, 1], color='royalblue', label='A e2')
-fig.show()
+draw_columns(ax, A, labels=['A e1', 'A e2'])     # A 의 열 = 기저벡터가 간 곳
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  4. 변환을 이어 붙여 보자.
@@ -91,14 +90,12 @@ R = rot(30)
 S = np.diag([2.0, 0.5])
 shape = np.array([[0., 0.], [2., 0.], [2., 1.], [0., 1.]])
 
-fig, axes = new_axes(xlim=(-2, 5), ylim=(-2, 3), ncols=3)
-for ax, M, t in [(axes[0], np.eye(2), 'original'),
-                 (axes[1], R @ S, 'R @ S'),
-                 (axes[2], S @ R, 'S @ R')]:
+axes = tuvis_start(xlim=(-2, 5), ylim=(-2, 3), ncols=3,
+                   titles=['original', 'R @ S', 'S @ R'])
+for ax, M in zip(axes, [np.eye(2), R @ S, S @ R]):
     draw_polygon(ax, shape, color='lightgray', alpha=0.4)
     draw_polygon(ax, transform(M, shape), color='crimson', alpha=0.45)
-    ax.set_title(t, fontsize=10)
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  5. 신경망 두 층을 계산해 보자.
@@ -163,10 +160,9 @@ A = np.array([[1.0, 0.6, 0.0],
               [0.0, 1.0, 0.5],
               [0.4, 0.0, 1.0]])
 
-fig, ax = new_axes3d(xlim=(-0.5, 2.5), ylim=(-0.5, 2.5), zlim=(-0.5, 2.5))
+ax = tuvis_start('3d', lim=(-0.5, 2.5), cam=(1.59, 1.12, 0.79))
 draw_points(ax, UNIT_CUBE, color='lightgray', size=5)        # 변환 전
 draw_points(ax, transform(A, UNIT_CUBE), color='crimson', size=5)
-for j, c in enumerate(['crimson', 'seagreen', 'royalblue']):
-    draw_vector(ax, A[:, j], color=c, label=f'A e{j + 1}')
-setCam(ax, (1.59, 1.12, 0.79))
-fig.show()
+draw_columns(ax, A, labels=['A e1', 'A e2', 'A e3'],         # 세 기저벡터가 간 곳
+             colors=['crimson', 'seagreen', 'royalblue'])
+tuvis_render()

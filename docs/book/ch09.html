@@ -133,17 +133,18 @@ w = np.array([-1., 2.]) / np.sqrt(5)       # 다른 고유방향 (고유값 1로
 V = np.column_stack([v, w])
 house = np.array([[0.2, 0.2], [1.2, 0.2], [1.2, 0.9], [0.7, 1.4], [0.2, 0.9]])
 
-fig, axes = new_axes(xlim=(-2.5, 2.5), ylim=(-2.5, 2.5), ncols=4)
-for ax, lam in zip(axes, [1.8, 0.5, -0.7, 0.0]):
+lams = [1.8, 0.5, -0.7, 0.0]               # v 방향의 고유값 네 가지
+axes = tuvis_start(lim=(-2.5, 2.5), ncols=4,
+                   titles=[f'lambda = {lam}' for lam in lams])
+for ax, lam in zip(axes, lams):
     A = V @ np.diag([lam, 1.]) @ np.linalg.inv(V)   # v 방향의 고유값만 lam
     draw_line(ax, -2.5 * v, 2.5 * v, color='lightgray', linestyle='--')
     draw_polygon(ax, house, color='gray', alpha=0.25)
     draw_polygon(ax, transform(A, house), color='steelblue', alpha=0.5)
     draw_vector(ax, 1.2 * v, color='gray')                 # v
     draw_vector(ax, A @ (1.2 * v), color='crimson')        # A v = lam v
-    ax.set_title(f'lambda = {lam}')
     print(f'lambda = {lam:4.1f}:  A v = {np.round(A @ v, 3)},  lam * v = {np.round(lam * v, 3)}')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">lambda =  1.8:  A v = [1.61  0.805],  lam * v = [1.61  0.805]
 lambda =  0.5:  A v = [0.447 0.224],  lam * v = [0.447 0.224]
 lambda = -0.7:  A v = [-0.626 -0.313],  lam * v = [-0.626 -0.313]
@@ -174,14 +175,13 @@ W = transform(A, V)                             # 변환 결과
 cos = np.abs((V * W).sum(axis=1) /
              (np.linalg.norm(V, axis=1) * np.linalg.norm(W, axis=1)))
 
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-4, 4), figsize=(5.5, 5.5))
+ax = tuvis_start(lim=(-4, 4), titles=['red = direction preserved'])
 for v, w, c in zip(V, W, cos):
     aligned = c &gt; 0.999                          # 거의 같은 방향인가
     draw_vector(ax, 2 * v, color='lightgray', width=0.006)
     draw_vector(ax, w, color=('crimson' if aligned else 'steelblue'),
                 width=(0.014 if aligned else 0.006))
-ax.set_title('red = direction preserved')
-fig.show()
+tuvis_render()
 
 print('가장 잘 정렬된 방향 :', np.round(V[np.argmax(cos)], 4))</code></pre>
 <div class="listing-caption">코드 9.2: 여러 방향을 변환해 고유벡터를 눈으로 찾기</div></p>
@@ -202,9 +202,9 @@ eig1  = [1., 0.]       # lambda = 3
 eig2  = [-1., 1.]      # lambda = 2
 probe = [1., 1.5]      # 고유벡터가 아님
 
-fig = animate_transform(A, vectors=[eig1, eig2, probe],
-                        xlim=(-5, 5), ylim=(-5, 5))
-fig.show()</code></pre>
+animate_transform(A, vectors=[eig1, eig2, probe],
+                  lim=(-5, 5))
+tuvis_render()</code></pre>
 <div class="listing-caption">코드 9.3: 고유벡터는 집 직선 위에 남고, 일반 벡터는 벗어난다</div></p>
 <div class="center"><img class="tikz" src="img/ch09/fig05.svg" alt="figure"></div>
 <p>슬라이더를 끌어 보면 <strong>두 고유벡터(빨강·파랑)는 처음 방향의 점선을 벗어나지 않고 길이만 변한다.</strong> 빨강은 \(3\)배로, 파랑은 \(2\)배로 늘어난다. 반면 일반 벡터(초록)는 점선을 벗어나 방향이 바뀐다. "방향이 바뀌지 않는 벡터"라는 정의가 눈앞에서 움직이는 셈이다. 지면에는 변환이 끝난 마지막 순간만 실려 있으니, 과정은 웹에서 직접 돌려 보자.</p>
@@ -341,7 +341,7 @@ t = np.radians(30)
 R = np.array([[np.cos(t), -np.sin(t)],
               [np.sin(t),  np.cos(t)]])
 
-fig, axes = new_axes(xlim=(-3, 3), ylim=(-3, 3), ncols=3)
+axes = tuvis_start(lim=(-3, 3), ncols=3)
 for ax, r in zip(axes, [0.9, 1.0, 1.05]):
     A = r * R                               # 회전 + 크기 조절
     lam = np.linalg.eig(A)[0][0]
@@ -356,7 +356,7 @@ for ax, r in zip(axes, [0.9, 1.0, 1.05]):
     ax.set_title(f'|lambda| = {abs(lam):.2f}')
     print(f'r = {r:4.2f}: lambda = {np.round(lam, 3)}, |lambda| = {abs(lam):.2f}, '
           f'angle = {np.degrees(np.angle(lam)):.0f} deg')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">r = 0.90: lambda = (0.779+0.45j), |lambda| = 0.90, angle = 30 deg
 r = 1.00: lambda = (0.866+0.5j), |lambda| = 1.00, angle = 30 deg
 r = 1.05: lambda = (0.909+0.525j), |lambda| = 1.05, angle = 30 deg</pre>
@@ -434,7 +434,7 @@ S = np.array([[3., 1.],
 N = np.array([[3., 1.],
               [0., 2.]])            # 비대칭
 
-fig, axes = new_axes(xlim=(-5, 5), ylim=(-5, 5), ncols=2)
+axes = tuvis_start(lim=(-5, 5), ncols=2)
 t = np.linspace(0, 2 * np.pi, 200)
 circle = np.column_stack([np.cos(t), np.sin(t)])
 
@@ -448,7 +448,7 @@ for ax, A, title in [(axes[0], S, 'symmetric'), (axes[1], N, 'not symmetric')]:
                     color=PALETTE[k], width=0.014)
     angle = np.degrees(np.arccos(abs(V[:, 0] @ V[:, 1])))
     ax.set_title(f'{title}: eigvec angle = {angle:.1f} deg', fontsize=10)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="listing-caption">코드 9.10: 대칭행렬의 고유벡터는 타원의 장축·단축과 일치한다</div></p>
 <figure class="fig">
 <img class="tikz" src="img/ch09/fig07.svg" alt="figure">
@@ -475,8 +475,8 @@ for th in np.radians([0, 45, 90, 135]):                 # 경도선
     wires.append(np.column_stack([np.cos(t) * np.cos(th),
                                   np.cos(t) * np.sin(th), np.sin(t)]))
 
-fig, (ax1, ax2) = new_axes3d(xlim=(-3, 3), ylim=(-3, 3), zlim=(-3, 3), ncols=2,
-                             titles=['unit sphere', 'S applied: ellipsoid'])
+ax1, ax2 = tuvis_start('3d', lim=(-3, 3), ncols=2, cam=(1.8, -0.8, 1.0),
+                       titles=['unit sphere', 'S applied: ellipsoid'])
 for W in wires:
     draw_curve(ax1, W, color='lightgray', width=2)
     draw_curve(ax2, transform(S, W), color='steelblue', width=2)
@@ -484,9 +484,7 @@ for k, col in enumerate(['crimson', 'seagreen', 'royalblue']):
     draw_vector(ax1, V[:, k], color=col)                # 고유벡터
     draw_vector(ax2, w[k] * V[:, k], color=col)         # 타원체의 반축
     draw_text(ax2, (w[k] + 0.25) * V[:, k], f'{w[k]:.1f}', color=col)
-for ax in (ax1, ax2):
-    setCam(ax, eye=(1.8, -0.8, 1.0))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">고유값 : [0.8 1.3 2.7]
 V.T @ V =
  [[1. 0. 0.]
@@ -544,7 +542,7 @@ print('고유값 :', np.round(w, 4))
 print('가장 큰 고유값의 고유벡터 :', np.round(V[:, np.argmax(np.abs(w))], 4))
 
 x = np.array([1., -1.5])            # 아무 벡터에서 출발
-fig, ax = new_axes(xlim=(-2, 5), ylim=(-2, 5))
+ax = tuvis_start(lim=(-2, 5))
 
 # 지배적인 고유벡터 방향을 점선으로
 v_dom = np.real(V[:, np.argmax(np.abs(w))])
@@ -557,7 +555,7 @@ for k in range(7):
     draw_vector(ax, x / np.linalg.norm(x) * 3,   # 방향만 보기 위해 길이 고정
                 color=shades[k])
     x = A @ x
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">고유값 : [1.7 0.8]
 가장 큰 고유값의 고유벡터 : [0.8944 0.4472]</pre>
 <div class="listing-caption">코드 9.13: 반복 적용하면 지배적 고유벡터 방향으로 수렴한다</div></p>
@@ -638,7 +636,7 @@ cases = {'stable': [0.85, 0.6],
 th = np.linspace(0, 2 * np.pi, 10, endpoint=False)
 starts = 1.5 * np.column_stack([np.cos(th), np.sin(th)])
 
-fig, axes = new_axes(xlim=(-4, 4), ylim=(-4, 4), ncols=3)
+axes = tuvis_start(lim=(-4, 4), ncols=3)
 for ax, (name, lams) in zip(axes, cases.items()):
     A = V @ np.diag(lams) @ np.linalg.inv(V)
     for v in V.T:                                         # 고유 직선
@@ -652,7 +650,7 @@ for ax, (name, lams) in zip(axes, cases.items()):
         draw_points(ax, X[:1], color='crimson', size=3)   # 출발점
     ax.set_title(f'{name}: lambda = {lams[0]}, {lams[1]}')
     print(f'{name:8s}: eig = {np.round(np.sort(np.linalg.eig(A)[0]), 3)}')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">stable  : eig = [0.6  0.85]
 saddle  : eig = [0.6 1.2]
 unstable: eig = [1.1 1.2]</pre>
@@ -682,12 +680,12 @@ W = transform(A, V)
 cos = np.abs((V * W).sum(axis=1) /
              (np.linalg.norm(V, axis=1) * np.linalg.norm(W, axis=1)))
 
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-4, 4), figsize=(5.5, 5.5))
+ax = tuvis_start(lim=(-4, 4))
 for v, w, c in zip(V, W, cos):
     ok = c &gt; 0.9999
     draw_vector(ax, w, color=('crimson' if ok else 'lightsteelblue'),
                 width=(0.015 if ok else 0.005))
-fig.show()
+tuvis_render()
 
 print('고유값 :', np.linalg.eigh(A)[0])</code></pre>
 <div class="center"><img class="tikz" src="img/ch09/fig11.svg" alt="figure"></div>
@@ -821,15 +819,14 @@ w, V = np.linalg.eigh(A)
 u = V[:, -1]                          # 가장 큰 고유값의 고유벡터
 x = np.array([1.0, 0.2, 1.4])         # 고유벡터가 아닌 벡터
 
-fig, ax = new_axes3d(xlim=(-0.5, 2.5), ylim=(-0.5, 2.5), zlim=(-0.5, 2.5))
+ax = tuvis_start('3d', lim=(-0.5, 2.5), cam=(0.95, -1.78, 0.58))
 draw_line(ax, np.zeros(3), 2.4 * u, kind='segment',
           color='lightgray', linestyle='--')
 draw_vector(ax, u, color='lightcoral', label='u')
 draw_vector(ax, A @ u, color='crimson', label='A u')
 draw_vector(ax, x, color='lightsteelblue', label='x')
 draw_vector(ax, A @ x, color='royalblue', label='A x')
-setCam(ax, (0.95, -1.78, 0.58))
-fig.show()
+tuvis_render()
 
 print('고유값                :', np.round(w, 4))
 print('A u = lambda u 인가?  :', np.allclose(A @ u, w[-1] * u))
@@ -892,6 +889,7 @@ print(np.allclose(A @ v0, w[0] * v0))</code></pre></li>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+<script src="tuvis-hl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
 <script src="book.js"></script>
 <script src="grader.js"></script>

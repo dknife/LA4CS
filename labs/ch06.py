@@ -79,16 +79,15 @@ Ainv = np.linalg.inv(A)
 
 house = np.array([[0., 0.], [2., 0.], [2., 1.5], [1., 2.5], [0., 1.5]])
 
-fig, axes = new_axes(xlim=(-2, 5), ylim=(-2, 4), ncols=3)
+axes = tuvis_start(xlim=(-2, 5), ylim=(-2, 4), ncols=3,
+                   titles=['original', 'after A', 'after A then A inverse'])
 shapes = [house, transform(A, house), transform(Ainv, transform(A, house))]
-titles = ['original', 'after A', 'after A then A inverse']
-for ax, P, t in zip(axes, shapes, titles):
+for ax, P in zip(axes, shapes):
     draw_polygon(ax, P, color='crimson', alpha=0.45)
-    ax.set_title(t, fontsize=10)
 
 print('완전히 복원되었는가 :',
       np.allclose(transform(Ainv, transform(A, house)), house))
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  5. 특이행렬의 붕괴를 관찰하자.
@@ -100,12 +99,12 @@ from tuvis import *
 rng = np.random.default_rng(1)
 P = rng.uniform(-2, 2, (400, 2))
 
-fig, axes = new_axes(xlim=(-8, 8), ylim=(-10, 10), ncols=4)
+axes = tuvis_start(xlim=(-8, 8), ylim=(-10, 10), ncols=4)
 for ax, eps in zip(axes, [1.0, 0.4, 0.1, 0.0]):
     A = np.array([[1., 2.], [2., 4. + eps]])
     draw_points(ax, transform(A, P), color='steelblue', s=5)
     ax.set_title(f'det = {np.linalg.det(A):.2f}', fontsize=10)
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  6. 역행렬의 순서 규칙을 확인하자.
@@ -122,14 +121,13 @@ AB = A @ B
 correct = np.linalg.inv(B) @ np.linalg.inv(A)
 wrong = np.linalg.inv(A) @ np.linalg.inv(B)
 
-fig, axes = new_axes(xlim=(-1, 4), ylim=(-1, 3), ncols=3)
-for ax, M, t in [(axes[0], AB, 'A@B applied'),
-                 (axes[1], correct @ AB, 'undo with B_inv @ A_inv'),
-                 (axes[2], wrong @ AB, 'undo with A_inv @ B_inv (wrong)')]:
+axes = tuvis_start(xlim=(-1, 4), ylim=(-1, 3), ncols=3,
+                   titles=['A@B applied', 'undo with B_inv @ A_inv',
+                           'undo with A_inv @ B_inv (wrong)'])
+for ax, M in zip(axes, [AB, correct @ AB, wrong @ AB]):
     draw_polygon(ax, shape, color='lightgray', alpha=0.4)
     draw_polygon(ax, transform(M, shape), color='crimson', alpha=0.45)
-    ax.set_title(t, fontsize=9)
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  7. 직교행렬의 역행렬이 전치임을 확인하자.

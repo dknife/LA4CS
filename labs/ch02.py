@@ -61,11 +61,11 @@ from tuvis import *
 
 P = np.array([[3., 1.], [1., 3.], [-2., -1.]])
 
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-4, 4))
+ax = tuvis_start(xlim=(-4, 4), ylim=(-4, 4))
 draw_polygon(ax, P, color='skyblue', alpha=0.3)
 draw_vectors(ax, P, labels=['a', 'b', 'c'])
 draw_points(ax, P, color='black', s=25)
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  5. 행렬을 그림으로 보자.
@@ -77,10 +77,10 @@ from tuvis import *
 rng = np.random.default_rng(42)
 M = rng.normal(0, 1, (5, 5))
 
-fig, (ax1, ax2) = new_matrix_axes(ncols=2)
+ax1, ax2 = tuvis_start('matrix', ncols=2)
 show_matrix(ax1, M, title='M')
 show_matrix(ax2, M.T, title='M.T')
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  6. 벡터화의 위력을 직접 재어 보자.

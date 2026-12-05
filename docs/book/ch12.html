@@ -215,18 +215,16 @@ print('p = A x_hat  :', np.round(p, 4))
 print('r = b - p    :', np.round(r, 4))
 print('A.T r        :', np.round(A.T @ r, 10) + 0.0)
 
-fig, ax = new_axes3d(xlim=(-1.5, 4.5), ylim=(-1.5, 4.5), zlim=(-1.5, 4.5))
+ax = tuvis_start('3d', lim=(-1.5, 4.5), cam=(-1.6, 1.4, 0.6))
 # 열공간 Col(A): a1, a2를 섞어 만든 평행사변형 조각으로 그린다
 corners = [s * A[:, 0] + t * A[:, 1] for s, t in
            [(-0.3, -0.8), (1.0, -0.8), (1.0, 1.5), (-0.3, 1.5)]]
 draw_polygon(ax, corners, color='skyblue', alpha=0.3)
-draw_vector(ax, A[:, 0], color='gray', label='a1')
-draw_vector(ax, A[:, 1], color='gray', label='a2')
+draw_columns(ax, A, labels=['a1', 'a2'], colors=['gray'])   # A의 두 열
 draw_vector(ax, b, color='crimson', label='b')
 draw_vector(ax, p, color='seagreen', label='p')
 draw_vector(ax, r, origin=p, color='purple', label='r')
-setCam(ax, eye=(-1.6, 1.4, 0.6))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">x_hat (w, c) : [0.5 1. ]
 p = A x_hat  : [1.5 2.  2.5]
 r = b - p    : [-0.5  1.  -0.5]
@@ -248,8 +246,8 @@ def loss(w, c):
 
 ws = np.linspace(x_hat[0] - 0.3, x_hat[0] + 0.3, 13)
 cs = np.linspace(x_hat[1] - 1.0, x_hat[1] + 1.0, 13)
-fig, ax = new_axes3d(xlim=(ws[0], ws[-1]), ylim=(cs[0], cs[-1]), zlim=(0, 20),
-                     xlabel='w', ylabel='c', zlabel='loss')
+ax = tuvis_start('3d', xlim=(ws[0], ws[-1]), ylim=(cs[0], cs[-1]), zlim=(0, 20),
+                 xlabel='w', ylabel='c', zlabel='loss', cam=(1.7, -1.5, 0.9))
 for w in ws:                                   # w를 고정한 단면들
     draw_curve(ax, np.full_like(cs, w), cs, [loss(w, c) for c in cs],
                color='steelblue', width=2)
@@ -258,12 +256,10 @@ for c in cs:                                   # c를 고정한 단면들
                color='steelblue', width=2)
 draw_points(ax, [[x_hat[0], x_hat[1], loss(*x_hat)]], color='crimson', size=7)
 
-setCam(ax, eye=(1.7, -1.5, 0.9))
-
 print('최소점 (w, c) :', np.round(x_hat, 4))
 print('최소 오차     :', round(loss(*x_hat), 4))
 print('A.T A 의 고유값:', np.round(np.linalg.eigvalsh(A.T @ A), 4))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">최소점 (w, c) : [1.99 0.05]
 최소 오차     : 0.107
 A.T A 의 고유값: [ 0.8452 59.1548]</pre>
@@ -378,14 +374,13 @@ for x in others:
     print(f'해 {x} : A x = {(A @ x)[0]:.0f}, 노름 = {np.linalg.norm(x):.4f}')
 print(f'pinv 해 {x_min} : 노름 = {np.linalg.norm(x_min):.4f}')
 
-fig, ax = new_axes3d(xlim=(-1, 6.5), ylim=(-1, 6.5), zlim=(-1, 6.5))
+ax = tuvis_start('3d', lim=(-1, 6.5), cam=(1.9, -1.3, 0.8))
 draw_polygon(ax, others[:3], color='skyblue', alpha=0.35)   # 해 집합(평면의 일부)
 for x in others:
     draw_vector(ax, x, color='gray', alpha=0.6)              # 다른 해들
 draw_vector(ax, x_min, color='crimson', label='pinv(A) b')
 draw_line(ax, x_min, others[3], color='gray', linestyle='--')   # 평면 안의 방향 (수직)
-setCam(ax, eye=(1.9, -1.3, 0.8))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">해 [6. 0. 0.] : A x = 6, 노름 = 6.0000
 해 [0. 6. 0.] : A x = 6, 노름 = 6.0000
 해 [0. 0. 6.] : A x = 6, 노름 = 6.0000
@@ -503,10 +498,10 @@ q3 = (a3 - p3) / np.linalg.norm(a3 - p3)
 Q = np.column_stack([q1, q2, q3])
 print('Q.T Q :\n', np.round(Q.T @ Q, 10) + 0.0)
 
-fig, axes = new_axes3d(xlim=(-0.5, 2.5), ylim=(-0.5, 2.5), zlim=(-0.5, 2.5),
-                       ncols=3, titles=['step 1: a1 -&gt; q1',
-                                        'step 2: a2 - proj -&gt; q2',
-                                        'step 3: a3 - proj -&gt; q3'])
+axes = tuvis_start('3d', lim=(-0.5, 2.5), cam=(1.5, -1.5, 1.0),
+                   ncols=3, titles=['step 1: a1 -&gt; q1',
+                                    'step 2: a2 - proj -&gt; q2',
+                                    'step 3: a3 - proj -&gt; q3'])
 ax1, ax2, ax3 = axes
 draw_vector(ax1, a1, color='gray', label='a1')
 draw_vector(ax1, q1, color='crimson', label='q1')
@@ -525,9 +520,7 @@ draw_vector(ax3, a3, color='gray', label='a3')
 draw_vector(ax3, p3, color='goldenrod')                  # 평면 위의 그림자
 draw_line(ax3, p3, a3, color='gray', linestyle='--')
 draw_vector(ax3, q3, color='seagreen', label='q3')
-for ax in axes:
-    setCam(ax, eye=(1.5, -1.5, 1.0))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">Q.T Q :
  [[1. 0. 0.]
  [0. 1. 0.]
@@ -701,8 +694,8 @@ x = np.linspace(-3, 3, 15)
 xs = np.linspace(-3, 3, 200)
 truth = 1.5 * np.sin(xs)
 
-fig, axes = new_axes(xlim=(-3.3, 3.3), ylim=(-3.3, 3.3), ncols=2,
-                     titles=['degree 3: three samples', 'degree 12: three samples'])
+axes = tuvis_start(lim=(-3.3, 3.3), ncols=2,
+                   titles=['degree 3: three samples', 'degree 12: three samples'])
 for seed, col in zip([0, 1, 2], ['crimson', 'royalblue', 'seagreen']):
     rng = np.random.default_rng(seed)
     y = 1.5 * np.sin(x) + rng.normal(0, 0.3, len(x))     # 같은 규칙, 다른 잡음
@@ -716,7 +709,7 @@ for seed, col in zip([0, 1, 2], ['crimson', 'royalblue', 'seagreen']):
                   f'{np.polyval(c, 2.8):7.3f} (참값 {1.5 * np.sin(2.8):.3f})')
 for ax in axes:
     draw_curve(ax, xs, truth, color='gray', linestyle='--', width=2)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">표본 0: x=2.8 에서 12차 곡선의 값 =   2.044 (참값 0.502)
 표본 1: x=2.8 에서 12차 곡선의 값 =   0.567 (참값 0.502)
 표본 2: x=2.8 에서 12차 곡선의 값 =  -2.867 (참값 0.502)</pre>
@@ -763,8 +756,8 @@ coef = np.linalg.lstsq(A, y, rcond=None)[0]
 y_hat = A @ coef
 print('추정 계수 (w1, w2, c) :', np.round(coef, 4))
 
-fig, ax = new_axes3d(xlim=(-3.5, 3.5), ylim=(-3.5, 3.5), zlim=(-3.5, 3.5),
-                     xlabel='x1', ylabel='x2', zlabel='y')
+ax = tuvis_start('3d', lim=(-3.5, 3.5), xlabel='x1', ylabel='x2', zlabel='y',
+                 cam=(1.6, -1.6, 0.6))
 corners = np.array([[-3, -3], [3, -3], [3, 3], [-3, 3]], dtype=float)
 plane = np.column_stack([corners, corners @ coef[:2] + coef[2]])
 draw_polygon(ax, plane, color='goldenrod', alpha=0.3)        # 맞춘 평면
@@ -774,8 +767,7 @@ above = y &gt;= y_hat
 draw_points(ax, np.column_stack([x1, x2, y])[above], color='crimson', size=3)
 draw_points(ax, np.column_stack([x1, x2, y])[~above], color='royalblue', size=3)
 print('평면 위 / 아래 점 수 :', above.sum(), '/', (~above).sum())
-setCam(ax, eye=(1.6, -1.6, 0.6))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">추정 계수 (w1, w2, c) : [ 0.616  -0.429   0.8983]
 평면 위 / 아래 점 수 : 16 / 14</pre>
 <div class="listing-caption">코드 12.19: 점들에 맞춘 평면과 세로 잔차</div></p>
@@ -836,14 +828,14 @@ q2 = v / np.linalg.norm(v)
 
 print('q1 . q2 :', round(q1 @ q2, 12))
 
-fig, ax = new_axes(xlim=(-1, 4), ylim=(-1, 3.5))
+ax = tuvis_start(xlim=(-1, 4), ylim=(-1, 3.5))
 draw_vector(ax, a1, color='lightgray', label='a1')
 draw_vector(ax, a2, color='lightgray', label='a2')
 draw_vector(ax, q1, color='crimson', label='q1')
 draw_vector(ax, p, color='mediumpurple', label='proj')
 draw_vector(ax, v, origin=p, color='seagreen')
 draw_vector(ax, q2, color='royalblue', label='q2')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch12/fig11.svg" alt="figure"></div></li>
 <li><strong>유사 역행렬의 세 얼굴을 확인하자.</strong> 가역·과결정·부족결정 세 경우에 대해 <code>pinv</code>가 무엇을 주는지 확인하시오.
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
@@ -891,14 +883,14 @@ for k in range(60):
     if k in (2, 9, 59):
         snaps.append(A.copy())
 
-fig, axes = new_matrix_axes(ncols=4)
+axes = tuvis_start('matrix', ncols=4)
 titles = ['k=0', 'k=3', 'k=10', 'k=60']
 for ax, S, t in zip(axes, snaps, titles):
     show_matrix(ax, S, fmt='', title=t)
 
 print('대각성분 :', np.round(np.sort(np.diag(A)), 6))
 print('넘파이   :', np.round(np.linalg.eigh(snaps[0])[0], 6))
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch12/fig12.svg" alt="figure"></div>
 <p>반복할수록 대각선 밖의 색이 옅어지며 대각행렬에 가까워진다.</li>
 <li><strong>다항식 회귀와 과적합을 관찰하자.</strong> 차수를 1부터 15까지 바꿔 가며 훈련 오차와 검증 오차를 비교하시오.</p>
@@ -975,6 +967,7 @@ print('최적 차수 :', list(degs)[int(np.argmin(test_err))])</code></pre>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+<script src="tuvis-hl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
 <script src="book.js"></script>
 <script src="grader.js"></script>

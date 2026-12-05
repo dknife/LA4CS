@@ -69,14 +69,13 @@ print('넘파이   :', np.linalg.det(A))
 import numpy as np
 from tuvis import *
 
-fig, axes = new_axes(xlim=(-3, 3), ylim=(-3, 3), ncols=5)
+axes = tuvis_start(lim=(-3, 3), ncols=5)
 for ax, t in zip(axes, [2.0, 1.0, 0.0, -1.0, -2.0]):
     A = np.array([[1., 1.], [1., 1. + t]])
     draw_polygon(ax, transform(A, UNIT_SQUARE), color='crimson', alpha=0.5)
-    draw_vector(ax, A[:, 0], color='darkred', width=0.015)
-    draw_vector(ax, A[:, 1], color='navy', width=0.015)
+    draw_columns(ax, A, colors=['darkred', 'navy'])
     ax.set_title(f't={t}, det={np.linalg.det(A):.1f}', fontsize=9)
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  4. 회전은 넓이를 바꾸지 않는다.
@@ -92,11 +91,11 @@ def rot(deg):
 
 shape = np.array([[0., 0.], [2., 0.], [2., 1.], [1., 1.5], [0., 1.]])
 
-fig, ax = new_axes(xlim=(-3, 3), ylim=(-3, 3), figsize=(5, 5))
+ax = tuvis_start(lim=(-3, 3))
 for deg in range(0, 360, 45):
     draw_polygon(ax, transform(rot(deg), shape),
                  color=PALETTE[(deg // 45) % len(PALETTE)], alpha=0.25)
-fig.show()
+tuvis_render()
 
 print([round(np.linalg.det(rot(d)), 12) for d in range(0, 360, 45)])
 
@@ -178,9 +177,8 @@ M = np.array([[1.2, 0.4, 0.2],
               [0.3, 1.4, 0.1],
               [0.1, 0.2, 1.6]])
 
-fig, ax = new_axes3d(xlim=(-0.3, 2.2), ylim=(-0.3, 2.2), zlim=(-0.3, 2.2))
+ax = tuvis_start('3d', lim=(-0.3, 2.2), cam=(1.67, 1.05, 0.72))
 draw_matrix(ax, M, label='M')
-setCam(ax, (1.67, 1.05, 0.72))
-fig.show()
+tuvis_render()
 
 print('부피 = |det M| =', round(abs(np.linalg.det(M)), 4))

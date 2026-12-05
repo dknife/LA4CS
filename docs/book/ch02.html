@@ -411,17 +411,18 @@ print(rng.integers(1, 7, 5))        # 1~6 정수 5개 (주사위)</code></pre>
 <p>그렇다고 남이 만든 시각화 라이브러리를 가져다 쓰면, 그 안에서 무슨 일이 일어나는지 모른 채로 그림만 받아 보게 된다. 그래서 우리는 <strong>필요한 만큼만, 우리 손으로</strong> 도구를 만든다. 이 절에서 만들 <code>tuvis.py</code>는 함수 아홉 개짜리 작은 파일이지만, 이 책의 나머지 열한 개 장이 이 파일 위에서 돌아간다.</p>
 <div class="box keypoint"><span class="chip">요점</span><p>이 책의 그림은 <strong>전부 대화형</strong>이다. 3차원 그림은 마우스로 끌면 돌아가고, 휠을 굴리면 확대된다. 선형대수는 <em>공간</em>을 다루는 학문인데, 종이 위에 고정된 그림은 그 공간의 한 각도만 보여 준다. 직접 돌려 보면 <strong class="term-ko">외적</strong><sup class="term">cross product</sup>이 왜 두 벡터에 수직인지, 평행육면체의 부피가 왜 행렬식인지가 눈으로 들어온다.</p>
 <p>평면 그림은 회전을 막아 두었다. 좌표평면은 정면에서 보아야 각도와 길이가 바르게 보이기 때문이다. 대신 이동과 확대는 된다.</p></div>
-<p>여기서는 평면 그림에 필요한 <strong>핵심 아홉 개</strong>만 만든다. 3차원 캔버스와 여러 칸 배치까지 갖춘 완성본은 부록 B에 실려 있으니, 3차원이 본격적으로 등장하기 전에 부록 B의 파일로 바꿔 두면 된다.</p>
-<div class="center"><div class="table-wrap"><table><tr><th> 함수</th><th> 하는 일</th></tr><tr><td><code>new_axes()</code></td><td>비율이 맞고 축이 그려진 빈 좌표평면을 준비한다</td></tr><tr><td><code>new_matrix_axes()</code></td><td>행렬을 색으로 볼 히트맵 캔버스를 준비한다</td></tr><tr><td><code>draw_vector()</code></td><td>화살표 하나를 그린다</td></tr><tr><td><code>draw_vectors()</code></td><td>여러 개의 화살표를 색을 바꿔 가며 그린다</td></tr><tr><td><code>draw_points()</code></td><td>점들을 찍는다</td></tr><tr><td><code>draw_polygon()</code></td><td>다각형을 색으로 채운다 (넓이 시각화)</td></tr><tr><td><code>draw_grid()</code></td><td>격자를 그린다. 행렬을 주면 변환된 격자를 그린다</td></tr><tr><td><code>transform()</code></td><td>점들의 묶음에 행렬을 적용한다</td></tr><tr><td><code>show_matrix()</code></td><td>행렬을 색과 숫자로 함께 보여 준다</td></tr></table></div></div>
-<div class="box note"><span class="chip">잠깐</span><span class="box-title">왜 캔버스가 늘 3차원인가</span><p><code>new_axes()</code>가 만드는 평면 캔버스도 속은 3차원 장면이다. \(z=0\) 평면을 바로 위에서 내려다보도록 카메라를 고정해 두었을 뿐이다.</p>
-<p>덕분에 <strong>2차원에서 쓰던 코드가 3차원에서 그대로 동작한다.</strong> 바꿀 것은 캔버스를 만드는 첫 줄뿐이고, 그리기 함수는 넘겨받은 벡터의 길이를 보고 2차원인지 3차원인지 스스로 판단한다. 이 책이 평면에서 공간으로 넘어갈 때 코드가 거의 바뀌지 않는 이유가 여기에 있다.</p></div>
+<p>여기서는 평면 그림에 필요한 <strong>핵심 아홉 개</strong>만 만든다. 3차원 캔버스와 여러 칸 배치까지 갖춘 완성본은 부록 B에 실려 있으니, 3차원이 본격적으로 등장하기 전에 부록 B의 파일로 바꿔 두면 된다. 완성본에는 자주 쓰는 그림을 짧게 쓰게 해 주는 편의 기능도 들어 있다. 축 범위를 한 번에 정하는 <code>lim</code>, 칸 제목·카메라를 <code>tuvis_start</code>에서 한 번에 정하는 <code>titles</code>·<code>cam</code>, 행렬의 열을 한꺼번에 그리는 <code>draw_columns</code>, 변환을 한 줄로 보여 주는 <code>draw_transform</code> 같은 것들이다. 3장부터는 이 기능을 쓴다.</p>
+<div class="center"><div class="table-wrap"><table><tr><th> 함수</th><th> 하는 일</th></tr><tr><td><code>tuvis_start()</code></td><td>그림을 시작한다. 비율이 맞고 축이 그려진 빈 좌표평면(또는 히트맵 캔버스)을 준비한다</td></tr><tr><td><code>tuvis_render()</code></td><td>다 그린 그림을 화면에 내보낸다</td></tr><tr><td><code>draw_vector()</code></td><td>화살표 하나를 그린다</td></tr><tr><td><code>draw_vectors()</code></td><td>여러 개의 화살표를 색을 바꿔 가며 그린다</td></tr><tr><td><code>draw_points()</code></td><td>점들을 찍는다</td></tr><tr><td><code>draw_polygon()</code></td><td>다각형을 색으로 채운다 (넓이 시각화)</td></tr><tr><td><code>draw_grid()</code></td><td>격자를 그린다. 행렬을 주면 변환된 격자를 그린다</td></tr><tr><td><code>transform()</code></td><td>점들의 묶음에 행렬을 적용한다</td></tr><tr><td><code>show_matrix()</code></td><td>행렬을 색과 숫자로 함께 보여 준다</td></tr></table></div></div>
+<div class="box note"><span class="chip">잠깐</span><span class="box-title">왜 캔버스가 늘 3차원인가</span><p><code>tuvis_start()</code>가 만드는 평면 캔버스도 속은 3차원 장면이다. \(z=0\) 평면을 바로 위에서 내려다보도록 카메라를 고정해 두었을 뿐이다.</p>
+<p>덕분에 <strong>2차원에서 쓰던 코드가 3차원에서 그대로 동작한다.</strong> 바꿀 것은 그림을 시작하는 첫 줄뿐이고, 그리기 함수는 넘겨받은 벡터의 길이를 보고 2차원인지 3차원인지 스스로 판단한다. 이 책이 평면에서 공간으로 넘어갈 때 코드가 거의 바뀌지 않는 이유가 여기에 있다.</p></div>
 <h3>모듈 만들기</h3>
 <p>plotly가 필요하다. 코랩에는 이미 설치되어 있고, 내 컴퓨터라면 <code>pip install plotly</code> 한 번이면 된다.</p>
 <p>코랩을 쓴다면 새 셀에 다음 코드를 넣고 실행하면 된다. 첫 줄의 <code>%%writefile</code>은 셀의 내용을 파일로 저장하라는 코랩(정확히는 주피터)의 명령이다. 내 컴퓨터에서 작업한다면 그 줄을 빼고 <code>tuvis.py</code>라는 이름으로 저장하면 된다.</p>
 <div class="filecode-wrap"><div class="file-label">tuvis.py \enspace (코랩에서는 첫 줄에 %%writefile tuvis.py 를 추가)</div><pre class="filecode"><code class="language-python">"""tuvis.py — 『알짜 선형대수』 전용 시각화 도구
 
-numpy와 plotly만 사용한다. 모든 함수는 캔버스를 첫 인자로 받아 그 위에
-그린다. 그림은 전부 대화형이다 — 끌면 옮겨지고 휠을 굴리면 확대된다.
+numpy와 plotly만 사용한다. tuvis_start() 로 그림을 시작하고, 그리기 함수는
+캔버스를 첫 인자로 받아 그 위에 그린 다음, tuvis_render() 로 내보낸다.
+그림은 전부 대화형이다 — 끌면 옮겨지고 휠을 굴리면 확대된다.
 평면 그림은 회전만 막아 두었다(dragmode='pan').
 """
 import numpy as np
@@ -444,9 +445,28 @@ def _to3(v):
     return np.array([v[0], v[1], 0.0]) if v.shape == (2,) else v
 
 
-def new_axes(xlim=(-5, 5), ylim=(-5, 5)):
-    """비율이 1:1로 맞춰진 빈 좌표평면을 만들어 (fig, ax)를 돌려준다."""
+_fig = None        # 지금 그리고 있는 그림 (tuvis_start 가 만들고 tuvis_render 가 내보낸다)
+
+
+def tuvis_start(kind='2d', xlim=(-5, 5), ylim=(-5, 5), lim=None):
+    """그림을 시작한다. 그 위에 그릴 캔버스를 돌려준다.
+
+    kind='2d'     비율이 1:1로 맞춰진 빈 좌표평면 (기본)
+    kind='matrix' 행렬을 색으로 보여 줄 히트맵 캔버스
+    lim 을 주면 x·y 범위를 한꺼번에 정한다.
+    """
+    global _fig
     fig = go.Figure()
+    _fig = fig
+    if kind == 'matrix':
+        fig.update_layout(width=400, height=380,
+                          margin=dict(l=10, r=10, t=50, b=10),
+                          xaxis=dict(visible=False),
+                          yaxis=dict(visible=False, autorange='reversed',
+                                     scaleanchor='x'))   # 칸을 정사각형으로
+        return fig     # plotly에서는 그림이 곧 그리기 대상이다
+    if lim is not None:
+        xlim = ylim = lim
     for gx in range(int(np.ceil(xlim[0])), int(np.floor(xlim[1])) + 1):
         fig.add_trace(go.Scatter3d(x=[gx, gx], y=list(ylim), z=[0, 0],
                                    mode='lines', hoverinfo='skip',
@@ -478,17 +498,12 @@ def new_axes(xlim=(-5, 5), ylim=(-5, 5)):
             # 평면 그림은 돌아가지 않게 고정한다. 위에서 내려다보는 시점이
             # 곧 좌표평면이므로, 돌아가면 오히려 헷갈린다.
             dragmode='pan'))                     # 끌면 이동, 휠은 확대
-    return fig, fig            # plotly에서는 캔버스가 곧 그리기 대상이다
+    return fig
 
 
-def new_matrix_axes():
-    """행렬을 색으로 보여 줄 히트맵 캔버스를 만든다."""
-    fig = go.Figure()
-    fig.update_layout(width=400, height=380, margin=dict(l=10, r=10, t=50, b=10),
-                      xaxis=dict(visible=False),
-                      yaxis=dict(visible=False, autorange='reversed',
-                                 scaleanchor='x'))    # 칸을 정사각형으로
-    return fig, fig
+def tuvis_render():
+    """tuvis_start 로 시작해 그린 그림을 화면에 내보낸다."""
+    _fig.show()
 
 
 def draw_vector(ax, v, origin=None, color='crimson', label=None, alpha=1.0):
@@ -586,17 +601,17 @@ def show_matrix(ax, A, fmt='{:.2f}', cmap='RdBu_r', title=None):
         ax.update_layout(title=title)
     return ax</code></pre></div>
 <h3>동작 확인</h3>
-<p>파일을 저장했다면 불러서 써 보자. <code>from tuvis import *</code>는 이 파일의 모든 함수를 이름 그대로 가져오는 표현이다.</p>
+<p>파일을 저장했다면 불러서 써 보자. <code>from tuvis import *</code>는 이 파일의 모든 함수를 이름 그대로 가져오는 표현이다. 그림은 언제나 같은 순서로 그린다. <code>tuvis_start()</code>로 <strong>시작</strong>하고, 그리기 함수로 <strong>그린</strong> 다음, <code>tuvis_render()</code>로 <strong>내보낸다</strong>. 코드에서 <span style="color:#c81e2d"><strong>붉은 굵은 글씨</strong></span>로 표시된 이름이 <code>tuvis</code>의 함수다.</p>
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *          # 방금 만든 모듈
 
-fig, ax = new_axes(xlim=(-1, 5), ylim=(-1, 5))
+ax = tuvis_start(xlim=(-1, 5), ylim=(-1, 5))
 draw_vector(ax, [3, 2], label='v')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="listing-caption">코드 2.15: <code>tuvis</code>로 다시 그린 1장의 그림</div></p>
 <div class="center"><img class="tikz" src="img/ch02/fig04.svg" alt="figure"></div>
 <p>1장에서 여덟 줄이었던 코드가 두 줄이 되었다. 앞으로 모든 예제는 이 형태로 시작한다. 그림이 뜨면 마우스로 끌어 옮기고 휠을 굴려 확대해 보자.</p>
-<p><strong>평면 그림은 돌아가지 않는다.</strong> 속은 3차원이지만 위에서 내려다보는 시점으로 고정해 두었기 때문이다(<code>dragmode='pan'</code>). 좌표평면이 비스듬히 기울면 각도와 길이가 왜곡되어 보여서 오히려 방해가 된다. 마우스로 돌려 보는 것은 <code>new_axes3d()</code>로 만든 3차원 그림에서 하면 된다.</p>
+<p><strong>평면 그림은 돌아가지 않는다.</strong> 속은 3차원이지만 위에서 내려다보는 시점으로 고정해 두었기 때문이다(<code>dragmode='pan'</code>). 좌표평면이 비스듬히 기울면 각도와 길이가 왜곡되어 보여서 오히려 방해가 된다. 마우스로 돌려 보는 것은 <code>tuvis_start('3d')</code>로 시작한 3차원 그림에서 하면 된다.</p>
 <h3>맛보기  —  격자를 변형해 보기</h3>
 <p><code>draw_grid()</code>에 행렬을 넘기면 그 행렬이 평면을 어떻게 변형하는지 한눈에 보인다. 이것이 이 책의 후반부 전체를 관통하는 그림이다. 지금은 원리를 몰라도 좋으니, 숫자를 바꿔 가며 격자가 어떻게 휘는지 구경해 보자.</p>
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
@@ -605,13 +620,13 @@ from tuvis import *
 A = np.array([[1.0, 0.8],
               [0.3, 1.4]])
 
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-4, 4))
+ax = tuvis_start(xlim=(-4, 4), ylim=(-4, 4))
 draw_grid(ax, None, n=3, color='lightgray')          # 원래 격자
 draw_grid(ax, A, n=3, color='steelblue')             # A로 변환된 격자
 draw_polygon(ax, transform(A, UNIT_SQUARE))          # 단위 정사각형의 상
 draw_vector(ax, A[:, 0], color='crimson', label='A e1')   # 첫 열
 draw_vector(ax, A[:, 1], color='royalblue', label='A e2') # 둘째 열
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="listing-caption">코드 2.16: 행렬 \(\mm{A}\)가 평면을 어떻게 변형하는지 보기</div></p>
 <figure class="fig">
 <img class="tikz" src="img/ch02/fig05.svg" alt="figure">
@@ -624,24 +639,24 @@ fig.show()</code></pre>
 </ul>
 <div class="box keypoint"><span class="chip">요점</span><ul>
 <li><code>tuvis.py</code>는 이 책 전체에서 사용할 아홉 개의 시각화 함수를 담은 파일이다.</li>
-<li>모든 함수는 첫 인자로 캔버스를 받아 그 위에 그린다. 그래서 여러 요소를 겹쳐 그릴 수 있다.</li>
+<li>그림은 <code>tuvis_start()</code>로 시작하고 <code>tuvis_render()</code>로 내보낸다. 그 사이의 그리기 함수는 모두 첫 인자로 캔버스를 받아 그 위에 그린다. 그래서 여러 요소를 겹쳐 그릴 수 있다.</li>
 <li><code>draw_grid(ax, A)</code>는 행렬 \(\mm{A}\)가 평면을 어떻게 변형하는지 보여 준다. 이 책 후반부의 거의 모든 그림이 이 함수를 쓴다.</li>
 <li>전체 소스는 부록 B에도 실려 있다.</li>
 </ul></div>
 <h3>3차원으로 넘어가기</h3>
 <p>앞으로 대부분의 그림은 2차원이다. 2차원에서 성립하는 규칙이 고차원에서도 그대로 성립하므로(3장), 개념을 잡는 데는 평면으로 충분하기 때문이다. 그러나 외적(4장), 평행육면체의 부피(7장), 부분공간(8장)처럼 <strong>3차원이라야 보이는</strong> 것들도 있다.</p>
-<p>부록 B의 완성본에는 3차원 캔버스가 함께 들어 있다. 사용법은 놀랄 만큼 단순하다. <strong>캔버스를 만드는 첫 줄만 바꾸면 된다.</strong></p>
-<pre class="line-numbers"><code class="language-python">fig, ax = new_axes()      # 2차원
-fig, ax = new_axes3d()    # 3차원 — 나머지 코드는 그대로</code></pre>
+<p>부록 B의 완성본에는 3차원 캔버스가 함께 들어 있다. 사용법은 놀랄 만큼 단순하다. <strong>그림을 시작하는 첫 줄만 바꾸면 된다.</strong></p>
+<pre class="line-numbers"><code class="language-python">ax = tuvis_start()      # 2차원
+ax = tuvis_start('3d')    # 3차원 — 나머지 코드는 그대로</code></pre>
 <p><code>draw_vector</code>, <code>draw_points</code>, <code>draw_polygon</code> 등은 넘겨받은 배열의 길이를 보고 2차원인지 3차원인지 스스로 판단한다. 여기에 행렬의 열이 만드는 도형을 한 번에 그려 주는 <code>draw_matrix</code>가 더해지는데, \(2\times2\)이면 평행사변형을, \(3\times3\)이면 평행육면체를 그린다. 7장에서 행렬식을 넓이와 부피로 이해할 때 이 함수를 계속 쓰게 된다.</p>
 <p>여러 개를 나란히 놓고 비교할 때는 칸 수를 준다. 변환의 단계를 한 줄로 늘어놓는 그림이 이 책에 자주 나오는데, 모두 이 방식이다.</p>
-<pre class="line-numbers"><code class="language-python">fig, axs = new_axes(ncols=3, titles=['before', 'A', 'A A'])
+<pre class="line-numbers"><code class="language-python">axs = tuvis_start(ncols=3, titles=['before', 'A', 'A A'])
 draw_grid(axs[0]); draw_grid(axs[1], A); draw_grid(axs[2], A @ A)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch02/fig06.svg" alt="figure"></div>
 <div class="box note"><span class="chip">잠깐</span><span class="box-title">그림을 파일로 저장하려면</span><p>대화형 그림은 화면에서 돌려 보는 것이고, 보고서나 인쇄물에는 정지 화면이 필요하다. <code>write_image</code>를 쓰면 된다.</p>
-<pre class="line-numbers"><code class="language-python">fig.write_image('figure.png', scale=2)    # pip install kaleido 가 한 번 필요</code></pre>
-<p>이 책의 지면에 실린 3차원 도판도 모두 이렇게 저장한 것이다. 화면에서 마음에 드는 각도로 돌린 다음 저장하면 되고, 각도를 코드로 지정하고 싶다면 <code>setCam(ax, (1.5, 1.2, 0.9))</code>처럼 카메라의 위치를 직접 준다.</p></div>
+<pre class="line-numbers"><code class="language-python">tuvis_render(save='figure.png')    # pip install kaleido 가 한 번 필요</code></pre>
+<p>이 책의 지면에 실린 3차원 도판도 모두 이렇게 저장한 것이다. 화면에서 마음에 드는 각도로 돌린 다음 저장하면 되고, 각도를 코드로 지정하고 싶다면 <code>set_cam(ax, (1.5, 1.2, 0.9))</code>처럼 카메라의 위치를 직접 준다.</p></div>
 <h3>앞에서 배운 넘파이를 그림으로 다시 보기</h3>
 <p>이제 그림을 그릴 수 있으니, 2.2절과 2.3절에서 숫자로만 확인했던 넘파이의 기능들을 눈으로 다시 보자. 모두 이 책 전체에서 되풀이해 쓰는 기법이라, 그림으로 한 번 새겨 두면 오래 간다.</p>
 <p>먼저 브로드캐스팅이다. 형상이 <code>(4, 1)</code>인 열과 <code>(3,)</code>인 행을 더하면, 둘 다 <code>(4, 3)</code>으로 늘어난 뒤 성분끼리 더해진다. 넘파이가 속으로 늘린 모습을 <code>np.broadcast_to()</code>로 직접 만들어 <code>show_matrix()</code>로 나란히 그려 보자.</p>
@@ -657,11 +672,11 @@ print('shapes:', col.shape, '+', row.shape, '-&gt;', S.shape)
 C = np.broadcast_to(col, S.shape)             # 열을 옆으로 복사
 R = np.broadcast_to(row, S.shape)             # 행을 아래로 복사
 
-fig, axs = new_matrix_axes(ncols=3)
+axs = tuvis_start('matrix', ncols=3)
 show_matrix(axs[0], C, fmt='{:.0f}', title='col -&gt; (4, 3)')
 show_matrix(axs[1], R, fmt='{:.0f}', title='row -&gt; (4, 3)')
 show_matrix(axs[2], S, fmt='{:.0f}', title='col + row')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">shapes: (4, 1) + (3,) -&gt; (4, 3)</pre>
 <div class="listing-caption">코드 2.17: 브로드캐스팅이 두 배열을 늘려 맞추는 모습</div></p>
 <div class="center"><img class="tikz" src="img/ch02/fig07.svg" alt="figure"></div>
@@ -684,13 +699,13 @@ print('mean of P :', m.round(3))
 print('Pc centered:', np.allclose(Pc.mean(axis=0), 0))
 print('Q shape   :', Q.shape)
 
-fig, axs = new_axes(xlim=(-4, 4), ylim=(-4, 4), ncols=3,
-                    titles=['P', 'P - mean', 'R P (45 deg)'])
+axs = tuvis_start(xlim=(-4, 4), ylim=(-4, 4), ncols=3,
+                  titles=['P', 'P - mean', 'R P (45 deg)'])
 draw_points(axs[0], P, color='steelblue', size=2)
 draw_points(axs[0], m, color='crimson', size=7)          # 평균 위치
 draw_points(axs[1], Pc, color='seagreen', size=2)
 draw_points(axs[2], Q, color='darkorange', size=2)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">mean of P : [1.983 1.988]
 Pc centered: True
 Q shape   : (500, 2)</pre>
@@ -708,11 +723,11 @@ inside = (P ** 2).sum(axis=1) &lt;= 1          # 원점까지 거리^2 &lt;= 1 �
 print('inside :', inside.sum(), '/', len(P))
 print('pi est :', 4 * inside.mean())        # 넓이 비 = pi/4
 
-fig, ax = new_axes(xlim=(-1.2, 1.2), ylim=(-1.2, 1.2))
+ax = tuvis_start(xlim=(-1.2, 1.2), ylim=(-1.2, 1.2))
 draw_points(ax, P[inside], color='crimson', size=2)      # 원 안
 draw_points(ax, P[~inside], color='lightgray', size=2)   # 원 밖
 draw_circle(ax, (0, 0), 1, color='black', fill=False)     # 단위원
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <p><pre class="pyout">inside : 1560 / 2000
 pi est : 3.12</pre>
 <div class="listing-caption">코드 2.19: 불리언 마스크로 원 안의 점을 골라 \(\pi\) 추정하기</div></p>
@@ -767,11 +782,11 @@ from tuvis import *
 
 P = np.array([[3., 1.], [1., 3.], [-2., -1.]])
 
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-4, 4))
+ax = tuvis_start(xlim=(-4, 4), ylim=(-4, 4))
 draw_polygon(ax, P, color='skyblue', alpha=0.3)
 draw_vectors(ax, P, labels=['a', 'b', 'c'])
 draw_points(ax, P, color='black', s=25)
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch02/fig10.svg" alt="figure"></div></li>
 <li><strong>행렬을 그림으로 보자.</strong> \(5 \times 5\) 크기의 무작위 행렬을 만들고 <code>show_matrix()</code>로 표시한 뒤, 그 행렬과 자기 자신의 전치를 나란히 비교하시오.
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -780,10 +795,10 @@ from tuvis import *
 rng = np.random.default_rng(42)
 M = rng.normal(0, 1, (5, 5))
 
-fig, (ax1, ax2) = new_matrix_axes(ncols=2)
+ax1, ax2 = tuvis_start('matrix', ncols=2)
 show_matrix(ax1, M, title='M')
 show_matrix(ax2, M.T, title='M.T')
-fig.show()</code></pre>
+tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch02/fig11.svg" alt="figure"></div>
 <p>두 그림은 대각선을 기준으로 서로 뒤집힌 모양이다. 전치가 무엇을 하는 연산인지 숫자를 보지 않고도 알 수 있다.</li>
 <li><strong>벡터화의 위력을 직접 재어 보자.</strong> 원소 100만 개짜리 배열의 모든 값에 \(\sin\)을 적용하는 작업을, 반복문과 벡터화로 각각 수행하고 시간을 비교하시오.</p>
@@ -835,7 +850,7 @@ print(D)</code></pre>
 <li><code>np.linalg</code> 모듈에 이 책에서 배울 거의 모든 계산이 함수로 준비되어 있다: <code>inv</code>, <code>det</code>, <code>solve</code>, <code>eig</code>, <code>svd</code>, <code>pinv</code>, <code>lstsq</code>, <code>qr</code> 등.</li>
 <li>부동소수점 오차 때문에 <code>det(A) == 0</code> 같은 비교는 위험하다. <code>np.allclose()</code>나 허용 오차를 둔 비교를 사용해야 한다.</li>
 <li>난수는 <code>rng = np.random.default_rng(42)</code>처럼 생성기를 만들어 쓴다. 시드를 고정하면 결과가 재현된다.</li>
-<li>이 책 전체에서 사용할 대화형 시각화 모듈 <strong><code>tuvis.py</code></strong>를 직접 만들었다. <code>new_axes</code>, <code>new_matrix_axes</code>, <code>draw_vector</code>, <code>draw_vectors</code>, <code>draw_points</code>, <code>draw_polygon</code>, <code>draw_grid</code>, <code>transform</code>, <code>show_matrix</code>의 아홉 함수로 이루어져 있으며, 3차원 캔버스까지 갖춘 전체 소스는 부록 B에 있다.</li>
+<li>이 책 전체에서 사용할 대화형 시각화 모듈 <strong><code>tuvis.py</code></strong>를 직접 만들었다. <code>tuvis_start</code>, <code>tuvis_render</code>, <code>draw_vector</code>, <code>draw_vectors</code>, <code>draw_points</code>, <code>draw_polygon</code>, <code>draw_grid</code>, <code>transform</code>, <code>show_matrix</code>의 아홉 함수로 이루어져 있으며, 3차원 캔버스까지 갖춘 전체 소스는 부록 B에 있다.</li>
 </ul></div></details>
 <details class="box exercise" id="exercises"><summary class="box-head">2장 연습문제</summary><div class="ex-body"><ol>
 <li class="ex-item" data-ex="1"><span class="diff"><span class="d1">★</span></span>  넘파이 배열이 파이썬 리스트보다 빠른 이유를 메모리 배치와 자료형의 관점에서 각각 설명하시오.</li>
@@ -888,6 +903,7 @@ print(A)          # 결과 2</code></pre></li>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+<script src="tuvis-hl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
 <script src="book.js"></script>
 <script src="grader.js"></script>

@@ -48,13 +48,13 @@ def apply(M, pts):
     return Q[:, :2] / Q[:, 2:3]
 
 arrow = np.array([[0., 0.], [0.8, 0.], [0.6, 0.2], [0.6, -0.2]])
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-4, 4), figsize=(5.5, 5.5))
+ax = tuvis_start(lim=(-4, 4))
 for k in range(12):
     deg = k * 30
     M = R(deg) @ T(2.5, 0) @ R(deg * 3)     # 공전 + 자전
     draw_polygon(ax, apply(M, arrow), color=PALETTE[k % len(PALETTE)],
                  alpha=0.55)
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  3. 3차원 물체를 회전시켜 여러 각도에서 보자.
@@ -144,12 +144,12 @@ d = 16
 Q = rng.normal(0, 1, (5, d)); K = rng.normal(0, 1, (5, d))
 W = softmax(Q @ K.T / np.sqrt(d))
 
-fig, ax = new_matrix_axes()
+ax = tuvis_start('matrix')
 show_matrix(ax, W, fmt='{:.2f}', cmap='YlOrRd', title='attention weights',
             xticks=tokens, yticks=tokens)
 
 print('각 행의 합 :', np.round(W.sum(axis=1), 6))
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  6. 그래프를 두 덩어리로 나누자.

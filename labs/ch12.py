@@ -67,14 +67,14 @@ q2 = v / np.linalg.norm(v)
 
 print('q1 . q2 :', round(q1 @ q2, 12))
 
-fig, ax = new_axes(xlim=(-1, 4), ylim=(-1, 3.5))
+ax = tuvis_start(xlim=(-1, 4), ylim=(-1, 3.5))
 draw_vector(ax, a1, color='lightgray', label='a1')
 draw_vector(ax, a2, color='lightgray', label='a2')
 draw_vector(ax, q1, color='crimson', label='q1')
 draw_vector(ax, p, color='mediumpurple', label='proj')
 draw_vector(ax, v, origin=p, color='seagreen')
 draw_vector(ax, q2, color='royalblue', label='q2')
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  4. 유사 역행렬의 세 얼굴을 확인하자.
@@ -132,14 +132,14 @@ for k in range(60):
     if k in (2, 9, 59):
         snaps.append(A.copy())
 
-fig, axes = new_matrix_axes(ncols=4)
+axes = tuvis_start('matrix', ncols=4)
 titles = ['k=0', 'k=3', 'k=10', 'k=60']
 for ax, S, t in zip(axes, snaps, titles):
     show_matrix(ax, S, fmt='', title=t)
 
 print('대각성분 :', np.round(np.sort(np.diag(A)), 6))
 print('넘파이   :', np.round(np.linalg.eigh(snaps[0])[0], 6))
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  7. 다항식 회귀와 과적합을 관찰하자.

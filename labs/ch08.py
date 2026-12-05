@@ -51,10 +51,10 @@ for k in range(6):
         Ab[i] -= (Ab[i, k] / Ab[k, k]) * Ab[k]
     snaps.append(Ab.copy())
 
-fig, axes = new_matrix_axes(ncols=4)
+axes = tuvis_start('matrix', ncols=4)
 for ax, idx in zip(axes, [0, 2, 4, 6]):
     show_matrix(ax, snaps[idx], fmt='', title=f'after col {idx}')
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  3. 해가 없는 경우와 무수히 많은 경우를 만들어 보자.
@@ -100,15 +100,14 @@ print('A @ v :', A @ v)
 for c in [-2, -1, 0.5, 3]:
     print(f'{c}v -> ', A @ (c * v))
 
-fig, (ax1, ax2) = new_axes(xlim=(-5, 5), ylim=(-5, 5), ncols=2)
+ax1, ax2 = tuvis_start(lim=(-5, 5), ncols=2,
+                       titles=['null space (before)', 'all collapsed to origin'])
 
 t = np.linspace(-2, 2, 40)
 line = np.column_stack([-2 * t, t])           # 영공간 직선
-draw_points(ax1, line, color='crimson', s=12)
-ax1.set_title('null space (before)')
-draw_points(ax2, transform(A, line), color='crimson', s=40)
-ax2.set_title('all collapsed to origin')
-fig.show()
+draw_points(ax1, line, color='crimson', size=2)
+draw_points(ax2, transform(A, line), color='crimson', size=4)
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  5. LU 분해를 만들고 재사용하자.
@@ -202,7 +201,7 @@ A = np.array([[1., 2., 3.],
               [2., 4., 6.],
               [1., 1., 2.]])          # 랭크 2
 
-fig, ax = new_axes3d(xlim=(-4, 4), ylim=(-4, 4), zlim=(-4, 4))
+ax = tuvis_start('3d', lim=(-4, 4), cam=(1.0, -1.6, 0.92))
 n = np.cross(A[:, 0], A[:, 2])        # 열공간(평면)의 법선
 draw_plane(ax, [0, 0, 0], n, r=3.4, alpha=0.3, show_normal=False)
 draw_vector(ax, A[:, 0], color='crimson', label='a1')
@@ -211,8 +210,7 @@ draw_vector(ax, A[:, 2], color='seagreen', label='a3')
 v = np.array([1., 1., -1.])           # A v = 0
 draw_line(ax, -2.2 * v, 2.2 * v, kind='line', color='royalblue', scale=1.0)
 draw_text(ax, [2.4, 2.4, -2.4], 'Nul(A)', color='royalblue')
-setCam(ax, (1.0, -1.6, 0.92))
-fig.show()
+tuvis_render()
 
 print('rank  :', np.linalg.matrix_rank(A))
 print('A @ v :', A @ v)

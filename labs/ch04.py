@@ -18,21 +18,20 @@ from tuvis import *
 a = np.array([3., 1.])
 b = np.array([1., 3.])
 
-fig, (ax1, ax2) = new_axes(xlim=(-1, 5), ylim=(-1, 5), ncols=2)
+ax1, ax2 = tuvis_start(lim=(-1, 5), ncols=2,
+                       titles=['parallelogram', 'head to tail'])
 
 # ① 평행사변형
 draw_polygon(ax1, np.array([[0, 0], a, a + b, b]), color='goldenrod', alpha=0.2)
 draw_vector(ax1, a, color='crimson', label='a')
 draw_vector(ax1, b, color='royalblue', label='b')
 draw_vector(ax1, a + b, color='seagreen', label='a+b')
-ax1.set_title('parallelogram')
 
 # ② 꼬리-머리
 draw_vector(ax2, a, color='crimson', label='a')
 draw_vector(ax2, b, origin=a, color='royalblue', label='b')
 draw_vector(ax2, a + b, color='seagreen', label='a+b')
-ax2.set_title('head to tail')
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  2. 정규화를 눈으로 확인하자.
@@ -45,12 +44,12 @@ rng = np.random.default_rng(42)
 V = rng.normal(0, 1.5, (12, 2))
 U = V / np.linalg.norm(V, axis=1, keepdims=True)
 
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-4, 4))
+ax = tuvis_start(lim=(-4, 4))
 draw_circle(ax, (0, 0), 1.0, color='gray', fill=False, linestyle='--')
 for v, u in zip(V, U):
     draw_vector(ax, v, color='lightsteelblue', width=0.008)
     draw_vector(ax, u, color='crimson', width=0.010)
-fig.show()
+tuvis_render()
 
 print('정규화 후 크기 :', np.round(np.linalg.norm(U, axis=1), 6))
 
@@ -65,13 +64,13 @@ a = np.array([3., 1.])
 t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
 V = np.column_stack([3 * np.cos(t), 3 * np.sin(t)])
 
-fig, ax = new_axes(xlim=(-4, 4), ylim=(-4, 4), figsize=(5, 5))
+ax = tuvis_start(lim=(-4, 4))
 for v in V:
     d = a @ v
     color = 'crimson' if d > 0.01 else ('royalblue' if d < -0.01 else 'black')
     draw_vector(ax, v, color=color, width=0.008)
 draw_vector(ax, a, color='seagreen', width=0.016, label='a')
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  4. 각도를 재는 함수를 만들자.
@@ -108,9 +107,9 @@ docs = np.array([[8., 6., 0., 1., 0.],      # 반려동물
 U = docs / np.linalg.norm(docs, axis=1, keepdims=True)
 S = U @ U.T                  # 모든 쌍의 코사인 유사도를 한 번에!
 
-fig, ax = new_matrix_axes()
+ax = tuvis_start('matrix')
 show_matrix(ax, S, fmt='{:.2f}', cmap='YlOrRd', title='cosine similarity')
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  6. 정사영으로 벡터를 분해하자.
@@ -130,12 +129,12 @@ r = a - p               # b에 수직인 성분
 print('p + r == a ?  :', np.allclose(p + r, a))
 print('r . b         :', round(r @ b, 12))
 
-fig, ax = new_axes(xlim=(-1, 5), ylim=(-1, 4.5))
+ax = tuvis_start(xlim=(-1, 5), ylim=(-1, 4.5))
 draw_vector(ax, b, color='royalblue', label='b')
 draw_vector(ax, a, color='crimson', label='a')
 draw_vector(ax, p, color='seagreen', label='parallel')
 draw_vector(ax, r, origin=p, color='mediumpurple', label='perpendicular')
-fig.show()
+tuvis_render()
 
 # ---------------------------------------------------------------------
 #  7. 외적으로 삼각형 메시의 법선을 구하자.
@@ -167,13 +166,13 @@ a = np.array([2., 0.5, 0.])
 b = np.array([0.5, 2., 0.])
 n = np.cross(a, b)
 
-fig, ax = new_axes3d(xlim=(-1, 3), ylim=(-1, 3), zlim=(0, 4.5))
+ax = tuvis_start('3d', xlim=(-1, 3), ylim=(-1, 3), zlim=(0, 4.5),
+                 cam=(1.76, 0.94, 0.65))
 draw_polygon(ax, np.array([np.zeros(3), a, a + b, b]), alpha=0.4)
 draw_vector(ax, a, color='crimson', label='a')
 draw_vector(ax, b, color='seagreen', label='b')
 draw_vector(ax, n, color='royalblue', label='a x b')
-setCam(ax, (1.76, 0.94, 0.65))
-fig.show()
+tuvis_render()
 
 print('a 와 수직 :', np.isclose(n @ a, 0))
 print('b 와 수직 :', np.isclose(n @ b, 0))
