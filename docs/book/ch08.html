@@ -290,6 +290,38 @@ print('검산     :', np.allclose(A @ x, b))</code></pre>
 검산     : True</pre>
 <div class="listing-caption">코드 8.2: 가우스 소거법 구현</div></p>
 <p>손으로 푼 결과와 정확히 일치한다. 이것이 넘파이 내부에서 일어나는 일의 본질이다.</p>
+<p>소거가 해를 바꾸지 않는다는 것을 3차원 그림으로 확인해 보자. 미지수가 셋인 식 하나는 3차원 공간의 <strong>평면</strong> 하나다. 원래의 세 식과, 손으로 소거해 얻은 행 사다리꼴의 세 식을 각각 평면으로 그린다. 각 행이 곧 그 평면의 법선벡터다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+A = np.array([[1., 2., -1.],
+              [2., 1., 1.],
+              [-1., 1., 2.]])
+b = np.array([2., 5., 3.])
+U = np.array([[1., 2., -1.],
+              [0., -3., 3.],
+              [0., 0., 4.]])               # 손으로 소거한 행 사다리꼴
+c = np.array([2., 1., 6.])
+
+x = np.linalg.solve(A, b)                  # 세 평면이 만나는 점
+print('원래 식의 해 :', np.round(x, 4))
+print('소거 후의 해 :', np.round(np.linalg.solve(U, c), 4))
+
+lim = (-1, 3.5)
+fig, axes = new_axes3d(xlim=lim, ylim=lim, zlim=lim, ncols=2)
+for ax, M, name in [(axes[0], A, 'original'), (axes[1], U, 'after elimination')]:
+    for row, col in zip(M, ['crimson', 'royalblue', 'seagreen']):
+        # 식 하나 = 법선이 row 인 평면 하나. 해 x 를 지나도록 그린다
+        draw_plane(ax, x, row, r=1.8, color=col, alpha=0.35, show_normal=False)
+    draw_points(ax, [x], color='black', size=6)
+    ax.set_title(name)
+    setCam(ax, eye=(1.6, -1.3, 0.8))
+fig.show()</code></pre>
+<p><pre class="pyout">원래 식의 해 : [1.1667 1.1667 1.5   ]
+소거 후의 해 : [1.1667 1.1667 1.5   ]</pre>
+<div class="listing-caption">코드 8.3: 소거 전후의 세 평면은 같은 한 점에서 만난다</div></p>
+<div class="center"><img class="tikz" src="img/ch08/fig03.svg" alt="figure"></div>
+<p>두 그림의 평면들은 기울기가 서로 다르다. 소거 후의 셋째 식 \(4z=6\)은 바닥과 나란한 평면이 되었고, 둘째 식 \(-3y+3z=1\)은 \(x\)가 빠져 \(x\)축과 나란한 평면이 되었다. 그러나 <strong>세 평면이 만나는 점(검은 점)은 그대로</strong>다. 기본행연산은 평면들을 바꾸지만 그 교점은 건드리지 않는다. 소거법은 교점을 찾기 쉬운 평면들로 갈아 끼우는 작업인 셈이다.</p>
 <h3>부분 피벗팅이 필요한 이유</h3>
 <p>위 코드에서 <code>np.argmax(np.abs(...))</code> 부분을 <strong class="term-ko">부분 피벗팅</strong><sup class="term">partial pivoting</sup>이라 한다. 그 열에서 절댓값이 가장 큰 성분을 피벗으로 올리는 조작이다. 왜 필요할까?</p>
 <p>피벗이 0이면 나눗셈이 불가능하므로 행을 바꿔야 한다는 것은 명백하다. 그런데 0이 아니라 <strong>0에 가까운</strong> 값이어도 문제가 생긴다. 아주 작은 수로 나누면 결과가 매우 커지고, 그 과정에서 반올림 오차가 크게 증폭되기 때문이다.</p>
@@ -318,7 +350,7 @@ print('정확한 해   :', np.linalg.solve(A, b))</code></pre>
 <p><pre class="pyout">피벗팅 없이 : [0. 1.]
 피벗팅 있음 : [1. 1.]
 정확한 해   : [1. 1.]</pre>
-<div class="listing-caption">코드 8.3: 부분 피벗팅이 없으면 결과가 완전히 틀어진다</div></p>
+<div class="listing-caption">코드 8.4: 부분 피벗팅이 없으면 결과가 완전히 틀어진다</div></p>
 <p>정답은 대략 \((1, 1)\)인데 피벗팅 없이 계산하면 \((0, 1)\)이 나온다. 첫 성분이 완전히 틀렸다. 행 하나만 바꿔 주면 해결되는 문제이지만, 그 한 줄이 없으면 계산 전체가 무의미해진다.</p>
 <div class="box caution"><span class="chip">주의</span><p><strong>수치 선형대수에서 "수학적으로 맞는 것"과 "컴퓨터에서 작동하는 것"은 다르다.</strong> 부분 피벗팅은 그 차이를 보여 주는 가장 대표적인 예다. 넘파이의 <code>solve</code>는 물론 피벗팅을 포함한 LAPACK 루틴을 사용한다.</p></div>
 <h3>가우스–조르당 소거법</h3>
@@ -352,7 +384,7 @@ print('넘파이    :\n', np.linalg.inv(A))</code></pre>
 넘파이    :
  [[ 0.6 -0.7]
  [-0.2  0.4]]</pre>
-<div class="listing-caption">코드 8.4: 가우스-조르당 소거법으로 역행렬 구하기</div></p>
+<div class="listing-caption">코드 8.5: 가우스-조르당 소거법으로 역행렬 구하기</div></p>
 <h2 id="sec3">8.3 해의 개수를 결정하는 것들: 랭크와 부분공간</h2>
 <h3>피벗의 개수가 랭크다</h3>
 <p>소거를 마치고 나면 피벗이 몇 개인지 셀 수 있다. 이 숫자가 그 행렬에 대한 가장 중요한 정보를 담고 있다.</p>
@@ -376,7 +408,7 @@ print('rank(B) :', np.linalg.matrix_rank(B))</code></pre>
 det(A)  : -9.51619735392994e-16
 3행 = 2*2행 - 1행 ? True
 rank(B) : 3</pre>
-<div class="listing-caption">코드 8.5: 랭크는 행렬이 담은 정보의 양이다</div></p>
+<div class="listing-caption">코드 8.6: 랭크는 행렬이 담은 정보의 양이다</div></p>
 <h3>일차독립  —  군더더기가 있는가</h3>
 <p>"군더더기"라는 말을 정확히 하려면 다음 개념이 필요하다.</p>
 <div class="box defbox"><span class="chip">정의 8.4</span><span class="box-title">일차독립과 일차종속</span><p>벡터 \(\vv{v}_1, \ldots, \vv{v}_k\)에 대하여
@@ -386,7 +418,7 @@ c_1\vv{v}_1 + c_2\vv{v}_2 + \cdots + c_k\vv{v}_k = \zerovec
 을 만족하는 계수가 \(c_1 = \cdots = c_k = 0\)뿐이면 이 벡터들은 <strong class="term-ko">일차독립</strong><sup class="term">linearly independent</sup>이라 한다. 0이 아닌 계수로도 위 식이 성립하면 <strong class="term-ko">일차종속</strong><sup class="term">linearly dependent</sup>이라 한다.</p></div>
 <p>말이 어려워 보이지만 뜻은 단순하다. <strong>일차종속이라는 것은 어떤 벡터를 다른 벡터들의 조합으로 만들 수 있다는 뜻</strong>이다. 예를 들어 \(\vv{v}_3 = 2\vv{v}_1 - \vv{v}_2\)라면 \(2\vv{v}_1 - \vv{v}_2 - \vv{v}_3 = \zerovec\)이므로 계수가 0이 아닌 조합이 존재한다.</p>
 <figure class="fig">
-<img class="tikz" src="img/ch08/fig03.svg" alt="figure">
+<img class="tikz" src="img/ch08/fig04.svg" alt="figure">
 <p><figcaption>그림 8.3: 일차독립과 일차종속</figcaption></figure></p>
 <div class="box thmbox"><span class="chip">정리 8.1</span><span class="box-title">랭크와 일차독립</span><p>\(\rank(\mm{A})\)는 \(\mm{A}\)의 열벡터 중 <strong>일차독립인 것의 최대 개수</strong>와 같다. 그리고 이 값은 행벡터에 대해서도 같다(행 랭크 \(=\) 열 랭크).</p></div>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -402,8 +434,34 @@ print(is_independent([[1., 0.], [0., 1.], [1., 1.]]))  # 3개는 2차원에서 �
 <p><pre class="pyout">True
 False
 False</pre>
-<div class="listing-caption">코드 8.6: 일차독립 판정</div></p>
+<div class="listing-caption">코드 8.7: 일차독립 판정</div></p>
 <p>마지막 결과가 중요하다. <strong>\(n\)차원 공간에서 \(n\)개를 넘는 벡터는 반드시 일차종속</strong>이다. 2차원 평면에서 세 개의 벡터를 가져오면, 그중 하나는 반드시 나머지 둘의 조합으로 만들어진다.</p>
+<p>3차원에서 일차종속이 어떤 모습인지 보자. 두 벡터 \(\vv{v}_1, \vv{v}_2\)가 펼치는 평면을 회색 원판으로 깔아 두고, 셋째 벡터 \(\vv{v}_3\)이 그 평면을 벗어나는 경우와 평면 안에 머무는 경우를 비교한다. 출력의 내적은 \(\vv{v}_3\)이 평면에서 얼마나 떠 있는지를 나타낸다(평면의 법선과의 내적).</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+v1 = np.array([2., 0., 0.5])
+v2 = np.array([0., 2., 0.5])
+n = np.cross(v1, v2)                       # v1, v2 가 펼치는 평면의 법선
+
+sets = {'independent': [v1, v2, np.array([0.3, 0.5, 2.])],
+        'dependent'  : [v1, v2, 0.8 * v1 + 0.6 * v2]}   # 셋째 = 앞 둘의 조합
+
+fig, axes = new_axes3d(xlim=(-1, 2.5), ylim=(-1, 2.5), zlim=(-1, 2.5), ncols=2)
+for ax, (name, vs) in zip(axes, sets.items()):
+    draw_plane(ax, [0, 0, 0], n, r=2.2, color='lightgray', alpha=0.35,
+               show_normal=False)          # span{v1, v2}
+    draw_vectors(ax, vs, labels=['v1', 'v2', 'v3'])
+    r = np.linalg.matrix_rank(np.array(vs))
+    ax.set_title(f'{name}: rank = {r}')
+    print(f'{name:12s}: rank = {r}, v3 과 법선의 내적 = {vs[2] @ n:.2f}')
+    setCam(ax, eye=(1.5, -1.5, 0.6))
+fig.show()</code></pre>
+<p><pre class="pyout">independent : rank = 3, v3 과 법선의 내적 = 7.20
+dependent   : rank = 2, v3 과 법선의 내적 = 0.00</pre>
+<div class="listing-caption">코드 8.8: 세 벡터가 한 평면에 누우면 일차종속이다</div></p>
+<div class="center"><img class="tikz" src="img/ch08/fig05.svg" alt="figure"></div>
+<p>왼쪽의 \(\vv{v}_3\)은 평면 밖으로 솟아 있어 세 벡터가 3차원 공간 전체를 만든다(랭크 3). 오른쪽의 \(\vv{v}_3 = 0.8\vv{v}_1 + 0.6\vv{v}_2\)는 평면 안에 누워 있어서, 세 벡터를 어떻게 섞어도 그 평면을 벗어날 수 없다(랭크 2). <strong>3차원에서 세 벡터가 일차종속이라는 것은 셋이 한 평면(또는 한 직선) 위에 놓인다는 뜻</strong>이다. 그림을 돌려 원판을 옆에서 보면 오른쪽의 세 화살표가 한 선으로 겹쳐 보인다.</p>
 <h3>열공간과 영공간</h3>
 <p>이제 5장에서 배운 "열의 선형결합" 관점을 다시 꺼내자. \(\mm{A}\vv{x}\)는 \(\mm{A}\)의 열들을 섞은 것이다. 그렇다면 \(\vv{x}\)를 온갖 값으로 바꿔 가며 만들 수 있는 모든 벡터의 모임은 무엇일까?</p>
 <div class="box defbox"><span class="chip">정의 8.5</span><span class="box-title">열공간과 영공간</span><p><div class="mathblock">\begin{align}
@@ -417,7 +475,7 @@ False</pre>
 <li><strong>영공간</strong>은 원점으로 눌려 사라지는 <strong>출발지 직선</strong>이다. 정보가 소실되는 방향.</li>
 </ul>
 <figure class="fig">
-<img class="tikz" src="img/ch08/fig04.svg" alt="figure">
+<img class="tikz" src="img/ch08/fig06.svg" alt="figure">
 <p><figcaption>그림 8.4: 영공간은 사라지는 방향, 열공간은 도달 가능한 곳</figcaption></figure></p>
 <div class="box thmbox"><span class="chip">정리 8.2</span><span class="box-title">계수-퇴화차수 정리</span><p>\(\mm{A} \in \Rmat{m}{n}\)에 대하여
 <div class="mathblock">\begin{equation}
@@ -459,12 +517,88 @@ fig.show()</code></pre>
 <p><pre class="pyout">rank    : 1
 nullity : 1
 A @ v_null : [0. 0.]</pre>
-<div class="listing-caption">코드 8.7: 영공간과 열공간을 그림으로 확인하기</div></p>
-<div class="center"><img class="tikz" src="img/ch08/fig05.svg" alt="figure"></div>
+<div class="listing-caption">코드 8.9: 영공간과 열공간을 그림으로 확인하기</div></p>
+<div class="center"><img class="tikz" src="img/ch08/fig07.svg" alt="figure"></div>
+<p>같은 일을 3차원에서 보자. 셋째 열이 첫째 열과 둘째 열의 합인 \(3\times3\) 행렬은 랭크가 2이므로, 계수-퇴화차수 정리에 따라 영공간은 1차원(직선)이다. 공 모양으로 흩뿌린 점들(왼쪽)을 \(\mm{A}\)로 보내면 어디에 떨어지는지(오른쪽) 그린다. 빨간 점들은 영공간 직선 위의 점이다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+A = np.array([[1., 0., 1.],
+              [2., 1., 3.],
+              [0., 1., 1.]])               # 셋째 열 = 첫째 열 + 둘째 열
+r = np.linalg.matrix_rank(A)
+print('rank    :', r)
+print('nullity :', A.shape[1] - r)
+
+v_null = np.array([1., 1., -1.])           # A @ v_null = 0
+print('A @ v_null :', A @ v_null)
+
+rng = np.random.default_rng(1)
+P = rng.normal(0, 1, (300, 3))
+P = P / np.linalg.norm(P, axis=1, keepdims=True) * rng.uniform(0, 0.7, (300, 1))
+t = np.linspace(-1.5, 1.5, 7)
+L = np.outer(t, v_null)                    # 영공간 직선 위의 점들
+
+fig, (ax1, ax2) = new_axes3d(xlim=(-3, 3), ylim=(-3, 3), zlim=(-3, 3), ncols=2,
+                             titles=['domain R^3', 'image = Col(A)'])
+draw_points(ax1, P, color='lightsteelblue', size=2)
+draw_line(ax1, -2 * v_null, 2 * v_null, color='crimson')     # Nul(A)
+draw_points(ax1, L, color='crimson', size=4)
+
+n = np.cross(A[:, 0], A[:, 1])             # 열공간(평면)의 법선
+draw_plane(ax2, [0, 0, 0], n, r=3, color='seagreen', alpha=0.2, show_normal=False)
+draw_points(ax2, transform(A, P), color='steelblue', size=2)
+draw_points(ax2, transform(A, L), color='crimson', size=6)    # 모두 원점으로
+setCam(ax1, eye=(1.5, -1.4, 0.7))
+setCam(ax2, eye=(-1.35, 0.03, 1.75))        # 평면을 거의 옆에서 본다
+fig.show()</code></pre>
+<p><pre class="pyout">rank    : 2
+nullity : 1
+A @ v_null : [0. 0. 0.]</pre>
+<div class="listing-caption">코드 8.10: 랭크 2인 \(3\times3\) 행렬은 직선 하나를 지우고 공간을 평면으로 누른다</div></p>
+<div class="center"><img class="tikz" src="img/ch08/fig08.svg" alt="figure"></div>
+<p>왼쪽에서 공간을 가득 채우던 점들이 오른쪽에서는 모두 <strong>한 평면</strong>(초록 원판) 위에 떨어진다. 그 평면이 열공간이다. 그리고 영공간 직선 위의 빨간 점 일곱 개는 하나도 빠짐없이 <strong>원점 한 곳</strong>으로 모인다. <strong>살아남은 차원 2(열공간) + 사라진 차원 1(영공간) = 원래 차원 3</strong>이다. 오른쪽 칸은 원판을 거의 옆에서 보도록 카메라를 두었으므로, 점들이 얇은 띠처럼 원판 속에 붙어 있다. 그림을 돌려 원판을 정면에서 보면 같은 점들이 평면 위에 넓게 퍼져 있는 것도 보인다.</p>
 <h3>해의 개수를 판정하는 규칙</h3>
 <p>이제 8.1절에서 던진 질문에 답할 수 있다. 첨가행렬 \([\mm{A} \mid \vv{b}\,]\)를 소거한 뒤 다음을 확인하면 된다.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 조건</th><th> 해</th><th> 기하적 의미</th></tr><tr><td>\(\rank(\mm{A}) < \rank([\mm{A}\mid\vv{b}])\)</td><td><strong>없음</strong></td><td>\(\vv{b}\)가 열공간 밖에 있다</td></tr><tr><td>\(\rank(\mm{A}) = \rank([\mm{A}\mid\vv{b}]) = n\)</td><td><strong>유일</strong></td><td>열이 일차독립</td></tr><tr><td>\(\rank(\mm{A}) = \rank([\mm{A}\mid\vv{b}]) < n\)</td><td><strong>무수히 많음</strong></td><td>영공간이 존재</td></tr></table></div></div>
 <p>첫 줄의 상황은 소거 후에 \([\,0\ 0\ \cdots\ 0 \mid c\,]\)(\(c \neq 0\))인 행이 나타나는 경우다. 이것은 \(0 = c\)라는 모순된 식이므로 해가 없다.</p>
+<p>표의 첫 줄 "\(\vv{b}\)가 열공간 밖에 있다"를 그림으로 보자. \(3\times2\) 행렬의 두 열은 3차원 공간 안에서 평면 하나만 펼친다. 이 평면(초록) 안에 있는 \(\vv{b}_{\text{in}}\)과 평면 밖에 있는 \(\vv{b}_{\text{out}}\)을 함께 그리고, 두 경우의 랭크를 비교한다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+A = np.array([[1., 0.],
+              [0., 1.],
+              [1., 1.]])                   # 3x2: 열 두 개가 3차원 안의 평면을 만든다
+b_in  = np.array([2., 1., 3.])             # = 2*a1 + 1*a2
+b_out = np.array([2., -0.5, 0.])
+
+for name, b in [('b_in', b_in), ('b_out', b_out)]:
+    r  = np.linalg.matrix_rank(A)
+    ra = np.linalg.matrix_rank(np.column_stack([A, b]))
+    print(f'{name:5s}: rank(A) = {r}, rank([A|b]) = {ra}',
+          '-&gt; 해 있음' if r == ra else '-&gt; 해 없음')
+
+fig, ax = new_axes3d(xlim=(-1, 3), ylim=(-1, 3), zlim=(-1, 3),
+                     width=520, height=500)
+n = np.cross(A[:, 0], A[:, 1])
+draw_plane(ax, [1, 1, 1.5], n, r=2.5, color='seagreen', alpha=0.2,
+           show_normal=False)              # Col(A)
+draw_vector(ax, A[:, 0], color='crimson', label='a1')
+draw_vector(ax, A[:, 1], color='royalblue', label='a2')
+# b_in 에 이르는 길: 2*a1 을 간 뒤 1*a2 를 더 간다 (평면을 벗어나지 않는다)
+draw_vector(ax, 2 * A[:, 0], color='crimson', linestyle='--')
+draw_vector(ax, A[:, 1], origin=2 * A[:, 0], color='royalblue', linestyle='--')
+draw_vector(ax, b_in, color='black', label='b_in')
+draw_vector(ax, b_out, color='darkorange', label='b_out')
+# b_out 바로 위의 평면 위 점까지 점선: b_out 은 평면에서 떨어져 있다
+draw_line(ax, b_out, [2., -0.5, 1.5], color='darkorange', linestyle=':')
+setCam(ax, eye=(0.8, -1.8, 1.0))
+fig.show()</code></pre>
+<p><pre class="pyout">b_in : rank(A) = 2, rank([A|b]) = 2 -&gt; 해 있음
+b_out: rank(A) = 2, rank([A|b]) = 3 -&gt; 해 없음</pre>
+<div class="listing-caption">코드 8.11: \(\mm{A}\vv{x}=\vv{b}\)의 해는 \(\vv{b}\)가 열공간 평면 위에 있을 때만 존재한다</div></p>
+<div class="center"><img class="tikz" src="img/ch08/fig09.svg" alt="figure"></div>
+<p>\(\vv{b}_{\text{in}}\)에는 두 열을 섞어 도달할 수 있다. 점선 화살표처럼 \(\vv{a}_1\) 방향으로 2만큼, \(\vv{a}_2\) 방향으로 1만큼 가면 되므로 해는 \(\vv{x}=(2,1)\)이다. 반면 \(\vv{b}_{\text{out}}\)은 평면 아래로 떨어져 있어(주황 점선), 두 열을 어떻게 섞어도 평면을 벗어날 수 없으니 닿을 방법이 없다. 이때 \(\vv{b}\)를 붙이면 새로운 방향이 하나 생기므로 \(\rank([\mm{A}\mid\vv{b}])\)가 3으로 올라간다. <strong>랭크가 올라간다는 것은 \(\vv{b}\)가 열공간 밖에 있다는 뜻이고, 곧 해가 없다는 뜻</strong>이다. 12장의 최소제곱법은 이런 \(\vv{b}\)에 대해 "평면 위에서 가장 가까운 점"을 대신 찾는다.</p>
 <p>세 번째 줄에서 해가 무수히 많은 이유는 계수-퇴화차수 정리로 설명된다. 어떤 해 \(\vv{x}_0\)을 하나 찾았다면, 영공간의 임의의 벡터 \(\vv{v}\)에 대해 \(\mm{A}(\vv{x}_0 + \vv{v}) = \mm{A}\vv{x}_0 + \zerovec = \vv{b}\)이므로 \(\vv{x}_0 + \vv{v}\)도 해가 된다. 영공간이 직선이면 해도 직선을 이룬다.</p>
 <div class="box keypoint"><span class="chip">요점</span><p><strong>해집합의 구조 = 특수해 하나 + 영공간 전체</strong>
 <div class="mathblock">\[
@@ -492,7 +626,43 @@ print(classify(A2, [3., 7.]))       # 없음</code></pre>
 <p><pre class="pyout">유일한 해
 무수히 많다 (자유변수 1개)
 해가 없다</pre>
-<div class="listing-caption">코드 8.8: 랭크로 해의 개수 판정하기</div></p>
+<div class="listing-caption">코드 8.12: 랭크로 해의 개수 판정하기</div></p>
+<p>미지수가 셋이면 세 경우가 어떤 모습인지 평면으로 그려 보자. 식 하나가 평면 하나이므로 연립방정식의 해는 세 평면의 공통부분이다. 각 칸 제목에는 \(\rank(\mm{A})\)와 \(\rank([\mm{A}\mid\vv{b}])\)를 차례로 적었다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+p = np.array([1., 1., 1.])                 # 기준점
+systems = {
+    'one solution': np.array([[1., 1., 1.], [1., -1., 0.], [0., 1., -1.]]),
+    'no solution' : np.array([[0.3, 0.2, 1.], [0.3, 0.2, 1.], [1., 1., 0.]]),
+    'infinitely many': np.array([[1., -1., 0.], [0., 1., -1.], [1., 0., -1.]]),
+}
+rhs = {name: N @ p for name, N in systems.items()}
+rhs['no solution'][1] += 1.2               # 둘째 평면만 평행하게 밀어낸다
+
+fig, axes = new_axes3d(xlim=(-1, 3), ylim=(-1, 3), zlim=(-1, 3), ncols=3)
+for ax, (name, N) in zip(axes, systems.items()):
+    b = rhs[name]
+    r  = np.linalg.matrix_rank(N)
+    ra = np.linalg.matrix_rank(np.column_stack([N, b]))
+    print(f'{name:16s}: rank(A) = {r}, rank([A|b]) = {ra}')
+    for row, bi, col in zip(N, b, ['crimson', 'royalblue', 'seagreen']):
+        q = p + (bi - row @ p) / (row @ row) * row   # p 에서 가장 가까운 평면 위의 점
+        draw_plane(ax, q, row, r=1.8, color=col, alpha=0.3, show_normal=False)
+    if r == ra == 3:
+        draw_points(ax, [p], color='black', size=6)          # 한 점
+    elif r == ra:
+        d = np.cross(N[0], N[1])                              # 세 평면이 공유하는 직선
+        draw_line(ax, p - 1.5 * d, p + 1.5 * d, color='black')
+    ax.set_title(f'{name}: rank {r} / {ra}')
+    setCam(ax, eye=(1.6, -1.3, 0.8))
+fig.show()</code></pre>
+<p><pre class="pyout">one solution    : rank(A) = 3, rank([A|b]) = 3
+no solution     : rank(A) = 2, rank([A|b]) = 3
+infinitely many : rank(A) = 2, rank([A|b]) = 2</pre>
+<div class="listing-caption">코드 8.13: 미지수가 셋일 때의 세 가지 경우: 한 점, 공통부분 없음, 공유하는 직선</div></p>
+<div class="center"><img class="tikz" src="img/ch08/fig10.svg" alt="figure"></div>
+<p>첫 칸은 세 평면이 한 점(검은 점)에서 만나 해가 하나다. 둘째 칸은 빨강과 파랑이 평행한 두 평면이라 결코 만나지 않으므로, 초록 평면이 둘을 모두 가로질러도 세 평면이 함께 만나는 점은 없다. 셋째 칸은 세 평면이 책장처럼 <strong>직선 하나</strong>(검은 선)를 공유하므로 그 직선 위의 모든 점이 해다. 이 직선이 바로 "특수해 + 영공간"이다. 2차원의 두 직선에서 본 세 경우가 3차원에서도 똑같이 되풀이되며, <strong>어느 경우인지는 두 랭크만 비교하면 판정된다</strong>.</p>
 <h2 id="sec4">8.4 행렬 분해의 시작: LU 분해</h2>
 <h3>소거 과정을 기록해 두기</h3>
 <p>가우스 소거법을 한 번 수행하면 상삼각행렬 \(\mm{U}\)를 얻는다. 그런데 같은 계수행렬 \(\mm{A}\)에 대해 상수벡터 \(\vv{b}\)만 바꿔 가며 여러 번 풀어야 한다면 어떨까? 매번 처음부터 소거하는 것은 낭비다.</p>
@@ -540,7 +710,7 @@ U =
  [ 0. -3.  3.]
  [ 0.  0.  4.]]
 L @ U == A : True</pre>
-<div class="listing-caption">코드 8.9: LU 분해 직접 구현하기</div></p>
+<div class="listing-caption">코드 8.14: LU 분해 직접 구현하기</div></p>
 <h3>LU 분해로 방정식 풀기</h3>
 <p>\(\mm{A} = \mm{L}\mm{U}\)를 얻었다면 \(\mm{A}\vv{x}=\vv{b}\)는 다음과 같이 두 단계로 풀린다.</p>
 <div class="mathblock">\begin{equation}
@@ -580,7 +750,7 @@ for b in [np.array([2., 5., 3.]),
 <p><pre class="pyout">b=[2. 5. 3.] -&gt; x=[1.1667 1.1667 1.5   ]  검산=True
 b=[1. 0. 0.] -&gt; x=[-0.0833  0.4167 -0.25  ]  검산=True
 b=[ 0.  1. -2.] -&gt; x=[ 0.9167 -0.5833 -0.25  ]  검산=True</pre>
-<div class="listing-caption">코드 8.10: LU 분해를 재사용해 여러 방정식 풀기</div></p>
+<div class="listing-caption">코드 8.15: LU 분해를 재사용해 여러 방정식 풀기</div></p>
 <p><strong>분해는 한 번, 풀이는 여러 번</strong>이 LU 분해의 핵심 이점이다. 소거 자체는 \(n^3/3\)번의 연산이 들지만, 전진 대입과 역대입은 각각 \(n^2/2\)번이면 끝난다. \(n=1000\)이면 3억 번 대 50만 번의 차이다.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 작업</th><th> 연산량</th><th> 언제 하는가</th></tr><tr><td>LU 분해</td><td>\(\sim n^3/3\)</td><td>처음 한 번</td></tr><tr><td>전진 대입 + 역대입</td><td>\(\sim n^2\)</td><td>\(\vv{b}\)가 바뀔 때마다</td></tr><tr><td>역행렬 구하기</td><td>\(\sim n^3\)</td><td>(피할 수 있으면 피한다)</td></tr></table></div></div>
 <h3>피벗팅과 PLU 분해</h3>
@@ -622,7 +792,7 @@ print('det(A) = ±prod(diag(U)) :',
 L이 하삼각인가 : True
 U가 상삼각인가 : True
 det(A) = ±prod(diag(U)) : True</pre>
-<div class="listing-caption">코드 8.11: 피벗팅을 포함한 PLU 분해</div></p>
+<div class="listing-caption">코드 8.16: 피벗팅을 포함한 PLU 분해</div></p>
 <p>마지막 줄이 7장에서 예고한 사실을 확인해 준다. <strong>행렬식은 \(\mm{U}\)의 대각성분을 곱하고 행 교환 횟수만큼 부호를 붙이면 된다.</strong> 넘파이의 <code>np.linalg.det</code>가 실제로 하는 일이 이것이다.</p>
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
@@ -635,8 +805,8 @@ fig, axes = new_matrix_axes(ncols=4)
 for ax, (M, t) in zip(axes, [(A, 'A'), (P, 'P'), (L, 'L'), (U, 'U')]):
     show_matrix(ax, M, fmt='', title=t)
 fig.show()</code></pre>
-<div class="listing-caption">코드 8.12: \(\mm{A}\), \(\mm{P}\), \(\mm{L}\), \(\mm{U}\)를 그림으로 비교하기</div></p>
-<div class="center"><img class="tikz" src="img/ch08/fig06.svg" alt="figure"></div>
+<div class="listing-caption">코드 8.17: \(\mm{A}\), \(\mm{P}\), \(\mm{L}\), \(\mm{U}\)를 그림으로 비교하기</div></p>
+<div class="center"><img class="tikz" src="img/ch08/fig11.svg" alt="figure"></div>
 <p>\(\mm{L}\)은 왼쪽 아래 삼각형만, \(\mm{U}\)는 오른쪽 위 삼각형만 색이 있고, \(\mm{P}\)는 각 행에 한 칸씩만 색이 있는 모습을 확인할 수 있다. <strong>행렬의 구조는 색으로 보는 것이 가장 빠르다</strong>는 것을 다시 한번 확인하게 된다.</p>
 <div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">행렬 분해는 왜 하는가</span><p>이 책의 나머지 부분은 사실상 행렬 분해의 연속이다. LU 분해에서 시작해 QR 분해(12장), 고유값 분해(10장), 특이값 분해(11장)로 이어진다. 왜 자꾸 쪼개는 것일까?</p>
 <p>이유는 하나다. <strong>어려운 행렬을 다루기 쉬운 행렬들의 곱으로 바꾸기 위해서다.</strong> 삼각행렬은 방정식을 즉시 풀 수 있고, 직교행렬은 역행렬이 전치이며, 대각행렬은 거듭제곱이 성분의 거듭제곱이다. 이런 좋은 성질을 가진 조각들로 쪼개 놓으면 원래 어려웠던 계산이 쉬워진다.</p>
@@ -682,7 +852,7 @@ fig, axes = new_matrix_axes(ncols=4)
 for ax, idx in zip(axes, [0, 2, 4, 6]):
     show_matrix(ax, snaps[idx], fmt='', title=f'after col {idx}')
 fig.show()</code></pre>
-<div class="center"><img class="tikz" src="img/ch08/fig07.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch08/fig12.svg" alt="figure"></div>
 <p>왼쪽 아래가 서서히 회색(0)으로 채워지며 삼각형 모양이 드러난다.</li>
 <li><strong>해가 없는 경우와 무수히 많은 경우를 만들어 보자.</strong> 세 가지 상황을 각각 만들고 랭크로 판정하시오.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -734,7 +904,7 @@ ax1.set_title('null space (before)')
 draw_points(ax2, transform(A, line), color='crimson', s=40)
 ax2.set_title('all collapsed to origin')
 fig.show()</code></pre>
-<div class="center"><img class="tikz" src="img/ch08/fig08.svg" alt="figure"></div></li>
+<div class="center"><img class="tikz" src="img/ch08/fig13.svg" alt="figure"></div></li>
 <li><strong>LU 분해를 만들고 재사용하자.</strong> 하나의 \(\mm{A}\)에 대해 5개의 서로 다른 \(\vv{b}\)를 풀되, 분해는 한 번만 수행하시오.
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 

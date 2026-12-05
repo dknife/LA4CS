@@ -642,6 +642,82 @@ fig.show()</code></pre>
 <div class="box note"><span class="chip">잠깐</span><span class="box-title">그림을 파일로 저장하려면</span><p>대화형 그림은 화면에서 돌려 보는 것이고, 보고서나 인쇄물에는 정지 화면이 필요하다. <code>write_image</code>를 쓰면 된다.</p>
 <pre class="line-numbers"><code class="language-python">fig.write_image('figure.png', scale=2)    # pip install kaleido 가 한 번 필요</code></pre>
 <p>이 책의 지면에 실린 3차원 도판도 모두 이렇게 저장한 것이다. 화면에서 마음에 드는 각도로 돌린 다음 저장하면 되고, 각도를 코드로 지정하고 싶다면 <code>setCam(ax, (1.5, 1.2, 0.9))</code>처럼 카메라의 위치를 직접 준다.</p></div>
+<h3>앞에서 배운 넘파이를 그림으로 다시 보기</h3>
+<p>이제 그림을 그릴 수 있으니, 2.2절과 2.3절에서 숫자로만 확인했던 넘파이의 기능들을 눈으로 다시 보자. 모두 이 책 전체에서 되풀이해 쓰는 기법이라, 그림으로 한 번 새겨 두면 오래 간다.</p>
+<p>먼저 브로드캐스팅이다. 형상이 <code>(4, 1)</code>인 열과 <code>(3,)</code>인 행을 더하면, 둘 다 <code>(4, 3)</code>으로 늘어난 뒤 성분끼리 더해진다. 넘파이가 속으로 늘린 모습을 <code>np.broadcast_to()</code>로 직접 만들어 <code>show_matrix()</code>로 나란히 그려 보자.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+col = np.array([[0.], [10.], [20.], [30.]])   # (4, 1) 열
+row = np.array([1., 2., 3.])                  # (3,)   행
+S = col + row                                 # 브로드캐스팅 -&gt; (4, 3)
+print('shapes:', col.shape, '+', row.shape, '-&gt;', S.shape)
+
+# 넘파이가 속으로 늘려 맞춘 모습을 직접 만들어 본다
+C = np.broadcast_to(col, S.shape)             # 열을 옆으로 복사
+R = np.broadcast_to(row, S.shape)             # 행을 아래로 복사
+
+fig, axs = new_matrix_axes(ncols=3)
+show_matrix(axs[0], C, fmt='{:.0f}', title='col -&gt; (4, 3)')
+show_matrix(axs[1], R, fmt='{:.0f}', title='row -&gt; (4, 3)')
+show_matrix(axs[2], S, fmt='{:.0f}', title='col + row')
+fig.show()</code></pre>
+<p><pre class="pyout">shapes: (4, 1) + (3,) -&gt; (4, 3)</pre>
+<div class="listing-caption">코드 2.17: 브로드캐스팅이 두 배열을 늘려 맞추는 모습</div></p>
+<div class="center"><img class="tikz" src="img/ch02/fig07.svg" alt="figure"></div>
+<p>왼쪽 그림은 열이 옆으로 복사되어 <strong>가로줄마다</strong> 같은 색이고, 가운데 그림은 행이 아래로 복사되어 <strong>세로줄마다</strong> 같은 색이다. 오른쪽의 합은 두 무늬를 겹친 모양이다. 넘파이는 실제로 복사본을 메모리에 만들지 않고 계산할 때만 늘린 것처럼 다루지만, 결과는 이 그림과 똑같다. <strong>브로드캐스팅은 크기가 1인 축을 따라 작은 쪽을 복사해 모양을 맞추는 일</strong>이다.</p>
+<p>브로드캐스팅과 행렬 곱이 진짜 힘을 발휘하는 곳은 많은 점을 한꺼번에 다룰 때다. 시드를 고정한 난수로 점 500개를 만들고, 평균을 빼서 원점으로 옮긴 뒤(2.2절의 중심화), 회전행렬 \(\mm{R}\)로 45도 돌린다. 점이 500개인데 반복문은 한 줄도 없다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+rng = np.random.default_rng(42)
+P = rng.normal(0, 1, (500, 2)) * [0.9, 0.3] + [2.0, 2.0]   # 점 500개
+
+m = P.mean(axis=0)                 # 열별 평균 -&gt; (2,)
+Pc = P - m                         # 브로드캐스팅: (500, 2) - (2,)
+t = np.pi / 4
+R = np.array([[np.cos(t), -np.sin(t)],
+              [np.sin(t),  np.cos(t)]])
+Q = transform(R, Pc)               # 500개를 한꺼번에 45도 회전
+
+print('mean of P :', m.round(3))
+print('Pc centered:', np.allclose(Pc.mean(axis=0), 0))
+print('Q shape   :', Q.shape)
+
+fig, axs = new_axes(xlim=(-4, 4), ylim=(-4, 4), ncols=3,
+                    titles=['P', 'P - mean', 'R P (45 deg)'])
+draw_points(axs[0], P, color='steelblue', size=2)
+draw_points(axs[0], m, color='crimson', size=7)          # 평균 위치
+draw_points(axs[1], Pc, color='seagreen', size=2)
+draw_points(axs[2], Q, color='darkorange', size=2)
+fig.show()</code></pre>
+<p><pre class="pyout">mean of P : [1.983 1.988]
+Pc centered: True
+Q shape   : (500, 2)</pre>
+<div class="listing-caption">코드 2.18: 브로드캐스팅과 행렬 곱으로 점 500개를 한 번에 옮기고 돌리기</div></p>
+<div class="center"><img class="tikz" src="img/ch02/fig08.svg" alt="figure"></div>
+<p>왼쪽의 점 구름은 빨간 점(평균) 주위에 모여 있다. <code>P - m</code> 한 줄로 500개의 점이 모두 같은 만큼 움직여 가운데 그림처럼 원점에 자리 잡고, <code>transform(R, Pc)</code> 한 번으로 구름 전체가 모양을 그대로 유지한 채 45도 돌아간다. <strong>점이 500개든 500만 개든 코드는 이 세 줄 그대로다.</strong> 11장의 주성분 분석은 이 그림을 거꾸로 읽는 일, 즉 기울어진 구름에서 그 회전을 찾아내는 일이다.</p>
+<p>마지막으로 <code>axis</code>를 지정한 집계와 불리언 인덱싱을 함께 써 보자. 정사각형 \([-1, 1] \times [-1, 1]\) 안에 고르게 뿌린 점 2000개 가운데 원점까지의 거리가 1 이하인 점만 골라 낸다. 원과 정사각형의 넓이 비가 \(\pi/4\)이므로, 골라 낸 점의 비율에 4를 곱하면 \(\pi\)의 근삿값이 나온다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+rng = np.random.default_rng(42)
+P = rng.uniform(-1, 1, (2000, 2))           # 정사각형 안의 점 2000개
+
+inside = (P ** 2).sum(axis=1) &lt;= 1          # 원점까지 거리^2 &lt;= 1 이면 True
+print('inside :', inside.sum(), '/', len(P))
+print('pi est :', 4 * inside.mean())        # 넓이 비 = pi/4
+
+fig, ax = new_axes(xlim=(-1.2, 1.2), ylim=(-1.2, 1.2))
+draw_points(ax, P[inside], color='crimson', size=2)      # 원 안
+draw_points(ax, P[~inside], color='lightgray', size=2)   # 원 밖
+draw_circle(ax, (0, 0), 1, color='black', fill=False)     # 단위원
+fig.show()</code></pre>
+<p><pre class="pyout">inside : 1560 / 2000
+pi est : 3.12</pre>
+<div class="listing-caption">코드 2.19: 불리언 마스크로 원 안의 점을 골라 \(\pi\) 추정하기</div></p>
+<div class="center"><img class="tikz" src="img/ch02/fig09.svg" alt="figure"></div>
+<p><code>(P ** 2).sum(axis=1)</code>은 <code>axis=1</code>이 사라지면서 점마다 \(x^2 + y^2\) 하나씩, 모두 2000개의 값을 남긴다. 여기에 <code>&lt;= 1</code>을 붙이면 2000개의 참·거짓 마스크가 되고, <code>P[inside]</code>와 <code>P[~inside]</code>가 원 안과 밖의 점을 나누어 담는다. 그림에서 빨간 점이 원 안을 채우고 회색 점이 네 귀퉁이에만 남은 것을 보면, 마스크가 정확히 원을 골라냈음을 알 수 있다. 점을 늘릴수록 추정값은 \(3.14159\ldots\)에 다가간다. <strong>조건 하나로 데이터를 가르는 이 방식은 데이터를 다루는 가장 기본적인 도구다.</strong></p>
 <p><span id="labs"></span><div class="box lab"><div class="lab-title">LAB: 넘파이로 대규모 수치 배열 다루기</div><ol>
 <li><strong>리스트와 배열의 차이를 확인하시오.</strong> 같은 데이터를 리스트와 배열로 만들어 <code>+</code>, <code>*</code> 연산의 결과를 비교하시오.
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -696,7 +772,7 @@ draw_polygon(ax, P, color='skyblue', alpha=0.3)
 draw_vectors(ax, P, labels=['a', 'b', 'c'])
 draw_points(ax, P, color='black', s=25)
 fig.show()</code></pre>
-<div class="center"><img class="tikz" src="img/ch02/fig07.svg" alt="figure"></div></li>
+<div class="center"><img class="tikz" src="img/ch02/fig10.svg" alt="figure"></div></li>
 <li><strong>행렬을 그림으로 보자.</strong> \(5 \times 5\) 크기의 무작위 행렬을 만들고 <code>show_matrix()</code>로 표시한 뒤, 그 행렬과 자기 자신의 전치를 나란히 비교하시오.
 <pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
@@ -708,7 +784,7 @@ fig, (ax1, ax2) = new_matrix_axes(ncols=2)
 show_matrix(ax1, M, title='M')
 show_matrix(ax2, M.T, title='M.T')
 fig.show()</code></pre>
-<div class="center"><img class="tikz" src="img/ch02/fig08.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch02/fig11.svg" alt="figure"></div>
 <p>두 그림은 대각선을 기준으로 서로 뒤집힌 모양이다. 전치가 무엇을 하는 연산인지 숫자를 보지 않고도 알 수 있다.</li>
 <li><strong>벡터화의 위력을 직접 재어 보자.</strong> 원소 100만 개짜리 배열의 모든 값에 \(\sin\)을 적용하는 작업을, 반복문과 벡터화로 각각 수행하고 시간을 비교하시오.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np

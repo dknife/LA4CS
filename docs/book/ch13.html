@@ -217,6 +217,42 @@ for p in [np.array([1.5, 1.0]), np.array([3., 2.]), np.array([1., 1.])]:
 p=[3. 2.] -&gt; [-0.25    0.5833  0.6667], 내부=False
 p=[1. 1.] -&gt; [0.5    0.1667 0.3333], 내부=True</pre>
 <div class="listing-caption">코드 13.4: 무게중심 좌표로 삼각형 내부 판정하기</div></p>
+<p>내부 판정이 평면을 어떻게 나누는지 그려 보자. 평면 위의 격자점마다 무게중심 좌표를 구하고, 어느 좌표가 음수인지에 따라 색을 칠한다. 초록은 세 값이 모두 0 이상인 점(내부), 빨강·파랑·주황은 각각 \(\alpha\), \(\beta\), \(\gamma\) 하나만 음수인 점, 회색은 두 개가 음수인 점이다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+a, b, c = np.array([0., 0.]), np.array([4., 0.]), np.array([1., 3.])
+M = np.column_stack([b - a, c - a])
+
+# 평면 위의 격자점마다 무게중심 좌표 (alpha, beta, gamma)를 한 번에 구한다
+P = np.array([[x, y] for x in np.linspace(-1.5, 5.5, 20)
+              for y in np.linspace(-1.5, 4.5, 17)])
+bg = np.linalg.solve(M, (P - a).T).T
+W = np.column_stack([1 - bg.sum(axis=1), bg])
+
+neg = W &lt; 0                                       # 음수인 좌표
+groups = [('inside', ~neg.any(axis=1), 'seagreen'),
+          ('alpha&lt;0', neg[:, 0] &amp; (neg.sum(axis=1) == 1), 'crimson'),
+          ('beta&lt;0', neg[:, 1] &amp; (neg.sum(axis=1) == 1), 'royalblue'),
+          ('gamma&lt;0', neg[:, 2] &amp; (neg.sum(axis=1) == 1), 'darkorange'),
+          ('two &lt; 0', neg.sum(axis=1) == 2, 'lightgray')]
+
+fig, ax = new_axes(xlim=(-1.5, 5.5), ylim=(-1.5, 4.5))
+for name, mask, col in groups:
+    draw_points(ax, P[mask], color=col, size=3)
+    print(f'{name:8s}: {mask.sum():3d} 점')
+draw_curve(ax, np.array([a, b, c, a]), color='black', width=3)   # 삼각형의 변
+for name, v, d in [('a', a, [-0.35, -0.3]), ('b', b, [0.35, -0.3]), ('c', c, [0, 0.35])]:
+    draw_text(ax, v + d, name, size=14)
+fig.show()</code></pre>
+<p><pre class="pyout">inside  :  45 점
+alpha&lt;0 : 128 점
+beta&lt;0  :  72 점
+gamma&lt;0 :  56 점
+two &lt; 0 :  39 점</pre>
+<div class="listing-caption">코드 13.5: 무게중심 좌표의 부호가 평면을 일곱 구역으로 나눈다</div></p>
+<div class="center"><img class="tikz" src="img/ch13/fig02.svg" alt="figure"></div>
+<p>삼각형의 세 변을 늘인 직선 세 개가 평면을 일곱 구역으로 나누고, 각 구역은 부호의 조합 하나에 대응한다. 예를 들어 빨간 구역은 변 \(\vv{b}\vv{c}\) 너머, 즉 꼭짓점 \(\vv{a}\)의 반대편이다. \(\alpha\)는 "점이 \(\vv{a}\) 쪽으로 얼마나 가까운가"를 재는 값이므로, 변 \(\vv{b}\vv{c}\) 위에서 0이 되고 그 너머로 가면 음수가 된다. <strong>세 부호를 확인하는 일은 점이 세 변 각각의 안쪽에 있는지를 한꺼번에 묻는 일</strong>이다. 출력의 다섯 개수를 더하면 340, 즉 격자점 전부다. 세 값이 동시에 음수인 점은 하나도 없다는 뜻인데, 세 값의 합이 늘 1이기 때문이다.</p>
 <p>무게중심 좌표를 색 보간에 써 보자. 세 꼭짓점에 각각 빨강, 초록, 파랑을 주고 내부를 채우면 부드러운 그러데이션이 만들어진다. 이것이 GPU가 매 프레임 수백만 번 수행하는 계산이다.</p>
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 import matplotlib.pyplot as plt
@@ -239,7 +275,7 @@ plt.figure(figsize=(4.5, 4.5))
 plt.imshow(np.clip(img, 0, 1), extent=[0, 1, 0, 1])
 plt.xticks([]); plt.yticks([])
 plt.show()</code></pre>
-<div class="listing-caption">코드 13.5: 무게중심 좌표로 삼각형 내부 색 보간하기</div></p>
+<div class="listing-caption">코드 13.6: 무게중심 좌표로 삼각형 내부 색 보간하기</div></p>
 <p><code>np.linalg.solve(M, (P - a).T).T</code> 한 줄이 9만 개 픽셀의 무게중심 좌표를 한꺼번에 계산한다. 반복문이 없다. 2장에서 배운 벡터화의 위력이 그래픽스 코드에서 이렇게 나타난다.</p>
 <h2 id="sec2">13.2 컴퓨터 그래픽스 분야에서의 활용</h2>
 <h3>이동을 행렬로 만들 수 없다</h3>
@@ -282,8 +318,8 @@ draw_polygon(ax, apply(M, house), color='crimson', alpha=0.5)
 fig.show()
 
 print('합성 행렬 :\n', np.round(M, 4))</code></pre>
-<div class="listing-caption">코드 13.6: 동차좌표로 이동·회전·확대를 한 행렬에</div></p>
-<div class="center"><img class="tikz" src="img/ch13/fig02.svg" alt="figure"></div>
+<div class="listing-caption">코드 13.7: 동차좌표로 이동·회전·확대를 한 행렬에</div></p>
+<div class="center"><img class="tikz" src="img/ch13/fig03.svg" alt="figure"></div>
 <div class="box caution"><span class="chip">주의</span><p><strong>변환의 순서가 결과를 바꾼다.</strong> <code>translate(3,1) @ rotate(30)</code>은 "회전한 뒤 이동"이고 <code>rotate(30) @ translate(3,1)</code>은 "이동한 뒤 회전"이다. 후자는 물체가 원점에서 멀어진 채로 회전하므로 큰 원호를 그리며 날아간다. 5장에서 배운 "오른쪽부터 적용"을 여기서도 기억해야 한다.</p></div>
 <h3>제자리 회전  —  세 변환의 합성</h3>
 <p>물체를 자기 중심에서 회전시키려면 어떻게 할까? 회전행렬은 언제나 원점을 기준으로 하므로, <strong>중심을 원점으로 옮기고 \(\to\) 회전하고 \(\to\) 되돌리는</strong> 세 단계가 필요하다.</p>
@@ -304,8 +340,8 @@ for deg, col in zip([45, 90, 135, 180], PALETTE):
     draw_polygon(ax, apply(M, house), color=col, alpha=0.3)
 draw_points(ax, center.reshape(1, 2), color='black', s=40)
 fig.show()</code></pre>
-<div class="listing-caption">코드 13.7: 물체를 제자리에서 회전시키기</div></p>
-<div class="center"><img class="tikz" src="img/ch13/fig03.svg" alt="figure"></div>
+<div class="listing-caption">코드 13.8: 물체를 제자리에서 회전시키기</div></p>
+<div class="center"><img class="tikz" src="img/ch13/fig04.svg" alt="figure"></div>
 <h3>3차원 회전과 투영</h3>
 <p>3차원에서는 동차좌표가 \(4\times4\) 행렬이 된다. 각 축에 대한 회전행렬은 다음과 같다(동차 성분은 생략하고 \(3\times3\)만 적었다).</p>
 <div class="mathblock">\begin{equation}
@@ -352,11 +388,57 @@ ax2.set_title('perspective'); ax2.set_aspect('equal')
 for ax in (ax1, ax2):
     ax.grid(True, alpha=0.3)
 plt.tight_layout(); plt.show()</code></pre>
-<div class="listing-caption">코드 13.8: 정육면체를 회전시키고 두 가지 방법으로 투영하기</div></p>
+<div class="listing-caption">코드 13.9: 정육면체를 회전시키고 두 가지 방법으로 투영하기</div></p>
 <figure class="fig">
-<img class="tikz" src="img/ch13/fig04.svg" alt="figure">
+<img class="tikz" src="img/ch13/fig05.svg" alt="figure">
 <p><figcaption>그림 13.1: 두 가지 투영 방식</figcaption></figure></p>
 <p>원근투영에서 나눗셈이 등장하는 것이 동차좌표의 진짜 이유다. 동차좌표 \((x, y, z, w)\)를 실제 좌표로 되돌릴 때 \(w\)로 나누는데, 투영행렬이 \(w\) 자리에 깊이 값을 넣어 주면 <strong>나눗셈이 자동으로 원근감을 만들어 낸다.</strong> GPU 파이프라인이 하는 일이 정확히 이것이다.</p>
+<p>두 투영의 차이를 3차원 공간에서 직접 보자. 회전한 정육면체(회색) 위쪽에 화면(옅은 회색 판)을 두고, 각 꼭짓점에서 화면으로 가는 광선을 점선으로 그린다. 직교투영은 광선이 모두 \(z\)축에 평행하고, 원근투영은 광선이 모두 눈(검은 점)으로 모인다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+def rot3(axis, deg):
+    t = np.radians(deg)
+    c, s = np.cos(t), np.sin(t)
+    if axis == 'x':
+        return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+    if axis == 'y':
+        return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+    return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+
+V = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)],
+             dtype=float)
+edges = [(i, j) for i in range(8) for j in range(i + 1, 8)
+         if np.sum(np.abs(V[i] - V[j])) == 2]
+W = V @ (rot3('y', 35) @ rot3('x', 25)).T         # 회전한 정육면체
+
+d, f = 5.0, 2.5                                   # 눈의 위치 z=d, 화면은 z=d-f
+ortho = np.column_stack([W[:, :2], np.full(8, d - f)])        # z만 바꾼다
+s = f / (d - W[:, 2:3])                                       # 깊이에 따른 배율
+persp = np.column_stack([s * W[:, :2], np.full(8, d - f)])
+eye = np.array([0., 0., d])
+
+fig, axes = new_axes3d(xlim=(-3, 3), ylim=(-3, 3), zlim=(-1.5, 5.5), ncols=2,
+                       titles=['orthographic: parallel rays',
+                               'perspective: rays meet at the eye'])
+for ax, Pimg, col in zip(axes, [ortho, persp], ['steelblue', 'crimson']):
+    draw_polygon(ax, [[-2.5, -2.5, d - f], [2.5, -2.5, d - f], [2.5, 2.5, d - f], [-2.5, 2.5, d - f]],
+                 color='lightgray', alpha=0.3)               # 화면(투영면)
+    for i, j in edges:
+        draw_line(ax, W[i], W[j], color='gray')               # 3차원 정육면체
+        draw_line(ax, Pimg[i], Pimg[j], color=col)            # 화면에 맺힌 상
+    for k in range(8):                                        # 투영 광선
+        end = Pimg[k] if col == 'steelblue' else eye
+        draw_line(ax, W[k], end, color=col, linestyle=':', alpha=0.5)
+    setCam(ax, eye=(1.6, -1.2, 1.1))
+draw_points(axes[1], [eye], color='black', size=5, labels=['eye'])
+
+print('원근 배율 (가까운 꼭짓점일수록 크다):', np.round(np.sort(s.ravel()), 3))
+fig.show()</code></pre>
+<p><pre class="pyout">원근 배율 (가까운 꼭짓점일수록 크다): [0.375 0.419 0.453 0.483 0.518 0.557 0.62  0.749]</pre>
+<div class="listing-caption">코드 13.10: 직교투영과 원근투영을 광선으로 보기</div></p>
+<div class="center"><img class="tikz" src="img/ch13/fig06.svg" alt="figure"></div>
+<p>왼쪽에서는 광선이 평행하므로 화면에 맺힌 상(파랑)이 정육면체와 같은 크기이고, 평행한 모서리는 상에서도 평행하다. 오른쪽에서는 광선이 한 점으로 모이므로 상(빨강)이 작아지고, 화면에서 먼 꼭짓점일수록 더 많이 줄어든다. 출력의 배율이 0.38에서 0.75까지 꼭짓점마다 다른 것이 그 증거다. 꼭짓점마다 배율이 다르다는 것은 원근투영이 <strong>하나의 행렬 곱만으로는 표현되지 않는다</strong>는 뜻이다. 그래서 동차좌표에 깊이를 실어 두었다가 마지막에 나눗셈을 한 번 하는 것이다.</p>
 <div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">왜 그래픽스는 \(4\times4\) 행렬을 쓰는가</span><p>3차원 그래픽스에서 하나의 정점이 화면에 그려지기까지 여러 변환을 거친다.
 <div class="mathblock">\[
 \vv{p}_{\text{screen}} = \mm{M}_{\text{viewport}}\,\mm{M}_{\text{projection}}\,\mm{M}_{\text{view}}\,\mm{M}_{\text{model}}\,\vv{p}_{\text{local}}
@@ -411,7 +493,7 @@ plt.show()</code></pre>
 <p><pre class="pyout">최종 손실 : 0.0
 예측      : [0. 1. 1. 0.]
 정답      : [0. 1. 1. 0.]</pre>
-<div class="listing-caption">코드 13.9: 넘파이만으로 만든 2층 신경망</div></p>
+<div class="listing-caption">코드 13.11: 넘파이만으로 만든 2층 신경망</div></p>
 <p>프레임워크 없이 순수한 행렬 연산만으로 신경망이 학습되었다. 코드에 등장하는 것은 <code>@</code>, <code>.T</code>, <code>*</code>, <code>sum</code>뿐이다. <strong>딥러닝 프레임워크가 하는 일의 본질은 이 연산들을 GPU에서 자동으로 미분해 주는 것</strong>이며, 계산 자체는 이 책에서 배운 것이 전부다.</p>
 <h3>결정 경계를 그려 보기</h3>
 <p>학습된 신경망이 평면을 어떻게 나누는지 그려 보자. 각 은닉 뉴런은 하나의 직선(초평면)을 만들고, 그것들이 조합되어 곡선 경계가 만들어진다.</p>
@@ -430,7 +512,40 @@ plt.scatter(X[:, 0], X[:, 1], c=T.ravel(), cmap='RdBu_r',
             s=200, edgecolors='black', zorder=5)
 plt.title('XOR decision boundary')
 plt.show()</code></pre>
-<div class="listing-caption">코드 13.10: 학습된 신경망의 결정 경계</div></p>
+<div class="listing-caption">코드 13.12: 학습된 신경망의 결정 경계</div></p>
+<p>본문의 "각 은닉 뉴런은 하나의 직선을 만든다"는 말을 그대로 그려 보자. 앞에서 학습한 <code>W1</code>, <code>b1</code>의 각 열이 은닉 뉴런 하나이고, \(\tanh\)의 입력이 0이 되는 직선 \(w_1x + w_2y + b = 0\)이 그 뉴런의 경계다. 격자점은 신경망의 판정(빨강은 1, 파랑은 0)으로 칠하고, 은닉 뉴런의 직선을 검은 점선으로 겹친다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+# 앞에서 학습한 W1, b1, W2, b2를 그대로 쓴다
+g = np.linspace(-0.3, 1.3, 17)
+G = np.array([[x, y] for x in g for y in g])
+pred = np.tanh(G @ W1 + b1) @ W2 + b2               # 격자점마다 신경망 출력
+one = pred.ravel() &gt; 0.5
+
+fig, ax = new_axes(xlim=(-0.3, 1.3), ylim=(-0.3, 1.3))
+draw_points(ax, G[one], color='lightcoral', size=2.5)          # 1로 판정한 곳
+draw_points(ax, G[~one], color='lightskyblue', size=2.5)       # 0으로 판정한 곳
+
+# 은닉 뉴런 k 가 0이 되는 직선 w1 x + w2 y + b = 0
+for k in range(W1.shape[1]):
+    w, bb = W1[:, k], b1[k]
+    if abs(w[1]) &gt; abs(w[0]):                        # y 에 대해 풀기
+        p1 = [-0.3, -(bb + w[0] * -0.3) / w[1]]
+        p2 = [1.3, -(bb + w[0] * 1.3) / w[1]]
+    else:                                            # x 에 대해 풀기
+        p1 = [-(bb + w[1] * -0.3) / w[0], -0.3]
+        p2 = [-(bb + w[1] * 1.3) / w[0], 1.3]
+    draw_line(ax, p1, p2, color='black', linestyle='--')
+
+draw_points(ax, X[T.ravel() == 1], color='crimson', size=8)
+draw_points(ax, X[T.ravel() == 0], color='royalblue', size=8)
+print('1로 판정한 격자점 비율 :', round(one.mean(), 4))
+fig.show()</code></pre>
+<p><pre class="pyout">1로 판정한 격자점 비율 : 0.4948</pre>
+<div class="listing-caption">코드 13.13: 은닉 뉴런의 직선들과 신경망의 판정 영역</div></p>
+<div class="center"><img class="tikz" src="img/ch13/fig07.svg" alt="figure"></div>
+<p>판정이 바뀌는 경계를 따라가 보면 곳곳에서 점선과 겹친다. 경계는 은닉 뉴런의 직선 조각들을 이어 붙인 모양이다. 은닉 뉴런 하나는 평면을 직선 하나로 가를 뿐이지만, 둘째 층의 \(\mm{W}_2\)가 그 결과들을 가중합하면서 <strong>직선 여러 개로 둘러싼 복잡한 영역</strong>이 만들어진다. 직선 하나로는 결코 나눌 수 없는 XOR의 네 점이 이렇게 갈린다. 층을 쌓을수록 이 조각들이 더 잘게 나뉘어 어떤 모양의 경계든 흉내 낼 수 있게 된다.</p>
 <h3>임베딩과 코사인 유사도</h3>
 <p>4장에서 코사인 유사도를 배웠다. 이제 그것이 언어 모델에서 어떻게 쓰이는지 보자. 단어를 벡터로 표현한 것을 <strong class="term-ko">임베딩</strong><sup class="term">embedding</sup>이라 하며, 의미가 비슷한 단어는 벡터 공간에서 가까이 놓인다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -471,7 +586,7 @@ king - man + woman 과 가장 가까운 단어:
    queen : 0.9928
    woman : 0.5950
     king : 0.2180</pre>
-<div class="listing-caption">코드 13.11: 임베딩 벡터의 유사도와 유추</div></p>
+<div class="listing-caption">코드 13.14: 임베딩 벡터의 유사도와 유추</div></p>
 <p>\(\mm{E}\mm{E}\tp\) 한 줄로 모든 쌍의 유사도가 나온다(4장 LAB에서 확인한 그 방법이다). 그리고 벡터의 덧셈과 뺄셈이 <strong>의미의 연산</strong>이 된다는 것이 임베딩의 놀라운 성질이다. "king에서 man을 빼고 woman을 더하면 queen"이라는 유추가 단순한 벡터 산술로 성립한다.</p>
 <h3>어텐션  —  행렬 곱 두 번</h3>
 <p>트랜스포머의 어텐션은 이 장에서 배운 것들의 조합이다.</p>
@@ -506,7 +621,7 @@ print(np.round(w[0], 4))</code></pre>
 가중치 행 합 : [1. 1. 1. 1. 1.]
 가중치 (0번 토큰이 주목하는 정도):
 [0.3673 0.0627 0.1126 0.1151 0.3423]</pre>
-<div class="listing-caption">코드 13.12: 어텐션 메커니즘 구현</div></p>
+<div class="listing-caption">코드 13.15: 어텐션 메커니즘 구현</div></p>
 <p>세 줄이다. 현대 언어 모델의 심장부가 <strong>행렬 곱 두 번과 정규화 한 번</strong>으로 이루어져 있다. 물론 실제 모델에는 다중 헤드, 위치 인코딩, 층 정규화 등이 더해지지만, 핵심 계산은 이 세 줄에서 벗어나지 않는다.</p>
 <h3>추천 시스템  —  빈칸 채우기</h3>
 <p>11장의 저계수 근사를 추천에 적용해 보자. 사용자-상품 평점 행렬은 대부분이 비어 있다. 그런데 사람들의 취향에는 몇 가지 유형이 있으므로, 이 행렬은 <strong>사실상 낮은 랭크</strong>일 것이다. 그렇다면 관측된 값만 맞추도록 저계수 행렬을 찾으면 빈칸이 자동으로 채워진다.</p>
@@ -548,7 +663,7 @@ print(f'전체 평점 범위      : {true.min():.2f} ~ {true.max():.2f}')</code>
 <p><pre class="pyout">관측된 칸 평균 오차 : 0.1052
 가려진 칸 평균 오차 : 0.3225
 전체 평점 범위      : 1.17 ~ 5.00</pre>
-<div class="listing-caption">코드 13.13: 교대 최소제곱으로 평점 행렬의 빈칸 채우기</div></p>
+<div class="listing-caption">코드 13.16: 교대 최소제곱으로 평점 행렬의 빈칸 채우기</div></p>
 <p>한 번도 보지 못한 40%의 칸을 1–5점 척도에서 평균 0.3점 안팎의 오차로 맞혔다. <strong>"데이터에 저계수 구조가 있다"는 가정 하나로 없는 정보를 복원</strong>한 것이다. 넷플릭스 추천 대회에서 우승한 방법의 뼈대가 이것이며, 사용하는 도구는 12장의 최소제곱과 릿지 정규화뿐이다.</p>
 <div class="box caution"><span class="chip">주의</span><p>정규화 항 <code>reg</code>를 0으로 두면 관측이 적은 사용자나 상품에서 최소제곱 해가 폭주해 예측이 완전히 무너진다. 12장에서 배운 <strong>릿지 정규화</strong>가 여기서 반드시 필요한 이유다. 숫자를 0으로 바꿔 직접 확인해 보자.</p></div>
 <h2 id="sec4">13.4 공학과 그 밖의 분야에서의 활용</h2>
@@ -592,7 +707,66 @@ print('0인 고유값의 개수 = 연결 성분의 개수 :', np.sum(w &lt; 1e-1
 
 라플라시안 고유값 : [0.       1.381966 2.381966 3.618034 4.618034]
 0인 고유값의 개수 = 연결 성분의 개수 : 1</pre>
-<div class="listing-caption">코드 13.14: 인접행렬과 그래프 라플라시안</div></p>
+<div class="listing-caption">코드 13.17: 인접행렬과 그래프 라플라시안</div></p>
+<p>경로를 세는 행렬 곱을 그림으로 확인해 보자. 앞의 친구 관계 그래프를 평면에 그리고, 출력에 나온 0번에서 4번으로 가는 경로를 화살표로 따라간다. 길이 2인 경로는 하나, 길이 3인 경로는 둘이었다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+A = np.array([[0, 1, 1, 0, 0],
+              [1, 0, 1, 1, 0],
+              [1, 1, 0, 0, 1],
+              [0, 1, 0, 0, 1],
+              [0, 0, 1, 1, 0]], dtype=float)
+pos = np.array([[0., 2.], [-1.5, 0.8], [1.5, 0.8], [-1., -1.], [1., -1.]])  # 노드 위치
+A3 = A @ A @ A
+
+# 0번에서 4번으로 가는 경로: 길이 2 하나, 길이 3 둘
+paths = [[0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 4]]
+fig, axes = new_axes(xlim=(-2.5, 2.5), ylim=(-2, 3), ncols=3,
+                     titles=['length 2: 0-2-4', 'length 3: 0-1-3-4',
+                             'length 3: 0-1-2-4'])
+for ax, path, col in zip(axes, paths, ['crimson', 'royalblue', 'royalblue']):
+    for i in range(5):
+        for j in range(i + 1, 5):
+            if A[i, j]:
+                draw_line(ax, pos[i], pos[j], color='lightgray')   # 모든 간선
+    for u, v in zip(path[:-1], path[1:]):
+        draw_vector(ax, pos[v] - pos[u], origin=pos[u], color=col)
+    draw_points(ax, pos, color='black', size=6)
+    for k, p in enumerate(pos):
+        draw_text(ax, p + [0.3, 0.3], str(k), size=14)
+
+print('A^2[0,4] =', int((A @ A)[0, 4]), '  A^3[0,4] =', int(A3[0, 4]))
+fig.show()</code></pre>
+<p><pre class="pyout">A^2[0,4] = 1   A^3[0,4] = 2</pre>
+<div class="listing-caption">코드 13.18: 0번에서 4번으로 가는 길이 2, 3인 경로</div></p>
+<div class="center"><img class="tikz" src="img/ch13/fig08.svg" alt="figure"></div>
+<p>\((\mm{A}^2)_{04} = \sum_k a_{0k}a_{k4}\)에서 0이 아닌 항은 \(k=2\)뿐이다. 0번과 4번의 공통 친구가 2번 하나뿐이라는 뜻이고, 첫 칸의 경로가 바로 그것이다. 길이 3인 경로는 중간 노드 두 개를 거치는 경우를 모두 센 것이며, 둘째와 셋째 칸의 두 경로가 그 전부다. <strong>행렬을 한 번 곱할 때마다 경로가 한 걸음씩 늘어난다.</strong></p>
+<p>모든 노드 쌍을 한눈에 보려면 \(\mm{A}\), \(\mm{A}^2\), \(\mm{A}^3\)을 히트맵으로 나란히 놓으면 된다. 칸의 숫자가 경로의 개수다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+A = np.array([[0, 1, 1, 0, 0],
+              [1, 0, 1, 1, 0],
+              [1, 1, 0, 0, 1],
+              [0, 1, 0, 0, 1],
+              [0, 0, 1, 1, 0]], dtype=float)
+A2 = A @ A
+A3 = A2 @ A
+
+fig, axes = new_matrix_axes(ncols=3)
+show_matrix(axes[0], A, fmt='{:.0f}', title='A')
+show_matrix(axes[1], A2, fmt='{:.0f}', title='A^2')
+show_matrix(axes[2], A3, fmt='{:.0f}', title='A^3')
+
+print('A^2 의 대각성분 (= 차수) :', np.diag(A2).astype(int))
+print('trace(A^3) / 6 (= 삼각형 수) :', np.trace(A3) / 6)
+fig.show()</code></pre>
+<p><pre class="pyout">A^2 의 대각성분 (= 차수) : [2 3 3 2 2]
+trace(A^3) / 6 (= 삼각형 수) : 1.0</pre>
+<div class="listing-caption">코드 13.19: 인접행렬의 거듭제곱은 경로의 개수를 센다</div></p>
+<div class="center"><img class="tikz" src="img/ch13/fig09.svg" alt="figure"></div>
+<p>\(\mm{A}^2\)의 대각성분은 "제자리로 돌아오는 길이 2인 경로", 즉 친구에게 갔다가 돌아오는 경우의 수이므로 그 노드의 차수와 같다. \(\mm{A}^3\)의 대각성분은 길이 3으로 제자리에 돌아오는 경로, 즉 <strong>삼각형</strong>을 센다. 삼각형 하나를 세 꼭짓점에서 두 방향으로 돌 수 있으므로 \(\trace(\mm{A}^3)/6\)이 삼각형의 개수이고, 이 그래프에는 0--1--2 삼각형 하나가 있다. 또 \(\mm{A}^3\)에서 0인 칸은 \((3,3)\)과 \((4,4)\)뿐인데, 3번과 4번은 삼각형에 속하지 않기 때문이다.</p>
 <p><strong class="term-ko">그래프 라플라시안</strong><sup class="term">graph Laplacian</sup> \(\mm{L} = \mm{D} - \mm{A}\)의 고유값은 그래프의 구조를 담고 있다. 0인 고유값의 개수가 연결 성분의 개수이고, 두 번째로 작은 고유값(<strong>피들러 값</strong>)은 그래프가 얼마나 잘 연결되어 있는지를 나타낸다. 이 값에 대응하는 고유벡터의 부호로 그래프를 두 덩어리로 나누는 것이 <strong class="term-ko">스펙트럼 클러스터링</strong><sup class="term">spectral clustering</sup>이며, 그래프 신경망(GNN)의 이론적 기초이기도 하다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 import matplotlib.pyplot as plt
@@ -618,8 +792,49 @@ print('-&gt; 부호로 두 덩어리가 정확히 나뉜다')</code></pre>
 <p><pre class="pyout">작은 고유값 3개 : [0.       0.258343 6.      ]
 피들러 벡터의 부호 : [ 1  1  1  1  1  1 -1 -1 -1 -1 -1 -1]
 -&gt; 부호로 두 덩어리가 정확히 나뉜다</pre>
-<div class="listing-caption">코드 13.15: 피들러 벡터로 그래프를 두 덩어리로 나누기</div></p>
+<div class="listing-caption">코드 13.20: 피들러 벡터로 그래프를 두 덩어리로 나누기</div></p>
 <p>고유벡터의 부호만으로 두 커뮤니티가 정확히 분리되었다. <strong>그래프의 구조가 고유값 속에 들어 있다</strong>는 것이 스펙트럼 그래프 이론의 출발점이다.</p>
+<p>피들러 벡터를 그래프 위에 직접 적어 보자. 두 덩어리를 각각 원 위에 놓고, 노드의 색은 피들러 벡터 성분의 부호로, 옆의 숫자는 그 값으로 나타낸다. 빨간 선이 두 덩어리를 잇는 유일한 다리다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+# 앞의 그래프: 완전 연결된 두 덩어리(0~5, 6~11)와 다리 하나(2-8)
+n = 12
+A = np.zeros((n, n))
+for lo in (0, 6):
+    for i in range(lo, lo + 6):
+        for j in range(i + 1, lo + 6):
+            A[i, j] = A[j, i] = 1
+A[2, 8] = A[8, 2] = 1
+w, V = np.linalg.eigh(np.diag(A.sum(axis=1)) - A)
+fiedler = V[:, 1] * np.sign(V[0, 1])          # 0번 노드가 양수가 되도록 부호를 맞춘다
+
+# 노드 배치: 각 덩어리를 원 위에 놓는다 (2번과 8번이 서로 마주 보게)
+th = np.linspace(0, 2 * np.pi, 6, endpoint=False)
+ring = np.column_stack([np.cos(th), np.sin(th)])
+out = np.vstack([ring[[2, 3, 0, 4, 5, 1]], ring[[5, 0, 3, 1, 2, 4]]])  # 바깥 방향
+centers = np.repeat([[-2.5, 0.], [2.5, 0.]], 6, axis=0)
+pos = centers + 1.0 * out          # 2번은 왼쪽 원의 오른쪽 끝, 8번은 오른쪽 원의 왼쪽 끝
+
+fig, ax = new_axes(xlim=(-5.4, 5.4), ylim=(-2, 2))
+for i in range(n):
+    for j in range(i + 1, n):
+        if A[i, j]:
+            draw_line(ax, pos[i], pos[j], color='crimson' if (i, j) == (2, 8)
+                      else 'lightgray')
+plus = fiedler &gt; 0
+draw_points(ax, pos[plus], color='darkorange', size=5)
+draw_points(ax, pos[~plus], color='teal', size=5)
+for k in range(n):
+    draw_text(ax, pos[k] + out[k] * [0.85, 0.55], f'{fiedler[k]:+.2f}', size=9)
+
+print('피들러 벡터 :', np.round(fiedler, 3))
+fig.show()</code></pre>
+<p><pre class="pyout">피들러 벡터 : [ 0.3    0.3    0.223  0.3    0.3    0.3   -0.3   -0.3   -0.223 -0.3
+ -0.3   -0.3  ]</pre>
+<div class="listing-caption">코드 13.21: 피들러 벡터의 부호가 그래프를 두 덩어리로 가른다</div></p>
+<div class="center"><img class="tikz" src="img/ch13/fig10.svg" alt="figure"></div>
+<p>왼쪽 덩어리는 모두 \(+0.30\) 근처, 오른쪽 덩어리는 모두 \(-0.30\) 근처의 값을 받는다. 다리에 걸린 2번과 8번만 \(\pm0.22\)로 0 쪽에 조금 가깝다. 피들러 벡터는 <strong>연결된 노드끼리는 값이 비슷하도록</strong> 정해지는 벡터이기 때문이다(\(\vv{x}\tp\mm{L}\vv{x} = \sum_{(i,j)} (x_i - x_j)^2\)을 작게 만든다). 다리가 하나뿐이니 두 덩어리 사이에서만 값이 크게 바뀌고, 그 자리에서 부호가 갈린다.</p>
 <h3>공학에서의 연립방정식</h3>
 <p>물리 시뮬레이션의 대부분은 결국 거대한 연립일차방정식이 된다. 간단한 예로 1차원 열전도 문제를 풀어 보자. 막대의 양 끝 온도가 고정되어 있을 때 내부의 정상상태 온도 분포를 구하는 문제다.</p>
 <p>정상상태에서는 각 지점의 온도가 양옆 온도의 평균이 된다.</p>
@@ -655,7 +870,7 @@ print('직선인가      :', np.allclose(np.diff(T, 2), 0, atol=1e-10))</code></
 <p><pre class="pyout">행렬의 조건수 : 388.81
 가운데 온도   : 58.7097
 직선인가      : True</pre>
-<div class="listing-caption">코드 13.16: 1차원 열전도 방정식 풀기</div></p>
+<div class="listing-caption">코드 13.22: 1차원 열전도 방정식 풀기</div></p>
 <p>결과가 정확히 직선이 나온다. 열원이 없는 1차원 정상상태에서는 온도가 선형으로 변한다는 물리적 사실과 일치한다. 2차원, 3차원으로 확장하면 행렬이 수백만 \(\times\) 수백만이 되지만, <strong>대부분의 성분이 0인 희소행렬</strong>이므로 전용 알고리즘으로 풀 수 있다.</p>
 <h3>최소제곱으로 원 맞추기</h3>
 <p>12장의 최소제곱은 직선에만 쓰는 것이 아니다. 약간의 변형으로 원도 맞출 수 있다. 원의 방정식 \((x-a)^2+(y-b)^2=r^2\)을 전개하면</p>
@@ -688,7 +903,7 @@ plt.gca().set_aspect('equal'); plt.grid(True, alpha=0.3)
 plt.show()</code></pre>
 <p><pre class="pyout">추정 중심 : (3.0349, -1.0161)   참값 (3, -1)
 추정 반지름: 2.0015              참값 2</pre>
-<div class="listing-caption">코드 13.17: 최소제곱으로 원 맞추기</div></p>
+<div class="listing-caption">코드 13.23: 최소제곱으로 원 맞추기</div></p>
 <div class="box keypoint"><span class="chip">요점</span><p><strong>"미지수에 대해 1차식인가?"</strong>가 선형대수를 쓸 수 있는지 판단하는 기준이다. 데이터와 결과의 관계가 곡선이어도, 구하려는 계수에 대해 1차이기만 하면 최소제곱이 통한다. 원, 타원, 다항식, 지수함수(로그를 취한 뒤) 모두 이 방식으로 맞출 수 있다.</p></div>
 <h3>선형대수를 어디까지 밀어붙일 수 있는가</h3>
 <p>이 책을 마치며, 지금까지 배운 개념들이 어떤 분야로 이어지는지 정리해 둔다.</p>
@@ -735,7 +950,7 @@ for k in range(12):
     draw_polygon(ax, apply(M, arrow), color=PALETTE[k % len(PALETTE)],
                  alpha=0.55)
 fig.show()</code></pre>
-<div class="center"><img class="tikz" src="img/ch13/fig05.svg" alt="figure"></div></li>
+<div class="center"><img class="tikz" src="img/ch13/fig11.svg" alt="figure"></div></li>
 <li><strong>3차원 물체를 회전시켜 여러 각도에서 보자.</strong> 정사면체를 만들고 회전 각도를 바꿔 가며 투영하시오.
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 import matplotlib.pyplot as plt
@@ -819,7 +1034,7 @@ show_matrix(ax, W, fmt='{:.2f}', cmap='YlOrRd', title='attention weights',
 
 print('각 행의 합 :', np.round(W.sum(axis=1), 6))
 fig.show()</code></pre>
-<div class="center"><img class="tikz" src="img/ch13/fig06.svg" alt="figure"></div></li>
+<div class="center"><img class="tikz" src="img/ch13/fig12.svg" alt="figure"></div></li>
 <li><strong>그래프를 두 덩어리로 나누자.</strong> 스펙트럼 클러스터링을 구현하고 결과를 확인하시오.
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 

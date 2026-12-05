@@ -196,6 +196,80 @@ plt.show()</code></pre>
 <pre class="line-numbers"><code class="language-python">x1 = np.linalg.solve(A.T @ A, A.T @ b)     # 나쁨
 x2 = np.linalg.lstsq(A, b, rcond=None)[0]  # 좋음
 print(np.allclose(x1, x2))                 # 이 예에서는 같지만...</code></pre></p></div>
+<p>그림 12.1을 실제 공간에 그려 보자. 점이 다섯 개면 \(\vv{b}\)가 \(\Rsp{5}\)에 살아 그릴 수 없으므로, 세 점 \((1,1)\), \((2,3)\), \((3,2)\)에 직선을 맞추는 문제로 줄인다. 그러면 \(\vv{b}\in\Rsp{3}\)이고, \(\mm{A}\)의 두 열 \(\vv{a}_1=(1,2,3)\), \(\vv{a}_2=(1,1,1)\)이 펼치는 열공간은 원점을 지나는 평면이다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+# 세 점 (1,1), (2,3), (3,2)에 직선 y = w x + c 맞추기
+A = np.array([[1., 1.],
+              [2., 1.],
+              [3., 1.]])
+b = np.array([1., 3., 2.])
+
+x_hat = np.linalg.lstsq(A, b, rcond=None)[0]
+p = A @ x_hat                      # 열공간 위의 가장 가까운 점
+r = b - p                          # 잔차
+
+print('x_hat (w, c) :', np.round(x_hat, 4))
+print('p = A x_hat  :', np.round(p, 4))
+print('r = b - p    :', np.round(r, 4))
+print('A.T r        :', np.round(A.T @ r, 10) + 0.0)
+
+fig, ax = new_axes3d(xlim=(-1.5, 4.5), ylim=(-1.5, 4.5), zlim=(-1.5, 4.5))
+# 열공간 Col(A): a1, a2를 섞어 만든 평행사변형 조각으로 그린다
+corners = [s * A[:, 0] + t * A[:, 1] for s, t in
+           [(-0.3, -0.8), (1.0, -0.8), (1.0, 1.5), (-0.3, 1.5)]]
+draw_polygon(ax, corners, color='skyblue', alpha=0.3)
+draw_vector(ax, A[:, 0], color='gray', label='a1')
+draw_vector(ax, A[:, 1], color='gray', label='a2')
+draw_vector(ax, b, color='crimson', label='b')
+draw_vector(ax, p, color='seagreen', label='p')
+draw_vector(ax, r, origin=p, color='purple', label='r')
+setCam(ax, eye=(-1.6, 1.4, 0.6))
+fig.show()</code></pre>
+<p><pre class="pyout">x_hat (w, c) : [0.5 1. ]
+p = A x_hat  : [1.5 2.  2.5]
+r = b - p    : [-0.5  1.  -0.5]
+A.T r        : [0. 0.]</pre>
+<div class="listing-caption">코드 12.3: 최소제곱은 \(\vv{b}\)를 열공간 평면에 정사영하는 일이다</div></p>
+<div class="center"><img class="tikz" src="img/ch12/fig02.svg" alt="figure"></div>
+<p>빨간 \(\vv{b}\)는 하늘색 평면(열공간) 밖으로 비죽 나와 있다. 평면 안에서 \(\vv{b}\)에 가장 가까운 점이 초록 \(\vv{p}=\mm{A}\hat{\vv{x}}\)이고, 둘을 잇는 보라색 잔차 \(\vv{r}\)은 평면에 <strong>수직으로</strong> 서 있다. 출력의 \(\mm{A}\tp\vv{r}=\zerovec\)이 바로 이 수직을 숫자로 적은 것이다. 그림을 돌려 평면을 옆에서 보면 잔차가 평면과 직각을 이루는 것이 또렷이 보인다. <strong>"가장 덜 틀린 답"을 찾는 일은 "수선의 발을 내리는 일"과 같다.</strong></p>
+<p>같은 문제를 이번에는 미지수의 공간에서 보자. 기울기 \(w\)와 절편 \(c\)를 바꿔 가며 오차 제곱합 \(\norm{\mm{A}\vv{x}-\vv{b}}^2\)을 높이로 그리면 곡면이 하나 생긴다. 파란 그물이 그 곡면이고 빨간 점이 정규방정식으로 구한 \(\hat{\vv{x}}\)다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+A = np.array([[1., 1.], [2., 1.], [3., 1.], [4., 1.], [5., 1.]])
+b = np.array([2.1, 3.9, 6.2, 7.8, 10.1])
+x_hat = np.linalg.lstsq(A, b, rcond=None)[0]
+
+def loss(w, c):
+    """직선 y = w x + c 의 오차 제곱합 ||A x - b||^2"""
+    return np.sum((A @ np.array([w, c]) - b) ** 2)
+
+ws = np.linspace(x_hat[0] - 0.3, x_hat[0] + 0.3, 13)
+cs = np.linspace(x_hat[1] - 1.0, x_hat[1] + 1.0, 13)
+fig, ax = new_axes3d(xlim=(ws[0], ws[-1]), ylim=(cs[0], cs[-1]), zlim=(0, 20),
+                     xlabel='w', ylabel='c', zlabel='loss')
+for w in ws:                                   # w를 고정한 단면들
+    draw_curve(ax, np.full_like(cs, w), cs, [loss(w, c) for c in cs],
+               color='steelblue', width=2)
+for c in cs:                                   # c를 고정한 단면들
+    draw_curve(ax, ws, np.full_like(ws, c), [loss(w, c) for w in ws],
+               color='steelblue', width=2)
+draw_points(ax, [[x_hat[0], x_hat[1], loss(*x_hat)]], color='crimson', size=7)
+
+setCam(ax, eye=(1.7, -1.5, 0.9))
+
+print('최소점 (w, c) :', np.round(x_hat, 4))
+print('최소 오차     :', round(loss(*x_hat), 4))
+print('A.T A 의 고유값:', np.round(np.linalg.eigvalsh(A.T @ A), 4))
+fig.show()</code></pre>
+<p><pre class="pyout">최소점 (w, c) : [1.99 0.05]
+최소 오차     : 0.107
+A.T A 의 고유값: [ 0.8452 59.1548]</pre>
+<div class="listing-caption">코드 12.4: 오차 제곱합은 그릇 모양이고, 최소제곱 해는 그 바닥이다</div></p>
+<div class="center"><img class="tikz" src="img/ch12/fig03.svg" alt="figure"></div>
+<p>오차는 \(\vv{x}\)에 대한 2차식이므로 곡면은 매끈한 <strong>그릇</strong> 모양이 되고, 바닥은 단 하나다. 빨간 점이 정확히 그 바닥에 앉아 있다. 바닥에서는 기울기가 0이어야 하는데, 오차를 \(\vv{x}\)로 미분해 0으로 놓은 식이 바로 정규방정식 \(\mm{A}\tp\mm{A}\hat{\vv{x}}=\mm{A}\tp\vv{b}\)다. 그릇의 휘어진 정도는 \(\mm{A}\tp\mm{A}\)의 고유값이 정한다. 여기서는 두 고유값이 0.85와 59로 70배쯤 차이 나서, 한 방향으로는 가파르고 다른 방향으로는 완만한 <strong>길쭉한 골짜기</strong>가 된다. 고유값의 비, 즉 조건수가 더 커지면 골짜기 바닥이 거의 평평해져 어디가 최소인지 가리기 어려워진다. 다음에 볼 조건수 문제가 그것이다.</p>
 <h3>조건수가 나쁜 경우 무슨 일이 벌어지나</h3>
 <p>정규방정식의 위험을 직접 확인해 보자. 거의 일차종속인 열을 가진 행렬을 만들어 두 방법을 비교한다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -219,7 +293,7 @@ cond(A.T A)  : 1.394e+17
 정규방정식   : 실패 - Singular matrix
 lstsq (SVD)  : [1. 1.]
 정답         : [1. 1.]</pre>
-<div class="listing-caption">코드 12.3: 조건수의 제곱이 정밀도를 잃게 만든다</div></p>
+<div class="listing-caption">코드 12.5: 조건수의 제곱이 정밀도를 잃게 만든다</div></p>
 <p>조건수가 \(10^8\)에서 \(10^{17}\)로 뛰었고, 그 결과 <strong>정규방정식은 아예 풀리지 않았다.</strong> \(\mm{A}\tp\mm{A}\)가 부동소수점 위에서 특이행렬이 되어 버렸기 때문이다. 반면 같은 \(\mm{A}\)의 조건수는 \(10^8\)에 불과해 SVD를 쓰는 <code>lstsq</code>는 정확한 답을 내놓는다. 배정밀도의 유효 자릿수가 약 16자리이므로, 조건수를 제곱하는 순간 그 절반을 잃는다는 것이 이 실험의 교훈이다.</p>
 <h2 id="sec2">12.2 유사 역행렬</h2>
 <h3>정방행렬이 아니어도 "역행렬"을</h3>
@@ -259,7 +333,7 @@ print('일치      :', np.allclose(pinv_by_svd(A), np.linalg.pinv(A)))</code></p
  [[-0.2 -0.1  0.   0.1  0.2]
  [ 0.8  0.5  0.2 -0.1 -0.4]]
 일치      : True</pre>
-<div class="listing-caption">코드 12.4: SVD로 유사 역행렬 구현하기</div></p>
+<div class="listing-caption">코드 12.6: SVD로 유사 역행렬 구현하기</div></p>
 <h3>유사 역행렬이 하는 일</h3>
 <p>\(\mm{A}\pinv\vv{b}\)가 무엇인지 세 가지 경우로 나누어 보자.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 상황</th><th> \(\mm{A}\pinv\vv{b}\)의 의미</th></tr><tr><td>\(\mm{A}\)가 가역</td><td>\(\mm{A}\inv\vv{b}\)와 같다 (보통의 해)</td></tr><tr><td>방정식이 많고 해가 없음</td><td><strong>최소제곱 해</strong> (오차를 최소로)</td></tr><tr><td>미지수가 많고 해가 무수히 많음</td><td><strong>최소노름 해</strong> (해 중에서 길이가 가장 짧은 것)</td></tr></table></div></div>
@@ -288,8 +362,38 @@ print('  다른 해 (6,0,0)의 노름 :', np.linalg.norm([6., 0., 0.]))</code></
 과결정 : [ 2.5      -0.333333]  잔차 = 0.408248
 부족결정: [2. 2. 2.]  노름 = 3.464102
   다른 해 (6,0,0)의 노름 : 6.0</pre>
-<div class="listing-caption">코드 12.5: 유사 역행렬의 세 가지 얼굴</div></p>
+<div class="listing-caption">코드 12.7: 유사 역행렬의 세 가지 얼굴</div></p>
 <p>세 번째 결과를 보라. \(x+y+z=6\)의 해는 무수히 많은데, 유사 역행렬은 \((2,2,2)\)를 골랐다. 노름이 3.46으로 \((6,0,0)\)의 6보다 작다. 실제로 \((2,2,2)\)가 모든 해 중 가장 짧다.</p>
+<p>이 사실을 그림으로 확인하자. \(x+y+z=6\)의 해는 세 점 \((6,0,0)\), \((0,6,0)\), \((0,0,6)\)을 지나는 평면을 가득 채운다. 회색 화살표는 그 평면 위의 해 몇 개이고, 빨간 화살표가 유사 역행렬이 고른 해다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+A = np.array([[1., 1., 1.]])
+b = np.array([6.])
+x_min = np.linalg.pinv(A) @ b                   # 최소노름 해 (2, 2, 2)
+
+# 해 집합 x + y + z = 6 위의 다른 해 몇 개
+others = np.array([[6., 0., 0.], [0., 6., 0.], [0., 0., 6.], [4., 2., 0.]])
+for x in others:
+    print(f'해 {x} : A x = {(A @ x)[0]:.0f}, 노름 = {np.linalg.norm(x):.4f}')
+print(f'pinv 해 {x_min} : 노름 = {np.linalg.norm(x_min):.4f}')
+
+fig, ax = new_axes3d(xlim=(-1, 6.5), ylim=(-1, 6.5), zlim=(-1, 6.5))
+draw_polygon(ax, others[:3], color='skyblue', alpha=0.35)   # 해 집합(평면의 일부)
+for x in others:
+    draw_vector(ax, x, color='gray', alpha=0.6)              # 다른 해들
+draw_vector(ax, x_min, color='crimson', label='pinv(A) b')
+draw_line(ax, x_min, others[3], color='gray', linestyle='--')   # 평면 안의 방향 (수직)
+setCam(ax, eye=(1.9, -1.3, 0.8))
+fig.show()</code></pre>
+<p><pre class="pyout">해 [6. 0. 0.] : A x = 6, 노름 = 6.0000
+해 [0. 6. 0.] : A x = 6, 노름 = 6.0000
+해 [0. 0. 6.] : A x = 6, 노름 = 6.0000
+해 [4. 2. 0.] : A x = 6, 노름 = 4.4721
+pinv 해 [2. 2. 2.] : 노름 = 3.4641</pre>
+<div class="listing-caption">코드 12.8: 유사 역행렬은 해 평면 위에서 원점에 가장 가까운 점을 고른다</div></p>
+<div class="center"><img class="tikz" src="img/ch12/fig04.svg" alt="figure"></div>
+<p>빨간 화살표는 해 평면에 <strong>수직으로</strong> 꽂혀 있다. 원점에서 평면에 내린 수선의 발이므로 평면 위의 어떤 점보다도 원점에 가깝다. 점선은 평면 안의 한 방향인데, 빨간 화살표와 직각을 이룬다. 해 평면 위에서 어느 쪽으로 움직이든 수선의 발에서 멀어지므로 노름은 커질 수밖에 없다. 대수적으로 말하면 <strong>최소노름 해는 \(\mm{A}\)의 행공간에 놓인 유일한 해</strong>이고, \(\mm{A}\pinv=\mm{V}\mm{\Sigma}\pinv\mm{U}\tp\)는 언제나 \(\mm{V}\)의 열, 즉 행공간 안에서만 답을 만들어 낸다.</p>
 <h3>작은 특이값을 어떻게 다룰 것인가</h3>
 <p>식 \(\eqref{eq:ch12_pinv}\)에서 \(1/\sigma_i\)를 계산할 때, \(\sigma_i\)가 0은 아니지만 매우 작으면 어떻게 될까? 역수가 폭발적으로 커져 결과를 망친다. 그래서 <strong>문턱값보다 작은 특이값은 0으로 간주</strong>한다.</p>
 <p>넘파이의 <code>np.linalg.pinv</code>에는 <code>rcond</code> 인자가 있으며, \(\sigma_i < \text{rcond} \times \sigma_1\)인 것을 버린다.</p>
@@ -312,7 +416,7 @@ for rc in [1e-15, 1e-6]:
 <p><pre class="pyout">특이값 : [1.00000000e+00 5.00000000e-01 9.99999929e-10]
 rcond=1e-15 -&gt; 노름=1.0000e+06, 잔차=9.008e-09
 rcond=1e-06 -&gt; 노름=1.4142e+00, 잔차=1.000e-03</pre>
-<div class="listing-caption">코드 12.6: 작은 특이값을 버려야 답이 쓸 만해진다</div></p>
+<div class="listing-caption">코드 12.9: 작은 특이값을 버려야 답이 쓸 만해진다</div></p>
 <p>두 결과의 <strong>잔차는 사실상 차이가 없다</strong>(0에 가까운 값과 \(10^{-3}\)). 그런데 해의 크기는 백만 대 1.41로 백만 배 가까이 차이 난다. 잔차를 \(10^{-3}\)만큼 더 줄이겠다고 백만 배 큰 해를 받아들이는 것은 명백히 손해다. 데이터가 조금만 흔들려도 첫 번째 해는 완전히 달라지지만 두 번째는 안정적이다. <strong>작은 특이값을 잘라 내는 것은 곧 정규화</strong>이며, 머신러닝에서 과적합을 막는 기법들과 같은 원리다.</p>
 <div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">릿지 회귀와 특이값</span><p>과적합을 막는 대표적 기법인 <strong>릿지 회귀</strong>는 다음 문제를 푼다.
 <div class="mathblock">\[
@@ -337,7 +441,7 @@ rcond=1e-06 -&gt; 노름=1.4142e+00, 잔차=1.000e-03</pre>
 <p>\(\mm{Q}\)를 만드는 고전적인 방법이 <strong class="term-ko">그람-슈미트 직교화</strong><sup class="term">Gram-Schmidt process</sup>다. 원리는 4장의 정사영 하나면 충분하다.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 단계</th><th> 하는 일</th></tr><tr><td>①</td><td>첫 벡터를 정규화해 \(\vv{q}_1\)로 삼는다</td></tr><tr><td>②</td><td>다음 벡터에서 <strong>앞서 만든 \(\vv{q}\)들 방향의 성분을 모두 빼낸다</strong></td></tr><tr><td>③</td><td>남은 것(잔차)을 정규화해 \(\vv{q}_2\)로 삼는다</td></tr><tr><td>④</td><td>모든 열에 대해 ②–③을 반복한다</td></tr></table></div></div>
 <figure class="fig">
-<img class="tikz" src="img/ch12/fig02.svg" alt="figure">
+<img class="tikz" src="img/ch12/fig05.svg" alt="figure">
 <p><figcaption>그림 12.2: 그람–슈미트: 앞선 방향의 성분을 빼면 직교하는 방향이 남는다</figcaption></figure></p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 
@@ -379,8 +483,58 @@ R:
 Q.T Q == I : True
 Q R == A   : True
 R이 상삼각 : True</pre>
-<div class="listing-caption">코드 12.7: 그람–슈미트로 QR 분해 구현하기</div></p>
+<div class="listing-caption">코드 12.10: 그람–슈미트로 QR 분해 구현하기</div></p>
 <p>\(\mm{R}\)이 상삼각행렬로 나오는 것은 우연이 아니다. \(\vv{q}_j\)를 만들 때 \(\vv{a}_1, \ldots, \vv{a}_j\)만 사용했으므로, 거꾸로 \(\vv{a}_j\)는 \(\vv{q}_1, \ldots, \vv{q}_j\)만으로 표현된다. 그래서 \(\mm{R}\)의 \(j\)열은 \(j\)행까지만 값이 있다.</p>
+<p>그람–슈미트의 세 단계를 3차원에서 그려 보자. 일차독립인 세 벡터 \(\vv{a}_1, \vv{a}_2, \vv{a}_3\)을 차례로 처리한다. 노란 화살표는 각 단계에서 <strong>빼낼 성분</strong>(앞서 만든 \(\vv{q}\)들 위로의 정사영)이고, 회색 점선은 빼고 <strong>남는 성분</strong>이다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+a1 = np.array([2., 0.5, 0.])
+a2 = np.array([1., 2., 0.5])
+a3 = np.array([0.5, 0.8, 2.])
+
+# 그람-슈미트를 한 단계씩
+q1 = a1 / np.linalg.norm(a1)
+p2 = (q1 @ a2) * q1                          # a2의 q1 방향 성분
+q2 = (a2 - p2) / np.linalg.norm(a2 - p2)
+p3 = (q1 @ a3) * q1 + (q2 @ a3) * q2         # a3의 (q1, q2) 평면 성분
+q3 = (a3 - p3) / np.linalg.norm(a3 - p3)
+
+Q = np.column_stack([q1, q2, q3])
+print('Q.T Q :\n', np.round(Q.T @ Q, 10) + 0.0)
+
+fig, axes = new_axes3d(xlim=(-0.5, 2.5), ylim=(-0.5, 2.5), zlim=(-0.5, 2.5),
+                       ncols=3, titles=['step 1: a1 -&gt; q1',
+                                        'step 2: a2 - proj -&gt; q2',
+                                        'step 3: a3 - proj -&gt; q3'])
+ax1, ax2, ax3 = axes
+draw_vector(ax1, a1, color='gray', label='a1')
+draw_vector(ax1, q1, color='crimson', label='q1')
+
+draw_vector(ax2, p2, color='goldenrod')                  # 빼낼 성분
+draw_vector(ax2, q1, color='crimson', label='q1')
+draw_vector(ax2, a2, color='gray', label='a2')
+draw_line(ax2, p2, a2, color='gray', linestyle='--')     # 남는 성분 a2 - p2
+draw_vector(ax2, q2, color='royalblue', label='q2')
+
+draw_polygon(ax3, [[0, 0, 0], 2 * q1, 2 * q1 + 2 * q2, 2 * q2],
+             color='skyblue', alpha=0.3)                 # q1, q2가 펼치는 평면
+draw_vector(ax3, q1, color='crimson', label='q1')
+draw_vector(ax3, q2, color='royalblue', label='q2')
+draw_vector(ax3, a3, color='gray', label='a3')
+draw_vector(ax3, p3, color='goldenrod')                  # 평면 위의 그림자
+draw_line(ax3, p3, a3, color='gray', linestyle='--')
+draw_vector(ax3, q3, color='seagreen', label='q3')
+for ax in axes:
+    setCam(ax, eye=(1.5, -1.5, 1.0))
+fig.show()</code></pre>
+<p><pre class="pyout">Q.T Q :
+ [[1. 0. 0.]
+ [0. 1. 0.]
+ [0. 0. 1.]]</pre>
+<div class="listing-caption">코드 12.11: 그람–슈미트 과정을 한 단계씩 보기</div></p>
+<div class="center"><img class="tikz" src="img/ch12/fig06.svg" alt="figure"></div>
+<p>첫 칸에서 \(\vv{q}_1\)은 \(\vv{a}_1\)과 같은 방향의 단위벡터일 뿐이다. 둘째 칸에서는 \(\vv{a}_2\)의 끝에서 \(\vv{q}_1\) 직선으로 수선을 내리면, 남은 점선 방향이 \(\vv{q}_2\)가 된다. 셋째 칸에서는 \(\vv{a}_3\)의 끝에서 \(\vv{q}_1, \vv{q}_2\)가 펼치는 하늘색 평면으로 수선을 내린다. 단계마다 <strong>"지금까지의 공간에 정사영하고, 남은 수직 성분을 정규화한다"</strong>는 똑같은 일을 되풀이할 뿐이다. 또 \(\vv{a}_2\)는 \(\vv{q}_1, \vv{q}_2\)의 평면 안에, \(\vv{a}_3\)은 \(\vv{q}_1, \vv{q}_2, \vv{q}_3\)으로 표현되므로 \(\mm{R}\)이 상삼각이 된다는 것도 그림에서 읽을 수 있다.</p>
 <div class="box caution"><span class="chip">주의</span><p>위의 <strong>고전적 그람–슈미트는 수치적으로 불안정하다.</strong> 벡터들이 거의 평행할 때 빼기에서 자릿수 손실이 크게 일어나 \(\mm{Q}\)의 직교성이 무너진다. 실무에서는 <strong>수정 그람–슈미트</strong>(빼기를 순차적으로 수행)나 <strong>하우스홀더 반사</strong>를 쓴다. <code>np.linalg.qr</code>은 하우스홀더 방식을 사용한다.</p></div>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 
@@ -400,7 +554,7 @@ print('넘파이 qr의 직교성 오차:',
       f'{np.abs(Q2.T @ Q2 - np.eye(3)).max():.2e}')</code></pre>
 <p><pre class="pyout">고전 GS의 직교성 오차 : 5.00e-01
 넘파이 qr의 직교성 오차: 6.66e-16</pre>
-<div class="listing-caption">코드 12.8: 고전적 그람–슈미트의 수치적 약점</div></p>
+<div class="listing-caption">코드 12.12: 고전적 그람–슈미트의 수치적 약점</div></p>
 <p>직교성 오차가 열다섯 자리 넘게 벌어졌다. 고전적 방식은 이 예에서 사실상 직교하지 않는 \(\mm{Q}\)를 내놓은 셈이다. 원리를 이해하기 위해 직접 구현해 보되, 실전에서는 라이브러리를 쓰자는 이 책의 태도가 여기서도 적용된다.</p>
 <h3>QR로 최소제곱 풀기</h3>
 <p>QR 분해가 있으면 정규방정식을 만들지 않고 최소제곱을 풀 수 있다. \(\mm{A} = \mm{Q}\mm{R}\)을 식 \(\eqref{eq:ch12_normal}\)에 넣어 보자.</p>
@@ -434,13 +588,13 @@ print('넘파이 lstsq :', np.round(np.linalg.lstsq(A, b, rcond=None)[0], 8))</c
 <p><pre class="pyout">QR 방식      : [1.99 0.05]
 정규방정식   : [1.99 0.05]
 넘파이 lstsq : [1.99 0.05]</pre>
-<div class="listing-caption">코드 12.9: QR 분해로 최소제곱 해 구하기</div></p>
+<div class="listing-caption">코드 12.13: QR 분해로 최소제곱 해 구하기</div></p>
 <div class="box keypoint"><span class="chip">요점</span><p>최소제곱을 푸는 세 가지 방법과 그 성격을 정리해 두자.
 <div class="center"><div class="table-wrap"><table><tr><th> 방법</th><th> 안정성</th><th> 비용</th></tr><tr><td>정규방정식</td><td>나쁨 (조건수 제곱)</td><td>가장 싸다</td></tr><tr><td>QR 분해</td><td>좋음</td><td>중간</td></tr><tr><td>SVD</td><td>가장 좋음</td><td>가장 비싸다</td></tr></table></div></div>
 <code>np.linalg.lstsq</code>는 SVD를 사용한다. 랭크가 부족해도 안전하게 최소노름 해를 준다.</p></div>
 <h3>QR 알고리즘  —  고유값을 구하는 방법</h3>
 <p>9장에서 예고했던 QR 알고리즘을 이제 구현할 수 있다. 아이디어는 놀랄 만큼 단순하다.</p>
-<div class="center"><img class="tikz" src="img/ch12/fig03.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch12/fig07.svg" alt="figure"></div>
 <p>분해하고, 순서를 바꿔 다시 곱한다. 이것을 반복하면 행렬이 점점 상삼각행렬에 가까워지고, 대각성분이 고유값으로 수렴한다.</p>
 <p>왜 이것이 통할까? \(\mm{A}_{k+1} = \mm{R}_k\mm{Q}_k = \mm{Q}_k\tp\mm{A}_k\mm{Q}_k\)이므로, 각 단계가 <strong>직교 닮음변환</strong>이다. 10장에서 배웠듯 닮음변환은 고유값을 보존한다. 따라서 모든 \(\mm{A}_k\)가 같은 고유값을 가지며, 그 극한이 삼각행렬이면 대각성분이 곧 고유값이다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -461,14 +615,14 @@ print('QR 알고리즘 :', np.round(np.sort(qr_algorithm(S)), 6))
 print('넘파이 eigh :', np.round(np.linalg.eigh(S)[0], 6))</code></pre>
 <p><pre class="pyout">QR 알고리즘 : [-2.650543 -0.238893  0.042382  1.218436  2.048418]
 넘파이 eigh : [-2.650543 -0.238893  0.042382  1.218436  2.048418]</pre>
-<div class="listing-caption">코드 12.10: QR 알고리즘으로 고유값 구하기</div></p>
+<div class="listing-caption">코드 12.14: QR 알고리즘으로 고유값 구하기</div></p>
 <p>특성방정식을 세우지도, 다항식의 근을 구하지도 않았다. <strong>QR 분해를 반복한 것이 전부</strong>인데 다섯 개의 고유값이 모두 정확히 나왔다. 실제 LAPACK 구현은 여기에 이동(shift)과 축소(deflation) 기법을 더해 수렴을 가속하지만, 뼈대는 이 다섯 줄이다.</p>
 <h2 id="sec4">12.4 어떤 분해를 언제 쓸 것인가</h2>
 <h3>네 가지 분해의 지도</h3>
 <p>지금까지 네 가지 분해를 배웠다. 한자리에 모아 정리하자.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 분해</th><th> 형태</th><th> 조건</th><th> 주된 용도</th></tr><tr><td>LU (8장)</td><td>\(\mm{P}\mm{A} = \mm{L}\mm{U}\)</td><td>정방</td><td>연립방정식, 행렬식</td></tr><tr><td>QR (12장)</td><td>\(\mm{A} = \mm{Q}\mm{R}\)</td><td>열이 독립</td><td>최소제곱, 고유값 알고리즘</td></tr><tr><td>고유값 (10장)</td><td>\(\mm{A} = \mm{V}\mm{\Lambda}\mm{V}\inv\)</td><td>대각화 가능</td><td>거듭제곱, 동역학, 정상상태</td></tr><tr><td>SVD (11장)</td><td>\(\mm{A} = \mm{U}\mm{\Sigma}\mm{V}\tp\)</td><td><strong>제약 없음</strong></td><td>압축, PCA, 유사 역행렬, 랭크</td></tr></table></div></div>
 <p>아래로 갈수록 강력해지지만 비용도 커진다. <strong>필요한 만큼만 강한 도구를 쓰는 것</strong>이 좋은 선택이다.</p>
-<div class="center"><img class="tikz" src="img/ch12/fig04.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch12/fig08.svg" alt="figure"></div>
 <h3>같은 문제를 여러 방법으로 풀어 보기</h3>
 <p>\(\mm{A}\vv{x}=\vv{b}\)를 정방행렬에 대해 여러 방법으로 풀고 비용과 정확도를 비교해 보자.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -494,7 +648,7 @@ for name, (t, x) in methods.items():
 inv         : 0.0046 sec, 잔차 3.124e-14
 QR          : 0.0099 sec, 잔차 3.052e-14
 SVD (pinv)  : 0.0495 sec, 잔차 9.636e-14</pre>
-<div class="listing-caption">코드 12.11: 같은 문제, 네 가지 풀이법의 비용 비교</div></p>
+<div class="listing-caption">코드 12.15: 같은 문제, 네 가지 풀이법의 비용 비교</div></p>
 <p>정방이고 조건이 좋은 문제라면 <code>solve</code>(내부적으로 LU)가 가장 빠르고 정확도도 충분하다. SVD를 쓰는 <code>pinv</code>는 수십 배 느리다(측정값은 기기에 따라 다르다). <strong>강력한 도구가 항상 옳은 선택은 아니다.</strong></p>
 <h3>다항식 곡선 맞추기</h3>
 <p>최소제곱은 직선에만 쓰는 것이 아니다. \(\mm{A}\)의 열을 어떻게 구성하느냐에 따라 어떤 모양의 곡선이든 맞출 수 있다.</p>
@@ -537,8 +691,38 @@ for deg in [1, 3, 12]:
 <p><pre class="pyout">degree  1: 잔차 12.3585, cond(A) = 1.80e+00
 degree  3: 잔차 6.7856, cond(A) = 1.77e+01
 degree 12: 잔차 4.3196, cond(A) = 3.66e+06</pre>
-<div class="listing-caption">코드 12.12: 다항식 차수를 바꿔 가며 곡선 맞추기</div></p>
+<div class="listing-caption">코드 12.16: 다항식 차수를 바꿔 가며 곡선 맞추기</div></p>
 <p>차수를 올리면 잔차는 계속 줄지만, 12차에서는 데이터 사이에서 곡선이 심하게 요동친다. 전형적인 <strong>과적합</strong>이다. 그리고 조건수가 \(10^6\)까지 치솟은 것도 눈여겨보자. 고차 다항식의 반데르몬드 행렬은 열들이 서로 거의 평행해져서, <strong>수치적으로도 나쁜 문제</strong>가 된다.</p>
+<p>과적합을 다른 각도에서 보자. 같은 규칙 \(y=1.5\sin x\)에서 잡음만 다르게 섞은 표본 세 개를 만들고, 각 표본에 3차와 12차 다항식을 맞춘다. 같은 색의 점과 곡선이 한 표본이고, 회색 점선이 참 규칙이다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+x = np.linspace(-3, 3, 15)
+xs = np.linspace(-3, 3, 200)
+truth = 1.5 * np.sin(xs)
+
+fig, axes = new_axes(xlim=(-3.3, 3.3), ylim=(-3.3, 3.3), ncols=2,
+                     titles=['degree 3: three samples', 'degree 12: three samples'])
+for seed, col in zip([0, 1, 2], ['crimson', 'royalblue', 'seagreen']):
+    rng = np.random.default_rng(seed)
+    y = 1.5 * np.sin(x) + rng.normal(0, 0.3, len(x))     # 같은 규칙, 다른 잡음
+    for ax, deg in zip(axes, [3, 12]):
+        c = np.linalg.lstsq(np.vander(x, deg + 1), y, rcond=None)[0]
+        fit = np.vander(xs, deg + 1) @ c
+        draw_points(ax, np.column_stack([x, y]), color=col, size=3)
+        draw_curve(ax, xs, np.clip(fit, -3.3, 3.3), color=col, width=3)  # 화면 밖은 잘라 그린다
+        if deg == 12:
+            print(f'표본 {seed}: x=2.8 에서 12차 곡선의 값 = '
+                  f'{np.polyval(c, 2.8):7.3f} (참값 {1.5 * np.sin(2.8):.3f})')
+for ax in axes:
+    draw_curve(ax, xs, truth, color='gray', linestyle='--', width=2)
+fig.show()</code></pre>
+<p><pre class="pyout">표본 0: x=2.8 에서 12차 곡선의 값 =   2.044 (참값 0.502)
+표본 1: x=2.8 에서 12차 곡선의 값 =   0.567 (참값 0.502)
+표본 2: x=2.8 에서 12차 곡선의 값 =  -2.867 (참값 0.502)</pre>
+<div class="listing-caption">코드 12.17: 표본이 조금만 바뀌어도 12차 곡선은 크게 흔들린다</div></p>
+<div class="center"><img class="tikz" src="img/ch12/fig09.svg" alt="figure"></div>
+<p>왼쪽의 3차 곡선 셋은 서로 거의 겹치고 참 규칙에 붙어 있다. 오른쪽의 12차 곡선들은 점은 더 잘 지나가지만 점과 점 사이, 특히 양 끝에서 제멋대로 튄다. \(x=2.8\)에서의 값이 표본에 따라 2.0, 0.6, \(-2.9\)로 갈리는 것이 그 증거다. <strong>과적합이란 데이터의 잡음까지 외워 버려서 표본이 조금만 바뀌어도 답이 크게 달라지는 상태</strong>다. 12.2절에서 본 "작은 특이값이 답을 불안정하게 만든다"는 현상이 곡선 맞추기에서 나타난 모습이며, 반데르몬드 행렬의 조건수가 큰 것과 같은 이야기다.</p>
 <div class="box caution"><span class="chip">주의</span><p>다항식 회귀에서 차수를 올릴 때는 두 가지가 함께 나빠진다. <strong>통계적으로</strong> 과적합이 일어나고, <strong>수치적으로</strong> 조건수가 폭발한다. 15차를 넘어가면 배정밀도로도 계산이 무의미해진다. 실무에서는 직교 다항식 기저(체비쇼프 등)를 쓰거나 정규화를 건다.</p></div>
 <h3>데이터에 평면 맞추기</h3>
 <p>특징이 둘 이상이어도 원리는 같다. 열을 하나 더 붙이면 된다.</p>
@@ -562,8 +746,41 @@ print('R^2       :',
 참값      : [ 2.  -1.5  4. ]
 잔차 norm : 4.7271
 R^2       : 0.984916</pre>
-<div class="listing-caption">코드 12.13: 다변수 선형회귀</div></p>
+<div class="listing-caption">코드 12.18: 다변수 선형회귀</div></p>
 <p>이것이 머신러닝에서 말하는 선형회귀의 전부다. 마지막 열 <code>np.ones(n)</code>이 절편을 담당하고, 나머지 열이 각 특징을 담당한다. <strong>모델을 학습시킨다는 것은 최소제곱 문제를 푸는 것</strong>이며, 그 해법은 이 장에서 배운 유사 역행렬과 QR 분해다.</p>
+<p>특징이 두 개면 맞춘 모델은 3차원 공간의 평면이 된다. 점 30개로 평면을 맞추고, 각 점에서 평면까지의 세로 거리(잔차)를 회색 선분으로 그린다. 평면보다 위에 있는 점은 빨강, 아래에 있는 점은 파랑이다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+rng = np.random.default_rng(5)
+n = 30
+x1 = rng.uniform(-3, 3, n)
+x2 = rng.uniform(-3, 3, n)
+y = 0.6 * x1 - 0.4 * x2 + 1.0 + rng.normal(0, 0.5, n)
+
+A = np.column_stack([x1, x2, np.ones(n)])
+coef = np.linalg.lstsq(A, y, rcond=None)[0]
+y_hat = A @ coef
+print('추정 계수 (w1, w2, c) :', np.round(coef, 4))
+
+fig, ax = new_axes3d(xlim=(-3.5, 3.5), ylim=(-3.5, 3.5), zlim=(-3.5, 3.5),
+                     xlabel='x1', ylabel='x2', zlabel='y')
+corners = np.array([[-3, -3], [3, -3], [3, 3], [-3, 3]], dtype=float)
+plane = np.column_stack([corners, corners @ coef[:2] + coef[2]])
+draw_polygon(ax, plane, color='goldenrod', alpha=0.3)        # 맞춘 평면
+for a, b, yy, yh in zip(x1, x2, y, y_hat):
+    draw_line(ax, [a, b, yy], [a, b, yh], color='gray')     # 세로 잔차
+above = y &gt;= y_hat
+draw_points(ax, np.column_stack([x1, x2, y])[above], color='crimson', size=3)
+draw_points(ax, np.column_stack([x1, x2, y])[~above], color='royalblue', size=3)
+print('평면 위 / 아래 점 수 :', above.sum(), '/', (~above).sum())
+setCam(ax, eye=(1.6, -1.6, 0.6))
+fig.show()</code></pre>
+<p><pre class="pyout">추정 계수 (w1, w2, c) : [ 0.616  -0.429   0.8983]
+평면 위 / 아래 점 수 : 16 / 14</pre>
+<div class="listing-caption">코드 12.19: 점들에 맞춘 평면과 세로 잔차</div></p>
+<div class="center"><img class="tikz" src="img/ch12/fig10.svg" alt="figure"></div>
+<p>최소제곱이 줄이는 것은 점에서 평면까지의 수직 거리가 아니라 \(y\)축 방향의 <strong>세로</strong> 거리의 제곱합이다. \(\vv{x}\)의 특징값은 정확하다고 보고 \(y\)의 오차만 따지기 때문이다. 빨간 점과 파란 점이 평면 위아래에 고르게 섞여 있는 것은 잔차가 \(\mm{A}\)의 열과 직교하는 것, 특히 마지막 열 <code>np.ones(n)</code>과 직교해 <strong>잔차의 합이 0</strong>이 되는 것의 결과다. 그림을 돌려 평면을 옆에서 보면, 점들이 평면을 중심으로 얇게 퍼져 있는 것을 확인할 수 있다.</p>
 <div class="box keypoint"><span class="chip">요점</span><ul>
 <li>정방·조건 좋음 \(\to\) <code>solve</code>(LU). 가장 빠르다.</li>
 <li>최소제곱 \(\to\) <code>lstsq</code>(SVD) 또는 QR. 정규방정식은 피한다.</li>
@@ -627,7 +844,7 @@ draw_vector(ax, p, color='mediumpurple', label='proj')
 draw_vector(ax, v, origin=p, color='seagreen')
 draw_vector(ax, q2, color='royalblue', label='q2')
 fig.show()</code></pre>
-<div class="center"><img class="tikz" src="img/ch12/fig05.svg" alt="figure"></div></li>
+<div class="center"><img class="tikz" src="img/ch12/fig11.svg" alt="figure"></div></li>
 <li><strong>유사 역행렬의 세 얼굴을 확인하자.</strong> 가역·과결정·부족결정 세 경우에 대해 <code>pinv</code>가 무엇을 주는지 확인하시오.
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 
@@ -682,7 +899,7 @@ for ax, S, t in zip(axes, snaps, titles):
 print('대각성분 :', np.round(np.sort(np.diag(A)), 6))
 print('넘파이   :', np.round(np.linalg.eigh(snaps[0])[0], 6))
 fig.show()</code></pre>
-<div class="center"><img class="tikz" src="img/ch12/fig06.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch12/fig12.svg" alt="figure"></div>
 <p>반복할수록 대각선 밖의 색이 옅어지며 대각행렬에 가까워진다.</li>
 <li><strong>다항식 회귀와 과적합을 관찰하자.</strong> 차수를 1부터 15까지 바꿔 가며 훈련 오차와 검증 오차를 비교하시오.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np

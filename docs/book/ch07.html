@@ -207,6 +207,50 @@ shear     : det =   1.00  (보존)
 collapse  : det =   0.00  (붕괴)</pre>
 <div class="listing-caption">코드 7.3: 여러 변환의 행렬식과 그 의미</div></p>
 <p>흥미로운 사실 두 가지가 보인다. <strong>회전은 행렬식이 1</strong>이다. 회전은 넓이를 바꾸지 않기 때문이다. 그리고 <strong>전단(shear)도 행렬식이 1</strong>이다. 도형을 비스듬히 밀어도 밑변과 높이가 그대로이므로 넓이는 변하지 않는다. 이 두 사실은 그림을 그려 보면 즉시 납득된다.</p>
+<p>부호가 뜻하는 "뒤집힘"을 눈으로 보자. 좌우가 비대칭인 글자 F를 네 가지 변환에 통과시키고, \(\vv{e}_1\)이 간 곳(빨강)과 \(\vv{e}_2\)가 간 곳(파랑), 그리고 빨강에서 파랑으로 도는 방향(주황 호)을 함께 그린다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+# 글자 F 를 세 개의 직사각형으로 만든다 (좌우가 비대칭이라 뒤집힘이 잘 보인다)
+def rect(x0, y0, x1, y1):
+    return np.array([[x0, y0], [x1, y0], [x1, y1], [x0, y1]])
+F = [rect(0.2, 0.2, 0.5, 2.0),      # 세로 획
+     rect(0.5, 1.7, 1.6, 2.0),      # 위 가로 획
+     rect(0.5, 1.0, 1.2, 1.3)]      # 가운데 가로 획
+
+def turn_arc(ax, a, b, r=0.7):
+    """a 방향에서 b 방향으로 도는 작은 호 (짧은 쪽으로)"""
+    t0 = np.arctan2(a[1], a[0])
+    dt = np.angle(np.exp(1j * (np.arctan2(b[1], b[0]) - t0)))   # -pi ~ pi
+    t = t0 + np.linspace(0, dt, 30)
+    arc = r * np.column_stack([np.cos(t), np.sin(t)])
+    draw_curve(ax, arc, color='darkorange', width=4)
+    draw_vector(ax, arc[-1] - arc[-6], origin=arc[-6], color='darkorange')
+
+c, s = np.cos(np.radians(60)), np.sin(np.radians(60))
+mats = {'identity': np.eye(2),
+        'rotate 60': np.array([[c, -s], [s, c]]),
+        'reflect y': np.array([[-1., 0.], [0., 1.]]),
+        'A': np.array([[1., 1.], [1.5, 0.]])}
+
+fig, axes = new_axes(xlim=(-2, 4), ylim=(-2, 4), ncols=4)
+for ax, (name, M) in zip(axes, mats.items()):
+    for piece in F:
+        draw_polygon(ax, transform(M, piece), color='steelblue', alpha=0.5)
+    draw_vector(ax, M[:, 0], color='crimson')       # e1 이 간 곳
+    draw_vector(ax, M[:, 1], color='royalblue')     # e2 가 간 곳
+    turn_arc(ax, M[:, 0], M[:, 1])                  # e1 -&gt; e2 로 도는 방향
+    d = np.linalg.det(M)
+    ax.set_title(f'{name}: det = {d:.1f}')
+    print(f'{name:10s} det = {d:5.2f}')
+fig.show()</code></pre>
+<p><pre class="pyout">identity   det =  1.00
+rotate 60  det =  1.00
+reflect y  det = -1.00
+A          det = -1.50</pre>
+<div class="listing-caption">코드 7.4: 행렬식이 음수이면 도형이 거울에 비친 모습이 된다</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig05.svg" alt="figure"></div>
+<p>회전한 F는 기울었을 뿐 여전히 바르게 읽히고, 주황 호도 처음처럼 반시계 방향으로 돈다. 반면 \(\det<0\)인 두 칸에서는 F가 <strong>거울에 비친 글자</strong>가 되고 호가 시계 방향으로 돈다. 넷째 칸의 \(\mm{A}\)는 단순한 반사가 아닌데도 같은 일이 일어난다. <strong>행렬식의 부호는 변환이 아무리 복잡해도 "뒤집었는가"를 정확히 가려낸다.</strong> 회전만으로는 거울상을 만들 수 없다는 것도 함께 확인할 수 있다.</p>
 <h2 id="sec2">7.2 행렬식의 계산: 소행렬식과 여인자</h2>
 <h3>\(3\times3\)으로 넘어가기</h3>
 <p>\(2\times2\)의 행렬식은 \(ad-bc\)였다. 3차원에서는 평행사변형의 넓이가 아니라 <strong>평행육면체의 부피</strong>가 되지만, 원리는 같다. 문제는 계산 방법이다.</p>
@@ -219,7 +263,7 @@ C_{ij} = (-1)^{i+j}\det(\mm{M}_{ij})
 을 <strong class="term-ko">여인자</strong><sup class="term">cofactor</sup>라 한다.</p></div>
 <p>부호 \((-1)^{i+j}\)는 체스판 무늬를 만든다. 행과 열의 번호를 더해 짝수면 \(+\), 홀수면 \(-\)다.</p>
 <figure class="fig">
-<img class="tikz" src="img/ch07/fig05.svg" alt="figure">
+<img class="tikz" src="img/ch07/fig06.svg" alt="figure">
 <p><figcaption>그림 7.4: 여인자의 부호 패턴은 체스판이다</figcaption></figure></p>
 <h3>여인자 전개</h3>
 <div class="box thmbox"><span class="chip">정리 7.1</span><span class="box-title">여인자 전개 (라플라스 전개)</span><p>\(\mm{A} \in \Rmat{n}{n}\)의 행렬식은 임의의 한 행(\(i\)행) 또는 한 열(\(j\)열)을 따라 다음과 같이 전개할 수 있다.
@@ -271,7 +315,7 @@ def det_cofactor(A):
 print('직접 구현 :', det_cofactor(A))</code></pre>
 <p><pre class="pyout">넘파이 : -72.0
 직접 구현 : -72.0</pre>
-<div class="listing-caption">코드 7.4: 여인자 전개를 재귀로 구현하기</div></p>
+<div class="listing-caption">코드 7.5: 여인자 전개를 재귀로 구현하기</div></p>
 <div class="box caution"><span class="chip">주의</span><p><strong>여인자 전개는 교과서용이지 실전용이 아니다.</strong> \(n \times n\) 행렬식을 이 방법으로 구하면 연산량이 \(n!\)에 비례한다. \(n=20\)이면 \(20! \approx 2.4\times10^{18}\)번의 곱셈이 필요해 현대 컴퓨터로도 수십 년이 걸린다. 넘파이가 실제로 쓰는 방법은 8장에서 배울 <strong>LU 분해</strong>이며, 연산량이 \(n^3\)에 비례한다. \(n=20\)이면 8000번이면 끝난다.</p></div>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 import time
@@ -285,7 +329,7 @@ for n in [8, 9, 10]:
 <p><pre class="pyout">n=8: 여인자 0.129s, 넘파이 0.000043s, 같은 값 True
 n=9: 여인자 1.163s, 넘파이 0.000037s, 같은 값 True
 n=10: 여인자 11.458s, 넘파이 0.000033s, 같은 값 True</pre>
-<div class="listing-caption">코드 7.5: 여인자 전개는 크기가 조금만 커져도 감당할 수 없다</div></p>
+<div class="listing-caption">코드 7.6: 여인자 전개는 크기가 조금만 커져도 감당할 수 없다</div></p>
 <p>\(n\)이 1 늘어날 때마다 시간이 약 10배씩 늘어난다. \(n=15\)면 몇 시간이 걸린다. <strong>좋은 알고리즘의 중요성</strong>을 보여 주는 좋은 예다.</p>
 <h3>계산을 줄이는 요령</h3>
 <p>여인자 전개의 유일한 장점은 <strong>0이 많은 줄을 고르면 계산이 확 줄어든다</strong>는 것이다. \(a_{ij} = 0\)이면 그 항은 통째로 사라지기 때문이다.</p>
@@ -310,7 +354,7 @@ print('대각성분의 곱 :', np.prod(np.diag(U)))
 print('넘파이        :', np.linalg.det(U))</code></pre>
 <p><pre class="pyout">대각성분의 곱 : 210.0
 넘파이        : 209.99999999999994</pre>
-<div class="listing-caption">코드 7.6: 삼각행렬의 행렬식은 대각성분의 곱</div></p>
+<div class="listing-caption">코드 7.7: 삼각행렬의 행렬식은 대각성분의 곱</div></p>
 <h2 id="sec3">7.3 행렬식의 성질</h2>
 <h3>성질 목록</h3>
 <div class="box thmbox"><span class="chip">정리 7.3</span><span class="box-title">행렬식의 성질</span><p>\(\mm{A}, \mm{B} \in \Rmat{n}{n}\)이고 \(c\)가 스칼라일 때
@@ -364,11 +408,11 @@ print('(9) 행 연산 후 불변 :',
 (5) det(inv A) : True
 (6) 행 교환 시 부호 : True
 (9) 행 연산 후 불변 : True</pre>
-<div class="listing-caption">코드 7.7: 행렬식의 성질을 코드로 검증하기</div></p>
+<div class="listing-caption">코드 7.8: 행렬식의 성질을 코드로 검증하기</div></p>
 <h3>성질 (9)를 눈으로 보기</h3>
 <p>성질 (9)는 가우스 소거법의 정당성을 뒷받침하는 핵심 성질이므로 그림으로 확인해 두자. 한 열에 다른 열의 상수배를 더하는 것은 <strong>전단 변환</strong>이며, 평행사변형의 한 변을 다른 변 방향으로 밀어내는 것과 같다. 밑변과 높이가 그대로이므로 넓이는 변하지 않는다.</p>
 <figure class="fig">
-<img class="tikz" src="img/ch07/fig06.svg" alt="figure">
+<img class="tikz" src="img/ch07/fig07.svg" alt="figure">
 <p><figcaption>그림 7.5: 한 열에 다른 열의 배수를 더해도 넓이는 변하지 않는다</figcaption></figure></p>
 <p>이 성질이 왜 중요한가? <strong>행렬식을 바꾸지 않으면서 행렬을 삼각행렬로 바꿀 수 있다</strong>는 뜻이기 때문이다. 그리고 삼각행렬의 행렬식은 대각성분의 곱이므로 즉시 계산된다. 이것이 실제 컴퓨터가 행렬식을 구하는 방법이다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -398,7 +442,7 @@ for n in [3, 5, 8]:
 <p><pre class="pyout">n=3: 소거법   0.172846, 넘파이   0.172846
 n=5: 소거법  -3.357207, 넘파이  -3.357207
 n=8: 소거법  -2.638090, 넘파이  -2.638090</pre>
-<div class="listing-caption">코드 7.8: 소거법으로 행렬식 구하기  —  실제 알고리즘</div></p>
+<div class="listing-caption">코드 7.9: 소거법으로 행렬식 구하기  —  실제 알고리즘</div></p>
 <p>이 함수는 여인자 전개와 달리 \(n=1000\)에서도 몇 초면 끝난다. 8장에서 이 소거 과정을 훨씬 자세히 다룬다.</p>
 <div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">행렬식과 부피  —  3차원에서</span><p>3차원에서 행렬식은 세 열벡터가 만드는 <strong>평행육면체의 부피</strong>다. 그리고 그 값은 4장에서 배운 외적과 내적으로도 쓸 수 있다.
 <div class="mathblock">\[
@@ -408,6 +452,30 @@ n=8: 소거법  -2.638090, 넘파이  -2.638090</pre>
 <pre class="line-numbers"><code class="language-python">a = np.array([1., 0., 0.]); b = np.array([0., 2., 0.]); c = np.array([0., 0., 3.])
 print(np.linalg.det(np.column_stack([a, b, c])))   # 6.0
 print(a @ np.cross(b, c))                          # 6.0</code></pre></p></div>
+<p>3차원에서도 성질 (9)가 그대로 통하는지 그림으로 보자. 반듯한 상자 \(\diag(1,2,3)\)과, 그 열에 다른 열의 배수를 더해 비스듬히 기울인 상자를 나란히 그린다. 노란 면은 첫 두 열이 만드는 밑면이다. <code>draw_matrix</code>에 \(3\times3\) 행렬을 넘기면 세 열벡터(빨강·초록·파랑)가 만드는 평행육면체를 그려 준다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+B = np.diag([1., 2., 3.])                  # 반듯한 상자
+S = np.array([[1., 1., 1.5],
+              [0., 2., 1.],
+              [0., 0., 3.]])               # 열에 다른 열의 배수를 더해 기울인 상자
+
+fig, axes = new_axes3d(xlim=(-0.5, 3.5), ylim=(-0.5, 3.5), zlim=(-0.5, 3.5), ncols=2)
+for ax, M, name in [(axes[0], B, 'box'), (axes[1], S, 'sheared box')]:
+    a, b, c = M[:, 0], M[:, 1], M[:, 2]
+    draw_polygon(ax, [0 * a, a, a + b, b], color='goldenrod', alpha=0.4)  # 밑면
+    draw_matrix(ax, M)                     # 세 열벡터가 만드는 평행육면체
+    vol = a @ np.cross(b, c)               # 스칼라 삼중적
+    ax.set_title(f'{name}: det = {np.linalg.det(M):.0f}')
+    print(f'{name:12s} det = {np.linalg.det(M):5.2f}, a.(b x c) = {vol:5.2f}')
+    setCam(ax, eye=(1.7, -1.1, 0.8))
+fig.show()</code></pre>
+<p><pre class="pyout">box          det =  6.00, a.(b x c) =  6.00
+sheared box  det =  6.00, a.(b x c) =  6.00</pre>
+<div class="listing-caption">코드 7.10: 기울여도 부피가 같은 두 평행육면체</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig08.svg" alt="figure"></div>
+<p>오른쪽 상자는 크게 기울었지만 노란 밑면의 넓이(2)와 밑면에서 잰 높이(3)는 그대로이므로 부피도 6 그대로다. 행렬식과 스칼라 삼중적도 똑같이 6을 내놓는다. <strong>\(3\times3\) 행렬식은 평행육면체의 부피이고, 전단은 그 부피를 바꾸지 않는다.</strong> 그림을 돌려 가며 두 상자의 높이를 비교해 보자.</p>
 <h2 id="sec4">7.4 선형변환과 행렬식</h2>
 <h3>선형변환이란</h3>
 <p>5장에서 행렬을 "벡터를 벡터로 보내는 함수"로 보았다. 이제 그 함수에 정식 이름을 붙이자.</p>
@@ -434,7 +502,7 @@ T(\vv{x}) = x_1T(\vv{e}_1) + \cdots + x_nT(\vv{e}_n)
 <p>2차원에서 자주 쓰이는 변환들을 행렬로 정리해 두자.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 변환</th><th> 행렬</th><th> det</th><th> 특징</th></tr><tr><td>항등</td><td>\(\mtwo{1}{0}{0}{1}\)</td><td>1</td><td>아무것도 안 함</td></tr><tr><td>확대·축소</td><td>\(\mtwo{s_x}{0}{0}{s_y}\)</td><td>\(s_xs_y\)</td><td>축마다 다른 배율</td></tr><tr><td>회전 (\(\theta\))</td><td>\(\mtwo{\cos\theta}{-\sin\theta}{\sin\theta}{\cos\theta}\)</td><td>1</td><td>넓이·길이 보존</td></tr><tr><td>\(x\)축 반사</td><td>\(\mtwo{1}{0}{0}{-1}\)</td><td>\(-1\)</td><td>방향 뒤집힘</td></tr><tr><td>전단 (가로)</td><td>\(\mtwo{1}{k}{0}{1}\)</td><td>1</td><td>넓이 보존</td></tr><tr><td>정사영 (\(x\)축)</td><td>\(\mtwo{1}{0}{0}{0}\)</td><td>0</td><td>차원 붕괴</td></tr></table></div></div>
 <figure class="fig">
-<img class="tikz" src="img/ch07/fig07.svg" alt="figure">
+<img class="tikz" src="img/ch07/fig09.svg" alt="figure">
 <p><figcaption>그림 7.6: 기본 선형변환과 각각의 행렬식</figcaption></figure></p>
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
@@ -460,9 +528,8 @@ for ax, (name, M) in zip(axes.flat, transforms.items()):
     draw_polygon(ax, transform(M, house), color='crimson', alpha=0.45)
     ax.set_title(f'{name}  (det={np.linalg.det(M):.2f})', fontsize=10)
 fig.show()</code></pre>
-<div class="listing-caption">코드 7.9: 여섯 가지 기본 변환을 한 화면에 비교하기</div></p>
-<div class="listing-caption">코드 7.10: 변환을 반복하면 넓이 배율도 거듭제곱된다</div>
-<div class="center"><img class="tikz" src="img/ch07/fig08.svg" alt="figure"></div>
+<div class="listing-caption">코드 7.11: 여섯 가지 기본 변환을 한 화면에 비교하기</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig10.svg" alt="figure"></div>
 <h3>변환이 일어나는 과정 보기</h3>
 <p>위 표와 그림은 변환 전후를 나란히 놓은 것이다. 변환이 <strong>일어나는 과정</strong>도 슬라이더로 돌려 볼 수 있다. <code>animate_transform</code>은 항등변환에서 \(\mm{A}\)까지 \(\mm{M}(t) = (1-t)\Id + t\mm{A}\)로 격자와 도형을 연속적으로 바꿔 준다.</p>
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
@@ -473,12 +540,39 @@ A = np.array([[1., 1.2],
               [0., 1.]])
 fig = animate_transform(A, UNIT_SQUARE)
 fig.show()</code></pre>
-<div class="listing-caption">코드 7.11: 전단이 일어나는 과정  —  넓이는 그대로다</div></p>
-<div class="center"><img class="tikz" src="img/ch07/fig09.svg" alt="figure"></div>
+<div class="listing-caption">코드 7.12: 전단이 일어나는 과정  —  넓이는 그대로다</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig11.svg" alt="figure"></div>
 <p>슬라이더를 끌면 정사각형이 평행사변형으로 기울어지지만 <strong>칠해진 넓이는 변하지 않는다</strong>(\(\det=1\)). 회전도 마찬가지다. 반대로 대각행렬 \(\diag(1.8,\,0.8)\)을 넣으면 가로로 늘고 세로로 줄며 넓이가 \(\det=1.44\)배가 된다. 행렬식이 곧 넓이의 배율임을 과정으로 확인하는 셈이다.</p>
 <h3>행렬식으로 변환을 읽어 내기</h3>
 <p>행렬식 하나로 변환의 성격을 상당 부분 알 수 있다.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 행렬식</th><th> 변환의 성격</th></tr><tr><td>\(\det = 1\)</td><td>넓이와 방향을 모두 보존 (회전, 전단)</td></tr><tr><td>\(\det = -1\)</td><td>넓이는 보존하되 뒤집음 (반사)</td></tr><tr><td>\(\abs{\det} > 1\)</td><td>도형이 커진다</td></tr><tr><td>\(0 < \abs{\det} < 1\)</td><td>도형이 작아진다</td></tr><tr><td>\(\det = 0\)</td><td>차원이 무너진다 (역행렬 없음)</td></tr><tr><td>\(\det < 0\)</td><td>방향이 뒤집힌다</td></tr></table></div></div>
+<p>표의 "\(\det=0\)이면 차원이 무너진다"를 3차원에서 확인해 보자. 두 열 \(\vv{a}, \vv{b}\)는 고정하고, 셋째 열 \(\vv{c}\)를 \(\vv{a}, \vv{b}\)가 펼치는 평면(회색 원판) 쪽으로 점점 내려 보낸다. 높이가 줄면 평행육면체가 어떻게 되는지, 행렬식과 랭크를 함께 출력한다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+a = np.array([1.5, 0., 0.5])
+b = np.array([0., 1.5, 0.5])
+n = np.cross(a, b) / np.linalg.norm(np.cross(a, b))   # a, b 가 만드는 평면의 법선
+
+fig, axes = new_axes3d(xlim=(-1, 3), ylim=(-1, 3), zlim=(-1, 3), ncols=3)
+for ax, h in zip(axes, [1.5, 0.6, 0.0]):
+    c = 0.5 * a + 0.5 * b + h * n          # 셋째 열: 평면에서 높이 h 만큼 떠 있다
+    M = np.column_stack([a, b, c])
+    draw_plane(ax, (a + b) / 2, n, r=2.2, color='lightgray', alpha=0.3,
+               show_normal=False)         # a, b 가 펼치는 평면
+    draw_polygon(ax, [0 * a, a, a + b, b], color='goldenrod', alpha=0.4)
+    draw_matrix(ax, M)
+    d = np.linalg.det(M)
+    ax.set_title(f'height = {h}: det = {d:.2f}')
+    print(f'height {h:.1f} -&gt; det = {d:6.3f}, rank = {np.linalg.matrix_rank(M)}')
+    setCam(ax, eye=(1.5, -1.6, 0.5))
+fig.show()</code></pre>
+<p><pre class="pyout">height 1.5 -&gt; det =  3.731, rank = 3
+height 0.6 -&gt; det =  1.492, rank = 3
+height 0.0 -&gt; det =  0.000, rank = 2</pre>
+<div class="listing-caption">코드 7.13: 셋째 열이 평면으로 내려앉으면 평행육면체가 납작해진다</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig12.svg" alt="figure"></div>
+<p>높이가 1.5에서 0.6으로 줄면 행렬식도 같은 비율(0.4배)로 줄어든다. 밑넓이는 그대로이고 높이만 줄었기 때문이다. 높이가 0이 되면 \(\vv{c}\)가 평면 안에 눕고, 평행육면체는 <strong>부피 없는 평면 조각</strong>으로 찌그러진다. 이때 행렬식은 0, 랭크는 2다. <strong>3차원의 \(\det=0\)은 공간이 평면(또는 그보다 낮은 차원)으로 눌렸다는 뜻</strong>이고, 눌린 공간은 되돌릴 수 없으므로 역행렬이 없다.</p>
 <h3>연속 변환에서 넓이의 변화</h3>
 <p>곱셈 정리 \(\det(\mm{A}\mm{B}) = \det(\mm{A})\det(\mm{B})\)를 그림으로 확인해 보자. 변환을 여러 번 적용할 때 넓이가 어떻게 누적되는지 보는 것이다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -502,13 +596,53 @@ for k in range(5):
     print(f'A^{k}: det = {np.linalg.det(np.linalg.matrix_power(A, k)):.5f},'
           f' det(A)^{k} = {np.linalg.det(A) ** k:.5f}')
 fig.show()</code></pre>
-<pre class="pyout">det(A) : 1.04
+<p><pre class="pyout">det(A) : 1.04
 A^0: det = 1.00000, det(A)^0 = 1.00000
 A^1: det = 1.04000, det(A)^1 = 1.04000
 A^2: det = 1.08160, det(A)^2 = 1.08160
 A^3: det = 1.12486, det(A)^3 = 1.12486
 A^4: det = 1.16986, det(A)^4 = 1.16986</pre>
-<div class="center"><img class="tikz" src="img/ch07/fig10.svg" alt="figure"></div>
+<div class="listing-caption">코드 7.14: 변환을 반복하면 넓이 배율도 거듭제곱된다</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig13.svg" alt="figure"></div>
+<p>곱셈 정리를 부호까지 포함해 확인해 보자. 집 모양 도형에 \(\mm{A}\)(\(\det=1.5\))를 적용하고, 그 결과에 다시 \(\mm{B}\)(\(\det=-0.92\))를 적용한다. 넓이는 행렬식을 쓰지 않고 꼭짓점 좌표만으로 구하는 <strong>신발끈 공식</strong>으로 따로 잰다. 이 공식은 꼭짓점이 반시계 순서면 양수, 시계 순서면 음수를 돌려주므로 방향까지 알려 준다.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+from tuvis import *
+
+def signed_area(P):
+    """신발끈 공식: 꼭짓점이 반시계 순서면 +, 시계 순서면 -"""
+    x, y = P[:, 0], P[:, 1]
+    return 0.5 * np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y)
+
+house = np.array([[0., 0.], [1.6, 0.], [1.6, 1.2], [0.8, 2.], [0., 1.2]])
+A = np.array([[1.5, 0.5],
+              [0.,  1. ]])                 # det = 1.5
+B = np.array([[0.4, 1. ],
+              [1.,  0.2]])                 # det = -0.92 (뒤집힘)
+
+shapes = [('house', house),
+          ('A house', transform(A, house)),
+          ('BA house', transform(B @ A, house))]
+
+fig, axes = new_axes(xlim=(-1, 4), ylim=(-1, 4), ncols=3)
+for ax, (name, P) in zip(axes, shapes):
+    draw_polygon(ax, house, color='lightgray', alpha=0.4)
+    draw_polygon(ax, P, color='crimson', alpha=0.45)
+    draw_points(ax, P[1:2], color='royalblue', size=5)  # 오른쪽 아래 모서리
+    draw_points(ax, P[3:4], color='black', size=5)      # 지붕 꼭대기
+    ax.set_title(f'{name}: area = {signed_area(P):.3f}')
+    print(f'{name:9s} 넓이(부호 포함) = {signed_area(P):7.3f}')
+
+print('넓이 비율 BA/house =', signed_area(shapes[2][1]) / signed_area(house))
+print('det(B) * det(A)    =', np.linalg.det(B) * np.linalg.det(A))
+fig.show()</code></pre>
+<p><pre class="pyout">house     넓이(부호 포함) =   2.560
+A house   넓이(부호 포함) =   3.840
+BA house  넓이(부호 포함) =  -3.533
+넓이 비율 BA/house = -1.38
+det(B) * det(A)    = -1.3800000000000001</pre>
+<div class="listing-caption">코드 7.15: 두 변환을 이으면 넓이 배율이 곱해지고 부호도 곱해진다</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig14.svg" alt="figure"></div>
+<p>\(\mm{A}\)를 거치면 넓이가 \(2.56 \to 3.84\)로 정확히 1.5배가 된다. 이어서 \(\mm{B}\)를 거치면 지붕 꼭대기(검은 점)와 오른쪽 아래 모서리(파란 점)의 위치가 서로 반대편으로 넘어가며 집이 뒤집히고, 넓이는 \(-3.533\)이 된다. 처음 넓이와의 비율 \(-1.38\)은 \(\det(\mm{B})\det(\mm{A}) = (-0.92)(1.5)\)와 정확히 같다. <strong>변환을 이으면 넓이 배율은 곱해지고, 뒤집힘도 부호의 곱으로 누적된다.</strong> 두 번 뒤집으면 다시 바로 서는 이유가 \((-1)(-1)=1\)이다.</p>
 <div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">행렬식은 어디에 쓰이는가</span><p>행렬식은 이론적으로는 매우 중요하지만, 실무에서 직접 계산할 일은 생각보다 적다. 크기가 큰 행렬에서는 값이 지나치게 커지거나 작아져 부동소수점으로 표현하기 어려워지기 때문이다(\(100\times100\) 행렬의 행렬식은 흔히 \(10^{\pm100}\) 수준이 된다).</p>
 <p>그래서 실무에서는 "가역인가"를 판단할 때 행렬식 대신 <strong>조건수</strong>(<code>np.linalg.cond</code>)나 <strong>랭크</strong>(<code>np.linalg.matrix_rank</code>)를 쓴다. 그럼에도 행렬식을 배우는 이유는 다음과 같다.
 <ul>
@@ -587,7 +721,7 @@ for ax, t in zip(axes, [2.0, 1.0, 0.0, -1.0, -2.0]):
     draw_vector(ax, A[:, 1], color='navy', width=0.015)
     ax.set_title(f't={t}, det={np.linalg.det(A):.1f}', fontsize=9)
 fig.show()</code></pre>
-<div class="center"><img class="tikz" src="img/ch07/fig11.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch07/fig15.svg" alt="figure"></div>
 <p>\(t=0\)일 때 두 열벡터가 완전히 겹쳐 도형이 선분으로 찌부러진다. 그 전후로 행렬식의 부호도 바뀌는데, 이는 두 벡터의 좌우 관계가 뒤바뀌었기 때문이다.</li>
 <li><strong>회전은 넓이를 바꾸지 않는다.</strong> 여러 각도의 회전행렬에 대해 행렬식이 언제나 1인지 확인하고, 도형을 실제로 회전시켜 보시오.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -607,7 +741,7 @@ for deg in range(0, 360, 45):
 fig.show()
 
 print([round(np.linalg.det(rot(d)), 12) for d in range(0, 360, 45)])</code></pre>
-<div class="center"><img class="tikz" src="img/ch07/fig12.svg" alt="figure"></div></li>
+<div class="center"><img class="tikz" src="img/ch07/fig16.svg" alt="figure"></div></li>
 <li><strong>\(4\times4\) 이상에서 알고리즘의 차이를 체감하자.</strong> 여인자 전개와 소거법의 실행 시간을 비교하시오.
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 import time
