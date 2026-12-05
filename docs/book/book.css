@@ -519,6 +519,19 @@ dialog.runner::backdrop { background: rgba(20,20,20,0.55); backdrop-filter: blur
   tab-size: 4;
 }
 .runner-code { min-height: 8.5rem; max-height: 42vh; }
+/* 연속 예제의 준비 코드 — 접어 두고 필요할 때만 펼쳐 본다 */
+.runner-prelude {
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem; color: var(--text-light);
+}
+.runner-prelude summary { padding: 0.5rem 1.1rem; cursor: pointer; }
+.runner-prelude summary span { text-decoration: underline; }
+.runner-prelude-code {
+  margin: 0; max-height: 24vh; overflow: auto;
+  padding: 0.6rem 1.1rem; background: var(--bg-2);
+  font-family: 'D2Coding', Consolas, 'JetBrains Mono', monospace;
+  font-size: 0.78rem; line-height: 1.5; color: var(--text-2);
+}
 .runner-code:focus, .runner-stdin:focus {
   outline: none; background: var(--white);
   box-shadow: inset 3px 0 0 var(--accent);

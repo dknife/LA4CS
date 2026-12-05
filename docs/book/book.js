@@ -270,6 +270,9 @@ window.algjaRunner = (function () {
     .catch(function () { /* 없으면 일반 코드처럼 실행을 시도한다 */ });
 
   // stdin-defaults.json의 키와 같은 djb2-xor 해시 (gen_stdin_defaults.py 참고)
+  // gen_run_preludes.py · pyrunner.js 와 같은 경계 표시
+  var PRELUDE_MARK = '# ─────────── 여기까지는 앞 예제의 준비 코드입니다 ───────────';
+
   function codeKey(s) {
     var h = 5381;
     for (var i = 0; i < s.length; i++) {
@@ -279,6 +282,9 @@ window.algjaRunner = (function () {
   }
 
   var dlg = null, ui = {}, worker = null, timer = null, original = '';
+  // 연속 예제의 준비 코드. 편집 창에는 보이지 않고 실행할 때만 앞에 붙는다.
+  // (편집 창에 함께 넣으면 창을 열었을 때 앞 예제의 코드가 먼저 보인다)
+  var prelude = '';
   // 워커는 창을 닫아도 살려 둔다 -- 파이썬을 한 번만 올리기 위해서다.
   // ready: 파이썬이 이미 올라와 있는가, busy: 지금 실행 중인가
   var ready = false, busy = false, startedAt = 0;
@@ -293,6 +299,11 @@ window.algjaRunner = (function () {
         '<span class="runner-hint">Ctrl+Enter 실행 · Esc 닫기</span>' +
         '<button type="button" class="runner-close" aria-label="닫기">&#10005;</button>' +
       '</div>' +
+      '<details class="runner-prelude" hidden>' +
+        '<summary>앞 예제에 이어지는 코드입니다. 실행하면 같은 절의 앞 예제 코드를 ' +
+        '먼저 조용히 실행합니다. <span>(준비 코드 보기)</span></summary>' +
+        '<pre class="runner-prelude-code"></pre>' +
+      '</details>' +
       '<textarea class="runner-code" spellcheck="false" ' +
         'aria-label="파이썬 코드"></textarea>' +
       '<div class="runner-stdin-wrap" hidden>' +
@@ -339,6 +350,8 @@ window.algjaRunner = (function () {
     document.body.appendChild(dlg);
 
     ui.code = dlg.querySelector('.runner-code');
+    ui.prelude = dlg.querySelector('.runner-prelude');
+    ui.preludeCode = dlg.querySelector('.runner-prelude-code');
     ui.stdinWrap = dlg.querySelector('.runner-stdin-wrap');
     ui.stdin = dlg.querySelector('.runner-stdin');
     ui.filesWrap = dlg.querySelector('.runner-files-wrap');
@@ -953,7 +966,7 @@ window.algjaRunner = (function () {
 
     startedAt = Date.now();
     ensureWorker().postMessage({
-      code: code, stdin: ui.stdin.value, files: collectVFiles()
+      code: prelude + code, stdin: ui.stdin.value, files: collectVFiles()
     });
 
     var limit = FLASK_RE.test(code) ? FLASK_TIMEOUT_MS : RUN_TIMEOUT_MS;
@@ -972,9 +985,11 @@ window.algjaRunner = (function () {
     if (busy) abortRun();
     stopTurtle();
     stopFlask();
-    // 연속 예제면 앞 리스팅의 준비 코드를 붙여서 연다
-    var pre = runPreludes && runPreludes[codeKey(code)];
-    if (pre) code = pre + code;
+    // 연속 예제면 준비 코드를 따로 잡아 두고, 편집 창에는 이 예제만 보인다
+    prelude = (runPreludes && runPreludes[codeKey(code)]) || '';
+    ui.prelude.hidden = !prelude;
+    ui.prelude.open = false;
+    ui.preludeCode.textContent = prelude.replace(PRELUDE_MARK, '').trim();
     original = code;
     ui.code.value = code;
     ui.out.textContent = '';
