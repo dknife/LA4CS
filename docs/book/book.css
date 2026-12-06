@@ -853,3 +853,24 @@ img.tikz {
    tuvis.py 소스 자체(pre.filecode)는 물들이지 않는다. */
 pre:not(.filecode) .token.tuvis { color: #c81e2d; font-weight: 700; }
 pre.filecode .token.tuvis { color: inherit; font-weight: inherit; }
+
+/* ----- 저자 소개 (authors.html) ----- */
+.author-card { margin: 0 0 2.6rem; }
+.author-card .author-name {
+  font-size: 1.45rem; color: var(--deepblue, #163864); margin: 0 0 .35rem;
+  padding-bottom: .55rem; border-bottom: 0; position: relative;
+}
+.author-card .author-name::after {
+  content: ""; position: absolute; left: 0; bottom: 0;
+  width: 3.2rem; height: 2px; background: #c86932;
+}
+.author-card .author-aff { font-size: .95rem; font-weight: 400; color: #78808c; margin-left: .4rem; }
+.author-career { border-collapse: collapse; margin: .9rem 0 .4rem; width: 100%; }
+.author-career th {
+  text-align: left; vertical-align: top; white-space: nowrap; width: 7.5rem;
+  font-weight: 600; color: var(--deepblue, #163864); padding: .22rem 1rem .22rem 0;
+  background: none; border: 0;
+}
+.author-career td { padding: .22rem 0; border: 0; background: none; }
+.author-contact { font-size: .9rem; color: #78808c; margin: .3rem 0 0; }
+.author-contact a { color: inherit; }

@@ -87,14 +87,15 @@
 </div>
 <div class="nav-ch"><a class="nav-ch-link" href="apxc.html"><span class="nav-num">C</span> 넘파이 선형대수 레퍼런스</a>
 </div>
+<div class="nav-ch"><a class="nav-ch-link" href="authors.html"><span class="nav-num">&#9998;</span> 저자 소개</a></div>
 </nav>
 <main class="content">
 <div class="chapter-head">
   <div class="ch-label">APPENDIX B</div>
   <h1>시각화 모듈 전체 소스</h1>
 </div>
-<p>2장에서 만든 시각화 모듈의 전체 내용이다. 넘파이와 plotly만 사용하며, 모든 함수는 첫 인자로 캔버스(또는 캔버스의 한 칸)를 받아 그 위에 그린다. 여러 함수를 연달아 호출해 요소를 겹쳐 그릴 수 있다.</p>
-<p>2장에서 만든 것은 평면에 필요한 아홉 개였다. 여기 실린 완성본은 거기에 <strong>3차원 캔버스</strong>, <strong>여러 칸 배치</strong>, 그리고 선분·원·평면 같은 도형을 더한 것이다. 이 파일로 바꿔 두면 이 책의 모든 예제가 그대로 돌아간다.</p>
+<p>이 책의 모든 그림을 그리는 시각화 모듈 <code>tuvis.py</code>의 전체 내용이다. 넘파이와 plotly만 사용하며, 모든 함수는 첫 인자로 캔버스(또는 캔버스의 한 칸)를 받아 그 위에 그린다. 여러 함수를 연달아 호출해 요소를 겹쳐 그릴 수 있다.</p>
+<p>2장에서 소개한 평면용 함수 아홉 개에 <strong>3차원 캔버스</strong>, <strong>여러 칸 배치</strong>, 그리고 선분·원·평면 같은 도형이 더해져 있다. 이 코드를 <code>tuvis.py</code>라는 이름으로 저장하면 이 책의 모든 예제가 그대로 돌아간다(웹북과 실습 번들에는 이미 들어 있다).</p>
 <h2 id="sec1">함수 목록</h2>
 <div class="center"><div class="table-wrap"><table><tr><th> 함수</th><th> 하는 일</th></tr><tr><td>2@l캔버스</td></tr><tr><td><code>tuvis_start()</code></td><td>그림을 시작한다. 빈 2차원 좌표평면(기본), <code>'3d'</code>이면 3차원 좌표공간, <code>'matrix'</code>이면 히트맵 캔버스 (<code>lim</code>·<code>titles</code>·<code>cam</code>으로 범위·칸 제목·시점을 한 번에)</td></tr><tr><td><code>tuvis_render()</code></td><td>그린 그림을 화면에 내보낸다. <code>save</code>를 주면 파일로 저장</td></tr><tr><td><code>set_cam()</code></td><td>카메라의 위치·방향을 직접 지정</td></tr><tr><td>2@l벡터와 점</td></tr><tr><td><code>draw_vector()</code></td><td>화살표 하나 (2·3차원 자동 판별, <code>origin</code>으로 시작점 지정)</td></tr><tr><td><code>draw_vectors()</code></td><td>여러 화살표를 팔레트 색으로</td></tr><tr><td><code>draw_columns()</code></td><td>행렬의 열벡터들을 화살표로 (열 = 기저벡터가 옮겨 간 곳)</td></tr><tr><td><code>draw_points()</code></td><td>행마다 점 하나가 담긴 배열을 산점도로</td></tr><tr><td><code>draw_text()</code></td><td>지정한 지점에 글자를 놓기</td></tr><tr><td>2@l도형</td></tr><tr><td><code>draw_polygon()</code></td><td>다각형을 색으로 채우기 (넓이·부피 시각화)</td></tr><tr><td><code>draw_line()</code></td><td>선분·반직선·직선 (<code>kind</code> 인자로 선택)</td></tr><tr><td><code>draw_curve()</code></td><td>점들을 이어 만든 곡선 (타원·궤적 등)</td></tr><tr><td><code>draw_circle()</code></td><td>원. 3차원에서는 <code>normal</code>에 수직인 평면 위의 원</td></tr><tr><td><code>draw_plane()</code></td><td>점과 법선, 또는 세 점으로 정해지는 평면</td></tr><tr><td><code>draw_planes()</code></td><td>연립방정식의 식 하나하나를 평면으로</td></tr><tr><td>2@l격자와 행렬</td></tr><tr><td><code>draw_grid()</code></td><td>격자. 행렬을 주면 변환된 격자</td></tr><tr><td><code>draw_matrix()</code></td><td>행렬의 열이 만드는 평행사변형(\(2\times2\))·평행육면체(\(3\times3\))</td></tr><tr><td><code>draw_transform()</code></td><td>변환된 격자·도형·열벡터를 한 번에</td></tr><tr><td><code>transform()</code></td><td>점들의 묶음에 행렬을 적용</td></tr><tr><td><code>show_matrix()</code></td><td>행렬을 색과 숫자로 함께 표시</td></tr></table></div></div>
 <p>그 밖에 상수 <code>PALETTE</code>(색 목록), <code>UNIT_SQUARE</code>(단위 정사각형의 네 꼭짓점), <code>UNIT_CUBE</code>(단위 정육면체의 여덟 꼭짓점)가 정의되어 있다.</p>

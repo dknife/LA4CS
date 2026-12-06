@@ -946,6 +946,9 @@ def sidebar_html(all_meta, current):
                 for a, t in all_meta[letter][0])
             tail.append(f'<div class="nav-secs">{items}</div>')
         tail.append("</div>")
+    acur = " current" if current == "authors" else ""
+    tail.append(f'<div class="nav-ch{acur}"><a class="nav-ch-link" href="authors.html">'
+                f'<span class="nav-num">&#9998;</span> 저자 소개</a></div>')
     for n in range(1, 14):
         secs, title = all_meta[n]
         if n in PARTS:
@@ -1076,7 +1079,7 @@ def render_appendix(idx, ch, body, all_meta):
         nl = APPENDICES[idx + 1][0]
         next_link = f'<a class="pager next" href="apx{nl.lower()}.html">부록 {nl} &rarr;</a>'
     else:
-        next_link = "<span></span>"
+        next_link = '<a class="pager next" href="authors.html">저자 소개 &rarr;</a>'
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -1196,6 +1199,95 @@ def render_front(preface_html, 구성_html, all_meta):
 """
 
 
+def _authors_inline(t):
+    t = t.replace(r"\ndash{}", "–").replace(r"\&", "&amp;").replace(r"\quad", " ")
+    t = t.replace("~", " ")
+    return t.strip()
+
+
+def _authors_link(t):
+    t = re.sub(r"(https?://[^\s<]+)", r'<a href="\1" target="_blank" rel="noopener">\1</a>', t)
+    t = re.sub(r"([\w.+-]+@[\w-]+(?:\.[\w-]+)+)", r'<a href="mailto:\1">\1</a>', t)
+    return t
+
+
+def convert_authors():
+    """backmatter/authors.tex 의 \authorentry{이름}{소속}{경력표}{연락처} → 저자 카드 HTML."""
+    src = TEX / "backmatter" / "authors.tex"
+    if not src.exists():
+        return None
+    text = src.read_text(encoding="utf-8")
+    text = re.sub(r"(?<!\\)%[^\n]*", "", text)
+    cards = []
+    i = 0
+    while True:
+        k = text.find(r"\authorentry{", i)
+        if k < 0:
+            break
+        j = k + len(r"\authorentry")
+        args = []
+        for _ in range(4):
+            a, j = grab_group(text, j)
+            args.append(a)
+        i = j
+        name, aff, rows, contact = args
+        trs = []
+        for row in re.split(r"\\\\(?:\[[^\]]*\])?", rows):
+            row = row.strip()
+            if not row:
+                continue
+            year, _, what = row.partition("&")
+            trs.append(f'<tr><th>{_authors_inline(year)}</th><td>{_authors_inline(what)}</td></tr>')
+        contact_html = ""
+        if contact.strip():
+            contact_html = f'<p class="author-contact">{_authors_link(_authors_inline(contact))}</p>'
+        cards.append(
+            f'<section class="author-card">\n'
+            f'  <h2 class="author-name">{_authors_inline(name)}'
+            f' <span class="author-aff">{_authors_inline(aff)}</span></h2>\n'
+            f'  <table class="author-career">{"".join(trs)}</table>\n'
+            f'  {contact_html}\n</section>')
+    return "\n".join(cards)
+
+
+def render_authors(cards_html, all_meta):
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>저자 소개 — 알짜 선형대수</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../index.html">&#8962; 홈</a>
+  <span class="book-title">알짜 선형대수</span>
+  <span class="ch-indicator">저자 소개</span>
+  <button class="nav-toggle" onclick="document.body.classList.toggle('nav-open')">목차</button>
+</header>
+<div class="layout">
+<nav class="sidebar">
+{sidebar_html(all_meta, "authors")}
+</nav>
+<main class="content">
+<div class="chapter-head">
+  <div class="ch-label">AUTHORS</div>
+  <h1>저자 소개</h1>
+</div>
+{cards_html}
+<div class="pager-row"><a class="pager prev" href="apxc.html">&larr; 부록 C</a><span></span></div>
+</main>
+</div>
+<script src="book.js"></script>
+</body>
+</html>
+"""
+
+
 def build_cover():
     """Render page 1 of the compiled book PDF as the cover image."""
     import subprocess
@@ -1272,6 +1364,10 @@ def main():
     print("tuvis.py 복사 (웹 실행기용)")
     write_tuvis_highlight()
 
+    cards = convert_authors()
+    if cards:
+        (OUT / "authors.html").write_text(render_authors(cards, meta), encoding="utf-8")
+        print("authors.html 생성")
     build_cover()
     pre, gu = convert_preface()
     (OUT / "front.html").write_text(render_front(pre, gu, meta), encoding="utf-8")
