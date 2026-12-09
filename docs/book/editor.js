@@ -389,12 +389,38 @@ window.laEditor = (function () {
       '-' + loc.type.key + pad2(loc.nth) + '-' + action + '-' + stampFile + '.md';
 
     var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+
+    // 저장 위치·파일 이름을 직접 고르게 한다 (크롬·엣지의 파일 선택기).
+    // id 를 주면 브라우저가 이 선택기의 마지막 폴더를 기억해 준다 —
+    // .md 를 한 폴더에 누적해 두었다가 일괄 반영하는 흐름에 맞춘 것.
+    if (window.showSaveFilePicker) {
+      window.showSaveFilePicker({
+        id: 'la-edit-md',
+        suggestedName: fname,
+        types: [{ description: 'Markdown', accept: { 'text/markdown': ['.md'] } }]
+      }).then(function (handle) {
+        return handle.createWritable().then(function (w) {
+          return w.write(blob).then(function () { return w.close(); });
+        }).then(function () {
+          dlg.close();
+          toast('저장됨: ' + handle.name);
+        });
+      }).catch(function (e) {
+        if (e && e.name === 'AbortError') return;   // 사용자가 선택기를 취소
+        downloadFallback(blob, fname);              // 그 밖의 실패는 다운로드로
+      });
+    } else {
+      // 파일 선택기가 없는 브라우저(파이어폭스·사파리)는 다운로드 폴더로
+      downloadFallback(blob, fname);
+    }
+  }
+
+  function downloadFallback(blob, fname) {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = fname;
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-
     dlg.close();
     toast('저장됨: ' + fname);
   }

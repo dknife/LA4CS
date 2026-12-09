@@ -11,6 +11,21 @@ URL = (BOOK / "ch03.html").as_uri()
 with sync_playwright() as p:
     browser = p.chromium.launch(channel="msedge", headless=True)
     page = browser.new_page()
+    # 파일 선택기(showSaveFilePicker)를 스텁으로 바꿔 저장 경로를 검사한다
+    # (headless 에서는 실제 선택기를 띄울 수 없다)
+    page.add_init_script(
+        """
+        window.__saved = null;
+        window.showSaveFilePicker = (opts) => Promise.resolve({
+          name: opts.suggestedName,
+          createWritable: () => Promise.resolve({
+            write: (blob) => blob.text().then(
+              (t) => { window.__saved = { name: opts.suggestedName, text: t }; }),
+            close: () => Promise.resolve(),
+          }),
+        });
+        """
+    )
     page.goto(URL)
     page.wait_for_load_state("networkidle")
 
@@ -50,19 +65,17 @@ with sync_playwright() as p:
     assert pre_filled == orig, "수정 모드 미리 채움 실패"
     print("   math TeX recovered + prefill: OK")
 
-    # 4) 내용 고치고 저장 → .md 다운로드
+    # 4) 내용 고치고 저장 → 파일 선택기(스텁)로 저장 내용·제안 파일명 확인
     page.locator(".la-edit-text").fill(orig + " (테스트 수정)")
-    with page.expect_download() as dl:
-        page.locator(".la-edit-foot button.save").click()
-    download = dl.value
-    out = BOOK.parent.parent / "tools" / "_dl" / download.suggested_filename
-    out.parent.mkdir(exist_ok=True)
-    download.save_as(out)
-    print("4. downloaded:", download.suggested_filename)
+    page.locator(".la-edit-foot button.save").click()
+    page.wait_for_function("window.__saved !== null")
+    saved = page.evaluate("window.__saved")
+    page.wait_for_selector("dialog.la-edit-dlg[open]", state="hidden")  # 저장 후 닫힘
+    print("4. save picker suggested name:", saved["name"])
     print("---- md file ----")
-    print(out.read_text(encoding="utf-8"))
+    print(saved["text"])
 
-    # 5) 다른 방식(뒤 추가) + 코드 블록도 확인 — 선택 모드가 풀렸으니 다시 Ctrl+E
+    # 5) 다른 방식(뒤 추가): 선택기가 없는 브라우저의 다운로드 폴백도 확인
     page.keyboard.press("Control+e")
     page.wait_for_selector(".la-edit-banner")
     page.locator("#sec1 ~ p", has_text="피타고라스 정리").first.click()
@@ -70,7 +83,12 @@ with sync_playwright() as p:
     page.wait_for_selector("dialog.la-edit-dlg[open]")
     assert page.locator(".la-edit-text").input_value() == "", "추가 모드는 빈 입력이어야 함"
     print("5. add_after label:", page.locator(".la-edit-editlabel").inner_text())
-    page.locator(".la-edit-foot button.cancel").click()
+    page.evaluate("window.showSaveFilePicker = undefined")
+    page.locator(".la-edit-text").fill("뒤에 붙일 새 문단입니다.")
+    with page.expect_download() as dl:
+        page.locator(".la-edit-foot button.save").click()
+    print("   fallback download:", dl.value.suggested_filename)
+    dl.value.cancel()
 
     page.keyboard.press("Control+e")
     page.wait_for_selector(".la-edit-banner")
