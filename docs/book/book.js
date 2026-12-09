@@ -1009,3 +1009,26 @@ window.algjaRunner = (function () {
 
   return { open: open, close: close };
 })();
+
+// ---- 5) 원고 편집 도구 (Ctrl+E) ----
+// 문단을 골라 수정·추가 지시를 .md 로 저장하는 저자용 도구.
+// 처음 Ctrl+E 를 눌렀을 때만 editor.js 를 올린다 (독자의 로딩에는 영향 없음).
+(function () {
+  var loading = false;
+  document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+    if (e.key !== 'e' && e.key !== 'E') return;
+    var t = e.target;
+    if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' ||
+              t.isContentEditable)) return;   // 코드 입력 중에는 끼어들지 않는다
+    e.preventDefault();
+    if (window.laEditor) { window.laEditor.toggle(); return; }
+    if (loading) return;
+    loading = true;
+    var sc = document.createElement('script');
+    sc.src = 'editor.js';
+    sc.onload = function () { window.laEditor && window.laEditor.toggle(); };
+    sc.onerror = function () { loading = false; };
+    document.head.appendChild(sc);
+  });
+})();
