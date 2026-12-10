@@ -136,7 +136,7 @@ print(f'대각행렬의 100제곱  : {t2:.6f} sec')</code></pre>
 <p>\(\mm{A}\)가 대각행렬이 아니어도, <strong>보는 각도를 바꾸면</strong> 대각행렬처럼 보이게 할 수 있을까?</p>
 <p>\(\mm{A}\)의 고유벡터 \(\vv{v}_1, \vv{v}_2\)를 생각하자. 이 방향에서 \(\mm{A}\)는 각각 \(\lambda_1\)배, \(\lambda_2\)배를 하는 것이 전부다. 그렇다면 \(\vv{v}_1, \vv{v}_2\)를 새로운 좌표축으로 삼으면, 그 좌표계에서 \(\mm{A}\)는 정확히 \(\diag(\lambda_1, \lambda_2)\)가 된다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch10/ch10_img01.png" alt="figure" style="width:473px">
+<img class="gfx" src="img/ch10/ch10_img01.png" alt="figure" style="width:546px">
 <p><figcaption>그림 10.1: 좌표축을 고유벡터로 바꾸면 변환이 단순해진다</figcaption></figure></p>
 <h3>좌표 변환의 행렬</h3>
 <p>고유벡터를 열로 모은 행렬을 \(\mm{V} = [\vv{v}_1\ \vv{v}_2]\)라 하자. 이 행렬이 하는 일은 무엇인가? 5장에서 배운 대로 \(\mm{V}\vv{e}_1 = \vv{v}_1\)이므로, \(\mm{V}\)는 <strong>표준기저를 고유벡터로 옮기는 변환</strong>이다.</p>
@@ -194,11 +194,11 @@ tuvis_render()</code></pre>
 <p><pre class="pyout">표준 좌표      : [5. 1.]
 고유벡터 좌표  : [3. 2.]</pre>
 <div class="listing-caption">코드 10.3: 같은 벡터를 두 좌표계에서 읽기</div></p>
-<div class="center"><img class="tikz" src="img/ch10/fig01.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch10/fig01.svg" alt="figure" style="width:649px"></div>
 <p>화살표 \(\vv{x}\)는 두 그림에서 <strong>똑같은 자리</strong>에 있다. 달라진 것은 그 자리까지 가는 길, 즉 어떤 축을 몇 칸씩 가느냐뿐이다. 좌표 변환은 벡터를 옮기는 일이 아니라 <strong>같은 벡터를 다른 자로 재는 일</strong>이다.</p>
 <h3>세 단계로 나누기</h3>
 <p>이제 \(\mm{A}\vv{x}\)를 계산하는 새로운 방법이 보인다.</p>
-<div class="center"><img class="gfx" src="img/ch10/ch10_img02.png" alt="figure" style="width:591px"></div>
+<div class="center"><img class="gfx" src="img/ch10/ch10_img02.png" alt="figure" style="width:682px"></div>
 <p>이 세 단계를 이어 붙이면</p>
 <div class="mathblock">\begin{equation}
 \mm{A} = \mm{V}\mm{\Lambda}\mm{V}\inv
@@ -316,7 +316,7 @@ k= 1  두 고유방향 성분의 비율 (2/5)^k = 0.400000
 k= 3  두 고유방향 성분의 비율 (2/5)^k = 0.064000
 k=10  두 고유방향 성분의 비율 (2/5)^k = 0.000105</pre>
 <div class="listing-caption">코드 10.6: 거듭제곱하면 원이 가장 큰 고유값의 방향으로 납작해진다</div></p>
-<div class="center"><img class="tikz" src="img/ch10/fig02.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch10/fig02.svg" alt="figure" style="width:858px"></div>
 <p>\(k=0\)에서 원이던 것이 \(k\)가 커질수록 가늘어져 \(k=10\)에서는 거의 선분이 된다. 원 위의 <strong>모든</strong> 벡터가 결국 \(\lambda_1\)의 고유방향으로 쏠린다는 뜻이다. 9장의 거듭제곱법이 아무 벡터에서 출발해도 가장 큰 고유값을 찾아내는 이유가 이 그림 한 장에 담겨 있다.</p>
 <h3>대칭행렬의 경우: 직교 대각화</h3>
 <p>\(\mm{A}\)가 실대칭행렬이면 9장에서 배운 대로 고유벡터를 서로 직교하는 단위벡터로 잡을 수 있다. 그러면 \(\mm{V}\)는 직교행렬 \(\mm{Q}\)가 되고, 6장에서 배운 대로 \(\mm{Q}\inv = \mm{Q}\tp\)이다.</p>
@@ -375,7 +375,7 @@ tuvis_render()</code></pre>
 조각2의 랭크 : 1
 합 == A      : True</pre>
 <div class="listing-caption">코드 10.8: 스펙트럼 분해의 조각들이 원을 바꾸는 모습</div></p>
-<div class="center"><img class="tikz" src="img/ch10/fig03.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch10/fig03.svg" alt="figure" style="width:858px"></div>
 <p>조각 하나하나는 랭크가 1이므로 원을 <strong>선분으로 납작하게 누른다</strong>. 첫 조각은 \(\vv{q}_1\) 방향으로 길이 1의 선분을, 둘째 조각은 \(\vv{q}_2\) 방향으로 길이 3의 선분을 만든다. 서로 수직인 두 선분을 더하면 타원이 된다. 대칭행렬이 원을 타원으로 만드는 일은 <strong>서로 수직인 방향으로의 정사영 둘을 각각 \(\lambda_i\)배 해서 더한 것</strong>이다.</p>
 <h3>대각화가 안 되는 경우</h3>
 <p>모든 행렬이 대각화되는 것은 아니다. 고유벡터가 부족한 경우가 있다.</p>
@@ -410,7 +410,7 @@ animate_transform(A, vectors=[[1., 0.], [0., 1.], [-1., 1.]],
                   lim=(-4, 4))
 tuvis_render()</code></pre>
 <div class="listing-caption">코드 10.10: 결손행렬에서 제자리 방향을 지키는 벡터는 하나뿐이다</div>
-<div class="center"><img class="tikz" src="img/ch10/fig04.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch10/fig04.svg" alt="figure" style="width:314px"></div>
 <p>슬라이더를 끌어 보면 빨간 벡터 \((1,0)\)만 점선 위에 남아 길이가 2배가 된다. 파란 벡터와 초록 벡터는 둘 다 점선을 벗어난다. 고유값이 2로 같아도 두 번째 고유방향이 없으니, 단위 정사각형은 2배로 커지는 데 그치지 않고 옆으로 밀린 평행사변형이 된다. 대각화가 가능하려면 이런 <strong>제자리 방향이 \(n\)개</strong> 있어야 한다.</p>
 <div class="box caution"><span class="chip">주의</span><p><code>np.linalg.eig</code>는 결손행렬에 대해서도 <strong>오류 없이</strong> 결과를 돌려준다. 고유벡터가 거의 같은 방향임을 알아채려면 \(\mm{V}\)의 랭크나 조건수를 직접 확인해야 한다. 실전에서는 \(\mm{V}\)가 특이행렬에 가까울 때 \(\mm{V}\inv\)의 오차가 폭발하므로 반드시 점검해야 한다.</p></div>
 <div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">그러면 결손행렬은 어떻게 하나</span><p>두 가지 길이 있다.</p>
@@ -445,7 +445,7 @@ print('고유값 :', w)
 tuvis_render()</code></pre>
 <div class="listing-caption">코드 10.11: 고유값 분해를 세 단계로 나누어 보기</div></p>
 <figure class="fig">
-<img class="gfx" src="img/ch10/ch10_img03.png" alt="figure" style="width:610px">
+<img class="gfx" src="img/ch10/ch10_img03.png" alt="figure" style="width:704px">
 <p><figcaption>그림 10.2: 대각화의 세 단계: 회전 \(\to\) 축별 확대 \(\to\) 되돌리기</figcaption></figure></p>
 <p>원이 타원이 되는 과정에서 무슨 일이 일어났는지 보라. <strong>\(\mm{V}\inv\)이 고유방향을 좌표축에 맞추고, \(\mm{\Lambda}\)가 축을 따라 늘이고, \(\mm{V}\)가 원래 방향으로 되돌려 놓았다.</strong> 대칭행렬에서는 \(\mm{V}\)가 직교행렬이므로 ①과 ③이 정확히 서로 반대인 회전이다.</p>
 <div class="box keypoint"><span class="chip">요점</span><p><strong>대칭행렬의 작용 = 회전 \(\to\) 축별 확대 \(\to\) 회전 되돌리기</strong></p>
@@ -507,7 +507,7 @@ tuvis_render()</code></pre>
 <p><pre class="pyout">A: 고유값 [1. 3.], 고유방향 [[0.707, 0.707], [-0.707, 0.707]]
 B: 고유값 [1. 3.], 고유방향 [[0.0, 1.0], [0.894, -0.447]]</pre>
 <div class="listing-caption">코드 10.13: 닮은 행렬은 늘이는 배율은 같고 방향만 다르다</div></p>
-<div class="center"><img class="tikz" src="img/ch10/fig05.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch10/fig05.svg" alt="figure" style="width:649px"></div>
 <p>두 그림의 모양은 다르다. 고유방향(점선)이 다르니 타원이 놓인 방향도 다르다. 그러나 <strong>고유값은 둘 다 1과 3</strong>이고, 화살표의 길이도 각각 1과 3으로 같다. 게다가 \(\det\)가 같으므로 두 타원의 넓이는 모두 단위원의 3배인 \(3\pi\)다. 좌표계를 바꾸면 그림의 방향은 달라지지만, 배율과 넓이처럼 좌표계에 매이지 않는 양은 그대로 남는다.</p>
 <h3>행렬 함수  —  지수함수까지</h3>
 <p>식 \(\eqref{eq:ch10_power}\)은 거듭제곱에 관한 것이었지만, 같은 논리로 <strong>어떤 함수든</strong> 행렬에 적용할 수 있다. 다항식이든, 지수함수든, 제곱근이든 대각성분에만 적용하면 된다.</p>
@@ -625,7 +625,7 @@ print('정상상태 :', np.round(steady, 6))
 tuvis_render()</code></pre>
 <p><pre class="pyout">정상상태 : [0.567164 0.268657 0.164179]</pre>
 <div class="listing-caption">코드 10.16: 세 출발점에서 정상상태로 모여드는 분포의 궤적</div></p>
-<div class="center"><img class="tikz" src="img/ch10/fig06.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch10/fig06.svg" alt="figure" style="width:286px"></div>
 <p>어디서 출발하든 세 궤적이 모두 빨간 점(정상상태)으로 빨려 든다. 처음 며칠은 크게 움직이지만 금세 걸음이 짧아지는데, 한 걸음마다 남은 거리가 대략 \(0.56\)배로 줄기 때문이다. 그림을 돌려 보면 궤적이 삼각형을 결코 벗어나지 않는다는 것도 확인할 수 있다. 전이행렬은 확률분포를 확률분포로 보내기 때문이다.</p>
 <div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">페이지랭크</span><p>구글의 초기 검색 순위 알고리즘 <strong class="term-ko">페이지랭크</strong><sup class="term">PageRank</sup>는 정확히 이 아이디어다. 웹 페이지를 상태로, 링크를 전이로 보아 거대한 전이행렬 \(\mm{M}\)을 만들고, 그 정상상태(고유값 1의 고유벡터)를 구한다. 정상상태에서 확률이 높은 페이지가 곧 "중요한 페이지"다.</p>
 <p>문제는 규모다. 웹 페이지가 수십억 개이므로 \(\mm{M}\)은 수십억 \(\times\) 수십억 행렬이다. 특성방정식은 물론이고 고유값 분해도 불가능하다. 그래서 9장에서 배운 <strong>거듭제곱법</strong>을 쓴다. 행렬-벡터 곱만 반복하면 되고, \(\mm{M}\)이 희소행렬이라 한 번의 곱셈도 링크 수에 비례하는 비용으로 끝난다. 수십 번 반복하면 충분히 수렴한다.</p></div>
@@ -689,7 +689,7 @@ tuvis_render()</code></pre>
 (F_8, F_7) = [21 13],  비율 1.615385
 황금비   : 1.618034</pre>
 <div class="listing-caption">코드 10.18: 피보나치 벡터의 방향은 황금비의 고유방향으로 수렴한다</div></p>
-<div class="center"><img class="tikz" src="img/ch10/fig07.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch10/fig07.svg" alt="figure" style="width:314px"></div>
 <p>처음 몇 개의 화살표는 점선의 위아래를 번갈아 오가다가, 점점 점선에 달라붙는다. 위아래로 오가는 것은 \(\psi<0\)이기 때문이고(부호가 매번 바뀐다), 점선에 붙는 것은 \(\abs{\psi}<1\)이라 그 성분이 사라지기 때문이다. 이웃한 피보나치 수의 비율이 황금비로 수렴한다는 사실이 바로 이 그림이다.</p>
 <h3>고유값의 근사 계산</h3>
 <p>앞서 보았듯 특성방정식은 실용적인 계산 도구가 아니다. 대규모 문제에서 실제로 쓰이는 방법 세 가지를 정리해 두자.</p>
@@ -757,7 +757,7 @@ for ax, M in zip(axes, steps):
     draw_curve(ax, C, color='steelblue', width=3)
     draw_points(ax, transform(M, dots), color='crimson', size=2)
 tuvis_render()</code></pre>
-<div class="center"><img class="tikz" src="img/ch10/fig08.svg" alt="figure"></div></li>
+<div class="center"><img class="tikz" src="img/ch10/fig08.svg" alt="figure" style="width:858px"></div></li>
 <li><strong>거듭제곱을 두 방법으로 계산하고 속도를 비교하자.</strong>
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 import time

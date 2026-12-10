@@ -115,7 +115,7 @@
 을 만족하는 스칼라 \(\lambda\)와 벡터 \(\vv{v}\)가 존재하면, \(\lambda\)를 \(\mm{A}\)의 <strong class="term-ko">고유값</strong><sup class="term">eigenvalue</sup>, \(\vv{v}\)를 \(\lambda\)에 대응하는 <strong class="term-ko">고유벡터</strong><sup class="term">eigenvector</sup>라 한다.</p></div>
 <p>식 \(\eqref{eq:ch09_eigen}\)의 왼쪽은 벡터에 행렬을 곱하는 <strong>변환</strong>이고, 오른쪽은 벡터에 숫자를 곱하는 <strong>크기 조절</strong>이다. 이 둘이 같다는 것은, 그 벡터에 한해서 복잡한 변환이 단순한 배율로 줄어든다는 뜻이다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch09/ch09_img01.png" alt="figure" style="width:458px">
+<img class="gfx" src="img/ch09/ch09_img01.png" alt="figure" style="width:528px">
 <p><figcaption>그림 9.1: 고유벡터는 변환 후에도 같은 직선 위에 남는다</figcaption></figure></p>
 <div class="box note"><span class="chip">잠깐</span><span class="box-title">eigen이라는 말</span><p>eigen은 독일어에서 온 말로 "고유의", "자기 자신의"라는 뜻이다. eigenvalue는 원래 독일어 <em>Eigenwert</em>("고유한 값")를 영어권에서 절반만 번역해 쓴 말이다. 그 행렬만이 가진 고유한 특성을 나타내는 값이라는 의미를 담고 있다.</p></div>
 <h3>고유값의 부호와 크기가 말해 주는 것</h3>
@@ -151,7 +151,7 @@ lambda =  0.5:  A v = [0.447 0.224],  lam * v = [0.447 0.224]
 lambda = -0.7:  A v = [-0.626 -0.313],  lam * v = [-0.626 -0.313]
 lambda =  0.0:  A v = [0. 0.],  lam * v = [0. 0.]</pre>
 <div class="listing-caption">코드 9.1: 고유값의 부호와 크기에 따라 고유방향이 늘고, 줄고, 뒤집히고, 사라진다</div></p>
-<div class="center"><img class="tikz" src="img/ch09/fig01.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch09/fig01.svg" alt="figure" style="width:858px"></div>
 <p>빨간 화살표는 네 칸 모두 점선을 벗어나지 않는다. 바뀌는 것은 길이와 방향뿐이다. \(\lambda=1.8\)이면 집이 점선 방향으로 늘어나고, \(\lambda=0.5\)이면 줄어든다. \(\lambda=-0.7\)이면 빨간 화살표가 반대쪽을 가리키고 집이 <strong>점선 건너편으로 뒤집힌다</strong>. \(\lambda=0\)이면 집이 선분 하나로 납작하게 눌린다. 이 선분이 다른 고유방향의 직선이며, \(\vv{v}\) 방향의 정보가 통째로 사라졌다. <strong>고유값 0은 영공간이고, 그 행렬은 되돌릴 수 없다.</strong></p>
 <h3>고유벡터는 하나가 아니다</h3>
 <p>식 \(\eqref{eq:ch09_eigen}\)에서 \(\vv{v}\)가 고유벡터이면 \(c\vv{v}\)(\(c \neq 0\))도 고유벡터다.</p>
@@ -187,7 +187,7 @@ tuvis_render()
 print('가장 잘 정렬된 방향 :', np.round(V[np.argmax(cos)], 4))</code></pre>
 <div class="listing-caption">코드 9.2: 여러 방향을 변환해 고유벡터를 눈으로 찾기</div></p>
 <figure class="fig">
-<img class="gfx" src="img/ch09/ch09_img03.png" alt="figure" style="width:248px">
+<img class="gfx" src="img/ch09/ch09_img03.png" alt="figure" style="width:286px">
 <p><figcaption>그림 9.3: 원 위의 벡터를 변환한 결과  —  두 방향만 원래 직선 위에 남는다</figcaption></figure></p>
 <p>그림 9.3에서 파란 화살표들은 방향이 모두 바뀌었지만, 붉은 두 방향만은 원래의 직선(점선) 위에 그대로 남아 있다. 이 둘이 고유벡터다. 그리고 각각 3배, 2배로 늘어났으므로 고유값은 3과 2다.</p>
 <h3>변환이 일어나는 과정을 움직여 보기</h3>
@@ -207,7 +207,7 @@ animate_transform(A, vectors=[eig1, eig2, probe],
                   lim=(-5, 5))
 tuvis_render()</code></pre>
 <div class="listing-caption">코드 9.3: 고유벡터는 집 직선 위에 남고, 일반 벡터는 벗어난다</div></p>
-<div class="center"><img class="tikz" src="img/ch09/fig02.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch09/fig02.svg" alt="figure" style="width:314px"></div>
 <p>슬라이더를 끌어 보면 <strong>두 고유벡터(빨강·파랑)는 처음 방향의 점선을 벗어나지 않고 길이만 변한다.</strong> 빨강은 \(3\)배로, 파랑은 \(2\)배로 늘어난다. 반면 일반 벡터(초록)는 점선을 벗어나 방향이 바뀐다. "방향이 바뀌지 않는 벡터"라는 정의가 눈앞에서 움직이는 셈이다. 지면에는 변환이 끝난 마지막 순간만 실려 있으니, 과정은 웹에서 직접 돌려 보자.</p>
 <div class="box keypoint"><span class="chip">요점</span><p><strong>고유벡터를 찾는다는 것은 "변환의 축"을 찾는 일이다.</strong> 그 축 위에서 변환은 단순한 곱셈으로 줄어들고, 그것이 이후 모든 계산을 쉽게 만든다(10장의 대각화).</p></div>
 <h2 id="sec2">9.2 고유값 구하기: 특성방정식</h2>
@@ -362,7 +362,7 @@ tuvis_render()</code></pre>
 r = 1.00: lambda = (0.866+0.5j), |lambda| = 1.00, angle = 30 deg
 r = 1.05: lambda = (0.909+0.525j), |lambda| = 1.05, angle = 30 deg</pre>
 <div class="listing-caption">코드 9.7: 복소수 고유값의 절댓값이 나선의 운명을 정한다</div></p>
-<div class="center"><img class="tikz" src="img/ch09/fig03.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch09/fig03.svg" alt="figure" style="width:858px"></div>
 <p>세 칸 모두 한 걸음에 정확히 \(30^\circ\)씩 돈다. 고유값의 편각이 \(30^\circ\)이기 때문이다. 차이는 반지름에서 난다. \(\abs{\lambda}=0.9\)이면 한 바퀴 돌 때마다 반지름이 줄어 원점으로 <strong>감겨 들어가고</strong>, \(\abs{\lambda}=1\)이면 원 위를 영원히 돌며, \(\abs{\lambda}=1.05\)이면 바깥으로 <strong>풀려 나간다</strong>. <strong>복소수 고유값의 편각은 한 걸음의 회전각, 절댓값은 한 걸음의 배율</strong>이다. 9.4절에서 이 성질이 시스템의 안정성으로 이어진다.</p>
 <div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">특성방정식은 계산 도구가 아니다</span><p>\(n\)이 조금만 커져도 특성방정식을 세워 푸는 방법은 쓸 수 없다. 5차 이상의 다항식은 근의 공식이 존재하지 않는다는 것이 증명되어 있고(아벨–루피니 정리), 수치적으로도 다항식의 근을 구하는 것은 오차에 극도로 민감하다.</p>
 <p>그래서 실제 알고리즘은 전혀 다른 방법을 쓴다. 대표적인 것이 <strong>QR 알고리즘</strong>으로, 행렬을 \(\mm{Q}\mm{R}\)로 분해한 뒤 순서를 바꿔 \(\mm{R}\mm{Q}\)를 만드는 과정을 반복한다. 놀랍게도 이 과정을 반복하면 행렬이 점점 삼각행렬에 가까워지고, 대각성분이 고유값으로 수렴한다. 12장에서 QR 분해를 배운 뒤 이 알고리즘을 직접 구현해 볼 것이다.</p>
@@ -452,7 +452,7 @@ for ax, A, title in [(axes[0], S, 'symmetric'), (axes[1], N, 'not symmetric')]:
 tuvis_render()</code></pre>
 <div class="listing-caption">코드 9.10: 대칭행렬의 고유벡터는 타원의 장축·단축과 일치한다</div></p>
 <figure class="fig">
-<img class="gfx" src="img/ch09/ch09_img04.png" alt="figure" style="width:513px">
+<img class="gfx" src="img/ch09/ch09_img04.png" alt="figure" style="width:592px">
 <p><figcaption>그림 9.4: 대칭행렬의 고유벡터만 직교한다</figcaption></figure></p>
 <p>3차원에서도 같은 일이 일어난다. \(3\times3\) 대칭행렬 \(\mm{S}\)로 단위구(위도선·경도선으로 그린 철사 모형)를 변환하면 타원체가 된다. 왼쪽에는 세 고유벡터를, 오른쪽에는 각 고유벡터에 고유값을 곱한 \(\lambda_i\vv{v}_i\)를 그린다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -492,7 +492,7 @@ V.T @ V =
  [0. 1. 0.]
  [0. 0. 1.]]</pre>
 <div class="listing-caption">코드 9.11: 대칭행렬은 구를 타원체로 만들고, 세 고유벡터가 그 주축이 된다</div></p>
-<div class="center"><img class="tikz" src="img/ch09/fig04.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch09/fig04.svg" alt="figure" style="width:613px"></div>
 <p>오른쪽 세 화살표는 타원체의 가장 긴 축, 중간 축, 가장 짧은 축을 정확히 따라가며, 그 길이가 고유값 \(2.7, 1.3, 0.8\)이다. 출력의 \(\mm{V}\tp\mm{V}=\Id\)가 보여 주듯 세 축은 서로 수직이다. <strong>대칭행렬은 서로 수직인 세 방향으로 공간을 각각 \(\lambda_i\)배 늘이거나 줄이는 변환</strong>이고, 그 방향이 고유벡터다. 그림을 돌려 가며 세 화살표가 타원체의 꼭짓점에 정확히 닿는지 확인해 보자. 11장의 PCA는 데이터 구름이라는 타원체에서 이 주축을 찾는 일이다.</p>
 <h3>고유값에 관한 유용한 사실들</h3>
 <div class="center"><div class="table-wrap"><table><tr><th> 사실</th><th> 설명</th></tr><tr><td>\(\sum \lambda_i = \trace(\mm{A})\)</td><td>고유값의 합은 대각합</td></tr><tr><td>\(\prod \lambda_i = \det(\mm{A})\)</td><td>고유값의 곱은 행렬식</td></tr><tr><td>\(\mm{A}\)가 가역 \(\Leftrightarrow\) 모든 \(\lambda_i \neq 0\)</td><td>0인 고유값이 있으면 차원 붕괴</td></tr><tr><td>\(\mm{A}\inv\)의 고유값은 \(1/\lambda_i\)</td><td>고유벡터는 그대로</td></tr><tr><td>\(\mm{A}^k\)의 고유값은 \(\lambda_i^k\)</td><td>10장의 핵심</td></tr><tr><td>\(\mm{A}+c\Id\)의 고유값은 \(\lambda_i+c\)</td><td>고유벡터는 그대로</td></tr><tr><td>\(\mm{A}\tp\)의 고유값은 \(\mm{A}\)와 같다</td><td>고유벡터는 다를 수 있다</td></tr></table></div></div>
@@ -561,7 +561,7 @@ tuvis_render()</code></pre>
 가장 큰 고유값의 고유벡터 : [0.8944 0.4472]</pre>
 <div class="listing-caption">코드 9.13: 반복 적용하면 지배적 고유벡터 방향으로 수렴한다</div></p>
 <figure class="fig">
-<img class="gfx" src="img/ch09/ch09_img05.png" alt="figure" style="width:222px">
+<img class="gfx" src="img/ch09/ch09_img05.png" alt="figure" style="width:256px">
 <p><figcaption>그림 9.5: 반복 적용에 따른 방향의 수렴</figcaption></figure></p>
 <h3>거듭제곱법 직접 구현하기</h3>
 <p>식 \(\eqref{eq:ch09_power}\)의 원리를 그대로 코드로 옮기면 가장 큰 고유값과 그 고유벡터를 구하는 알고리즘이 된다. 매 단계에서 길이를 1로 정규화하는 것만 잊지 않으면 된다.</p>
@@ -624,7 +624,7 @@ for ax, (name, A) in zip(axes, cases.items()):
     ax.set_title(f'{name}\n|w| = {np.round(np.abs(w), 3)}', fontsize=9)
 plt.tight_layout(); plt.show()</code></pre>
 <div class="listing-caption">코드 9.15: 고유값의 크기가 시스템의 운명을 결정한다</div></p>
-<p>위 그림에 고유방향을 겹쳐 보면 더 많은 것이 보인다. 고유방향 두 개(점선)는 고정하고 고유값만 바꾼 세 행렬에 대해, 원 위의 열 점(빨강)에서 출발한 궤적 \(\vv{x}_{k+1}=\mm{A}\vv{x}_k\)를 그린다. 가운데는 고유값 하나는 1보다 크고 하나는 1보다 작은 <strong>안장점</strong>(saddle) 경우다.</p>
+<p>위 그림에 고유방향을 겹쳐 보면 더 많은 것이 보인다. 고유방향 두 개(점선)는 고정하고 고유값만 바꾼 세 행렬에 대해, 원 위의 열 점(빨강)에서 출발한 궤적 \(\vv{x}_{k+1}=\mm{A}\vv{x}_k\)를 그린다. 가운데는 고유값 하나는 1보다 크고 하나는 1보다 작은 <strong class="term-ko">안장점</strong><sup class="term">saddle</sup> 경우다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
 
@@ -656,7 +656,7 @@ tuvis_render()</code></pre>
 saddle  : eig = [0.6 1.2]
 unstable: eig = [1.1 1.2]</pre>
 <div class="listing-caption">코드 9.16: 고유값이 정하는 세 가지 운명: 안정, 안장점, 불안정</div></p>
-<div class="center"><img class="tikz" src="img/ch09/fig05.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch09/fig05.svg" alt="figure" style="width:858px"></div>
 <p>왼쪽에서는 모든 궤적이 원점으로 빨려 드는데, 그냥 들어가지 않고 <strong>천천히 줄어드는 고유방향(\(\lambda=0.85\)) 쪽으로 휘어 들어온다</strong>. 빨리 줄어드는 성분(\(\lambda=0.6\))이 먼저 사라지기 때문이다. 가운데에서는 궤적이 원점 쪽으로 다가오다가 \(\lambda=1.2\)인 고유방향을 따라 양쪽으로 튕겨 나간다. 오른쪽에서는 모두 발산한다. <strong>궤적의 모양은 고유방향이 정하고, 수렴과 발산은 고유값의 크기가 정한다.</strong> 고유방향 위에서 출발했다면 궤적은 그 점선을 결코 벗어나지 않는다.</p>
 <div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">신경망에서의 기울기 소실과 폭발</span><p>깊은 신경망을 학습시킬 때 오차를 뒤로 전파하면, 층을 거슬러 갈 때마다 가중치 행렬이 곱해진다. 층이 \(L\)개라면 대략 \(\mm{W}^L\)이 곱해지는 셈이다.</p>
 <p>식 \(\eqref{eq:ch09_power}\)에 따르면 이때 각 방향의 크기는 \(\lambda^L\)로 변한다. 고유값의 절댓값이 1보다 작으면 기울기가 지수적으로 사라지고(<strong>기울기 소실</strong>), 1보다 크면 지수적으로 폭발한다(<strong>기울기 폭발</strong>). 순환 신경망(RNN)이 긴 문장을 학습하기 어려웠던 근본 원인이 바로 이것이다.</p>
@@ -689,7 +689,7 @@ for v, w, c in zip(V, W, cos):
 tuvis_render()
 
 print('고유값 :', np.linalg.eigh(A)[0])</code></pre>
-<div class="center"><img class="tikz" src="img/ch09/fig06.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch09/fig06.svg" alt="figure" style="width:314px"></div>
 <p>\(\mm{A}\)가 대칭이므로 두 고유방향은 정확히 직교한다. 붉은 화살표가 그 방향이다.</li>
 <li><strong>특성방정식을 손으로 풀고 확인하자.</strong> 여러 행렬에 대해 대각합과 행렬식으로 특성방정식을 세우고 근을 구한 뒤 넘파이와 비교하시오.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np

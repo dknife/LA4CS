@@ -387,14 +387,14 @@ def inline(ch, s):
                 rel = ch.copy_image(arg)
                 cls = "shot" if cmd == "figimg" else "gfx"
                 # 지면의 width= 를 웹에도 반영한다. 고해상도 PNG 가 원래
-                # 픽셀 크기로 커지는 것을 막는다. 척도는 1pt = 4/3px 에
-                # 웹 가독용으로 30% 를 더 키운 것 (max-width:100% 캡).
+                # 픽셀 크기로 커지는 것을 막는다. 척도는 TikZ SVG 와 같은
+                # 1pt = 2px (max-width:100% 캡).
                 sty = ""
                 if cls == "gfx" and opt:
                     m = re.search(r"width=([\d.]+)pt", opt)
                     if m:
                         sty = (f' style="width:'
-                               f'{round(float(m.group(1)) * 4 / 3 * 1.3)}px"')
+                               f'{round(float(m.group(1)) * 2)}px"')
                     elif re.search(r"width=\\(linewidth|textwidth)", opt):
                         sty = ' style="width:100%"'
                 if rel:
@@ -693,7 +693,14 @@ def conv_body(ch, text):
             ch.fig_svg += 1
             rel = f"img/ch{ch.num:02d}/fig{ch.fig_svg:02d}.svg"
             if (OUT / rel).exists():
-                out.append(f'<img class="tikz" src="{rel}" alt="figure">')
+                # SVG 는 지면 pt 크기 그대로라 웹에서 작고 글자가 안 읽힌다.
+                # 머리의 width 를 읽어 1pt = 2px 로 키운다 (max-width 캡).
+                sty = ""
+                m = re.search(r'width="([\d.]+)pt"',
+                              (OUT / rel).read_text(encoding="utf-8")[:600])
+                if m:
+                    sty = f' style="width:{round(float(m.group(1)) * 2)}px"'
+                out.append(f'<img class="tikz" src="{rel}" alt="figure"{sty}>')
             else:
                 print(f"  !! svg 없음: {rel}")
         elif env == "chapterquote":
