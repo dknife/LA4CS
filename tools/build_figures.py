@@ -115,7 +115,13 @@ def collect(num):
 
     본문 순서와 그림 번호를 맞추기 위해 chNN.tex 의 \\input 순서를 따른다.
     figure 밖의 tikzpicture(설명용 인라인 도식)도 함께 모은다.
+    14 는 부록 B 다 — tex2html.py 가 부록 B 를 ch14 로 번호 매긴다.
     """
+    if num == 14:
+        f = TEX / "backmatter" / "appendix_b_tuvis.tex"
+        if not f.exists():
+            return []
+        return TIKZ_RE.findall(f.read_text(encoding="utf-8"))
     chfile = TEX / "chapters" / f"ch{num:02d}" / f"ch{num:02d}.tex"
     if not chfile.exists():
         return []
@@ -128,6 +134,23 @@ def collect(num):
             continue
         figs += TIKZ_RE.findall(f.read_text(encoding="utf-8"))
     return figs
+
+
+def fix_svg_units(dest):
+    """<svg> 머리의 width/height 에 단위가 없으면 pt 를 붙인다.
+
+    Windows poppler 는 width="135.89" 처럼 단위를 빼고 쓰는데, 브라우저가
+    px 로 해석해 그림이 ~25% 작아진다. Mac 출력(…pt)은 그대로 둔다.
+    """
+    txt = dest.read_text(encoding="utf-8")
+    m = re.search(r"<svg[^>]*>", txt)
+    if not m:
+        return
+    tag = m.group(0)
+    fixed = re.sub(r'\b(width|height)="([\d.]+)"', r'\1="\2pt"', tag)
+    if fixed != tag:
+        dest.write_text(txt[:m.start()] + fixed + txt[m.end():],
+                        encoding="utf-8")
 
 
 def build_one(body, dest):
@@ -147,11 +170,12 @@ def build_one(body, dest):
             return False, "pdftocairo 실패"
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(td / "f.svg", dest)
+        fix_svg_units(dest)
         return True, ""
 
 
 def main():
-    nums = [int(a) for a in sys.argv[1:]] or list(range(1, 14))
+    nums = [int(a) for a in sys.argv[1:]] or list(range(1, 15))  # 14 = 부록 B
     manifest = {}
     mpath = HERE / "fig_manifest.json"
     if mpath.exists():

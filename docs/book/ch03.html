@@ -110,7 +110,7 @@
 <p>정수를 곰곰이 들여다보면 그 사이에 빈 공간이 있음을 알게 된다. 사과 하나를 둘로 쪼개어 친구와 나누면 나는 몇 개를 가진 것인가? 없는 것도 아니고 하나인 것도 아니다. 이렇게 정수 사이를 쪼개어 얻는 수가 <strong class="term-ko">유리수</strong><sup class="term">rational number</sup>다. 유리수를 무한히 잘게 쪼개면 빈틈이 없어질 것 같지만, 피타고라스 정리는 \(\sqrt{2}\)처럼 정수의 비로 표현할 수 없는 수가 존재함을 알려 주었다. 이들이 <strong class="term-ko">무리수</strong><sup class="term">irrational number</sup>이며, 유리수와 무리수를 모두 합친 것이 <strong class="term-ko">실수</strong><sup class="term">real number</sup>다.</p>
 <p>실수를 이루는 수들을 자연수·정수·유리수·무리수로 나누어 부르지만, 이들에게는 공통된 성질이 하나 있다. <strong>어느 것이 크고 어느 것이 작은지 언제나 비교할 수 있다</strong>는 것이다. 그래서 실수는 수직선 위에 빠짐없이 순서대로 늘어놓을 수 있다. 이렇게 크기만으로 자기 위치가 결정되는 값을 <strong class="term-ko">스칼라</strong><sup class="term">scalar</sup>라고 한다.</p>
 <figure class="fig">
-<img class="tikz" src="img/ch03/fig01.svg" alt="figure">
+<img class="gfx" src="img/ch03/ch03_img01.png" alt="figure">
 <p><figcaption>그림 3.1: 수직선 위의 스칼라</figcaption></figure></p>
 <p>스칼라 값의 크기는 0에서 얼마나 멀리 떨어져 있는가를 뜻한다. 두 스칼라를 더하면 그 떨어진 정도가 더해진다. 스칼라가 가진 성질은 오직 이 <strong>크기</strong>(magnitude)뿐이다.</p>
 <h3>하나의 숫자로는 부족한 순간</h3>
@@ -128,7 +128,7 @@
 <p>스칼라와 벡터의 차이를 실감하기에 좋은 예가 속도와 속력이다. 우리는 흔히 "저 차의 속도는 시속 100 km"라고 말한다. 그러나 물리적으로 이 표현은 틀렸다. 100이라는 숫자 하나로는 차가 어느 방향으로 가는지 알 수 없기 때문이다.</p>
 <p>그림 3.2에서 두 차량은 모두 시속 100 km로 달리지만 방향이 정반대다. 벡터의 관점에서 이 둘의 <strong>속도</strong>는 전혀 다르다. 우리가 흔히 속도라고 부르는 것은 사실 속도의 크기, 즉 스칼라 양인 <strong>속력</strong>이다.</p>
 <figure class="fig">
-<img class="tikz" src="img/ch03/fig02.svg" alt="figure">
+<img class="gfx" src="img/ch03/ch03_img02.png" alt="figure">
 <p><figcaption>그림 3.2: 같은 속력, 다른 속도</figcaption></figure></p>
 <div class="center"><div class="table-wrap"><table><tr><th></th><th> 스칼라</th><th> 벡터</th></tr><tr><td>가진 정보</td><td>크기만</td><td>크기와 방향</td></tr><tr><td>표기</td><td>\(a\), \(\lambda\) (이탤릭 소문자)</td><td>\(\vv{v}\), \(\vv{x}\) (굵은 소문자)</td></tr><tr><td>예</td><td>질량, 시간, 온도, 속력</td><td>힘, 속도, 변위, 데이터 특징</td></tr><tr><td>넘파이</td><td><code>3.0</code> (파이썬 수)</td><td><code>np.array([3., 2.])</code></td></tr></table></div></div>
 <h3>벡터를 넘파이로 만들고 그리기</h3>
@@ -152,7 +152,7 @@ shape  : (2,)
 v[0]   : 3.0</pre>
 <div class="listing-caption">코드 3.1: 두 벡터를 만들고 화살표로 그리기</div></p>
 <figure class="fig">
-<img class="tikz" src="img/ch03/fig03.svg" alt="figure">
+<img class="gfx" src="img/ch03/ch03_img03.png" alt="figure">
 <p><figcaption>그림 3.3: 두 벡터의 시각화</figcaption></figure></p>
 <div class="box caution"><span class="chip">주의</span><p><code>v.shape</code>이 <code>(2,)</code>로 나온 점에 주목하자. 이것은 <code>(2,1)</code>도 <code>(1,2)</code>도 아니다. 넘파이의 1차원 배열에는 <strong>행인지 열인지의 구분이 없다.</strong> 수식에서는 벡터를 열로 취급하면서 코드에서는 방향이 없는 1차원 배열을 쓰는 이 어긋남이, 넘파이를 처음 쓰는 사람들이 가장 많이 걸려 넘어지는 지점이다. 3.3절에서 자세히 다룬다.</p></div>
 <p>이 절의 앞부분에서, 원점에서 거리가 2인 점은 무수히 많아서 숫자 하나로는 점을 지정할 수 없다고 했다. 그 상황을 그대로 그려 보자. 크기가 모두 2인 벡터 여덟 개를 만들고, 원점에서 거리가 2인 점들이 이루는 원(점선)과 함께 그린다. 벡터의 크기는 성분을 제곱해 더한 값의 제곱근 \(\sqrt{v_1^2 + v_2^2}\)로 구한다(4장).</p>
@@ -171,14 +171,14 @@ draw_vectors(ax, V)
 tuvis_render()</code></pre>
 <p><pre class="pyout">lengths: [2. 2. 2. 2. 2. 2. 2. 2.]</pre>
 <div class="listing-caption">코드 3.2: 크기는 같고 방향이 다른 벡터 여덟 개</div></p>
-<div class="center"><img class="tikz" src="img/ch03/fig04.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch03/fig01.svg" alt="figure"></div>
 <p>여덟 화살표는 모두 점선 원 위에서 끝난다. 크기라는 스칼라 하나로 보면 여덟 개가 모두 똑같이 2지만, 성분 두 개를 함께 보면 전부 다른 벡터다. 같은 속력으로 달리는 여덟 대의 차가 저마다 다른 방향으로 가는 모습이라고 생각해도 좋다. <strong>스칼라는 크기만 담고, 벡터는 크기와 방향을 함께 담는다</strong>는 차이가 이 그림 한 장에 들어 있다.</p>
 <h2 id="sec2">3.2 벡터의 다양한 특징</h2>
 <h3>화살표인가, 점인가</h3>
 <p>벡터를 그리는 가장 흔한 방법은 화살표다. 화살표는 시작점과 끝점을 가지며, 방향은 벡터의 방향을, 길이는 벡터의 크기를 나타낸다. 크기와 방향을 한꺼번에 보여 주니 벡터를 표현하기에 더없이 좋은 도구다.</p>
 <p>그런데 여기서 중요한 사실이 있다. <strong>벡터에게 위치는 없다.</strong> 크기와 방향이 같다면 어디에 그려도 같은 벡터다. 그림 3.4에서 세 화살표는 서로 다른 곳에 있지만 모두 같은 벡터 \((2,1)\)이다.</p>
 <figure class="fig">
-<img class="tikz" src="img/ch03/fig05.svg" alt="figure">
+<img class="gfx" src="img/ch03/ch03_img04.png" alt="figure">
 <p><figcaption>그림 3.4: 벡터에는 위치가 없다</figcaption></figure></p>
 <p>그렇다면 왜 우리는 늘 원점에서 시작하도록 그릴까? 편의 때문이다. 시작점을 원점으로 고정하면 화살표의 <strong>끝점 좌표</strong>가 곧 벡터의 성분이 된다. 이 약속 덕분에 벡터를 "점"으로 보는 두 번째 관점이 생긴다.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 관점</th><th> 언제 쓰는가</th></tr><tr><td>화살표(이동)</td><td>벡터를 더하고 빼는 연산을 설명할 때. 힘·속도 같은 물리량을 다룰 때.</td></tr><tr><td>점(위치)</td><td>데이터를 다룰 때. 100명의 사람을 100개의 점으로 흩뿌려 볼 때.</td></tr></table></div></div>
@@ -195,7 +195,7 @@ draw_vectors(ax1, V)                            # 화살표로 보기
 draw_points(ax2, V, color='crimson', size=5)    # 점으로 보기
 tuvis_render()</code></pre>
 <div class="listing-caption">코드 3.3: 같은 다섯 벡터를 화살표와 점, 두 가지로 보기</div></p>
-<div class="center"><img class="tikz" src="img/ch03/fig06.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch03/fig02.svg" alt="figure"></div>
 <h3>벡터의 차원  —  2차원 너머로</h3>
 <p>우리가 그릴 수 있는 것은 2차원, 잘해야 3차원까지다. 그러나 실제 데이터의 차원은 훨씬 높다.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 데이터</th><th> 차원</th><th> 각 성분의 의미</th></tr><tr><td>(키, 몸무게)</td><td>2</td><td>cm, kg</td></tr><tr><td>RGB 색상</td><td>3</td><td>빨강·초록·파랑의 세기</td></tr><tr><td>\(28 \times 28\) 손글씨 이미지</td><td>784</td><td>각 픽셀의 밝기</td></tr><tr><td>컬러 사진 \(224 \times 224\)</td><td>150,528</td><td>픽셀 \(\times\) 채널</td></tr><tr><td>문장 임베딩</td><td>768 – 4096</td><td>학습으로 얻어진 의미의 좌표</td></tr></table></div></div>
@@ -217,7 +217,7 @@ tuvis_render()</code></pre>
 \end{equation}</div>
 <p>즉 벡터의 성분이란 "\(\vv{e}_1\) 방향으로 얼마, \(\vv{e}_2\) 방향으로 얼마"를 적은 것이다. 이 관점은 5장에서 행렬 곱을 이해할 때, 그리고 10장에서 좌표계를 바꿀 때 결정적인 역할을 한다.</p>
 <figure class="fig">
-<img class="tikz" src="img/ch03/fig07.svg" alt="figure">
+<img class="gfx" src="img/ch03/ch03_img05.png" alt="figure">
 <p><figcaption>그림 3.5: 벡터는 표준기저벡터의 조합이다</figcaption></figure></p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 
@@ -257,7 +257,7 @@ draw_vector(ax, v, color='black', label='v')
 tuvis_render()</code></pre>
 <p><pre class="pyout">v = [2. 3. 2.]</pre>
 <div class="listing-caption">코드 3.5: 3차원 벡터를 표준기저벡터의 계단으로 쌓기</div></p>
-<div class="center"><img class="tikz" src="img/ch03/fig08.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch03/fig03.svg" alt="figure"></div>
 <p>빨강·파랑·초록 화살표가 계단처럼 \(x\), \(y\), \(z\)축 방향으로 한 번씩 꺾이며 나아가고, 그 끝이 검은 화살표 \(\vv{v}\)의 끝과 정확히 만난다. 그림을 돌려 보면 각 계단이 좌표축과 평행하다는 것이 더 분명하게 보인다. <strong>벡터의 성분은 표준기저벡터를 얼마만큼씩 이어 붙일지 적어 둔 처방전</strong>이며, 이 해석은 차원이 몇이든 그대로 통한다.</p>
 <h2 id="sec3">3.3 벡터들이 모인 행렬</h2>
 <h3>행벡터와 열벡터</h3>
@@ -338,7 +338,7 @@ a_{m1} & a_{m2} & \cdots & a_{mn}
 \end{bmatrix}
 \]</div></p></div>
 <figure class="fig">
-<img class="tikz" src="img/ch03/fig09.svg" alt="figure">
+<img class="gfx" src="img/ch03/ch03_img06.png" alt="figure">
 <p><figcaption>그림 3.6: 데이터 행렬의 행과 열이 뜻하는 것</figcaption></figure></p>
 <p>행렬을 보는 방식은 두 가지다. <strong>행으로 보면</strong> 각 행이 하나의 데이터(사람 한 명)이고, <strong>열로 보면</strong> 각 열이 하나의 특징(키라는 속성 전체)이다. 데이터 분석에서는 이 두 관점을 끊임없이 오간다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -391,7 +391,7 @@ A.T shape: (3, 2)
  [2. 5.]
  [3. 6.]]</pre>
 <div class="listing-caption">코드 3.9: 전치행렬 만들기와 그림으로 확인하기</div></p>
-<div class="center"><img class="tikz" src="img/ch03/fig10.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch03/fig04.svg" alt="figure"></div>
 <h3>단위행렬과 대각행렬</h3>
 <div class="box defbox"><span class="chip">정의 3.5</span><span class="box-title">대각행렬과 단위행렬</span><p>정방행렬에서 \(i = j\)인 성분 \(a_{ii}\)를 <strong class="term-ko">대각성분</strong><sup class="term">diagonal element</sup>이라 한다. 대각성분을 제외한 모든 성분이 0인 행렬을 <strong class="term-ko">대각행렬</strong><sup class="term">diagonal matrix</sup>이라 한다.</p>
 <p>대각성분이 모두 1인 대각행렬을 <strong class="term-ko">단위행렬</strong><sup class="term">identity matrix</sup>이라 하고 \(\Id\) 또는 \(\Id_n\)으로 쓴다.
@@ -412,7 +412,7 @@ for ax, D in zip(axs, mats.values()):
     draw_transform(ax, D, n=3)    # 변환된 격자 + 단위 정사각형의 상 + 열벡터
 tuvis_render()</code></pre>
 <div class="listing-caption">코드 3.10: 대각행렬은 축마다 따로 늘이거나 줄인다</div>
-<div class="center"><img class="tikz" src="img/ch03/fig11.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch03/fig05.svg" alt="figure"></div>
 <p>단위행렬은 아무것도 바꾸지 않는다. \(\diag(2, 0.5)\)는 가로로 2배 늘이고 세로로 절반 줄여 정사각형을 납작한 직사각형으로 만들고, \(\diag(-1, 1.5)\)는 가로를 뒤집고 세로를 1.5배 늘인다. 어느 경우든 격자선은 여전히 가로·세로 방향이고, 빨간 화살표는 \(x\)축 위에, 파란 화살표는 \(y\)축 위에 머문다. <strong>대각행렬은 축의 방향을 바꾸지 않고 축마다 따로 배율만 곱한다.</strong> 10장의 대각화는 어떤 행렬이든 이렇게 단순하게 보이는 좌표축을 찾아내는 일이다.</p>
 <h3>삼각행렬</h3>
 <div class="box defbox"><span class="chip">정의 3.6</span><span class="box-title">상삼각행렬과 하삼각행렬</span><p>대각선 아래쪽 성분이 모두 0인 정방행렬을 <strong class="term-ko">상삼각행렬</strong><sup class="term">upper triangular matrix</sup>, 대각선 위쪽 성분이 모두 0인 정방행렬을 <strong class="term-ko">하삼각행렬</strong><sup class="term">lower triangular matrix</sup>이라 한다.
@@ -448,7 +448,7 @@ for ax, (name, A) in zip(axes.flat, mats.items()):
 tuvis_render()</code></pre>
 <div class="listing-caption">코드 3.11: 특별한 행렬들을 그림으로 구별하기</div></p>
 <figure class="fig">
-<img class="tikz" src="img/ch03/fig12.svg" alt="figure">
+<img class="gfx" src="img/ch03/ch03_img07.png" alt="figure">
 <p><figcaption>그림 3.7: 특별한 행렬들의 모양 (진한 칸이 0이 아닌 성분)</figcaption></figure></p>
 <p>그림 3.7처럼 행렬을 색으로 보면 구조가 즉시 눈에 들어온다. 숫자를 하나하나 확인할 필요가 없다. 이 방식은 큰 행렬을 다룰 때 특히 위력적이어서, 앞으로 소거법의 진행 과정이나 특이값 분해의 결과를 확인할 때 계속 사용한다.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 이름</th><th> 조건</th><th> 왜 중요한가 (다루는 장)</th></tr><tr><td>정방행렬</td><td>\(m = n\)</td><td>역행렬·행렬식·고유값을 논할 수 있다 (6–9장)</td></tr><tr><td>전치행렬</td><td>\((\mm{A}\tp)_{ij} = a_{ji}\)</td><td>내적과 최소제곱의 필수 도구 (4, 12장)</td></tr><tr><td>단위행렬</td><td>\(a_{ii}=1\), 나머지 0</td><td>곱셈의 항등원, 역행렬의 정의 (5–6장)</td></tr><tr><td>대각행렬</td><td>\(i \neq j\)면 \(a_{ij}=0\)</td><td>계산이 가장 쉬운 형태, 대각화의 목표 (10장)</td></tr><tr><td>상삼각행렬</td><td>대각선 아래가 0</td><td>소거법의 결과, 역대입으로 풀린다 (8, 12장)</td></tr><tr><td>대칭행렬</td><td>\(\mm{A}\tp = \mm{A}\)</td><td>고유벡터가 직교한다, 공분산행렬 (10–11장)</td></tr></table></div></div>
@@ -480,7 +480,7 @@ show_matrix(axs[2], K, fmt='{:.1f}', title='K = (M - M.T) / 2')
 tuvis_render()</code></pre>
 <p><pre class="pyout">diag of K: [0. 0. 0. 0. 0.]</pre>
 <div class="listing-caption">코드 3.12: 대칭 부분과 반대칭 부분을 색으로 비교하기</div></p>
-<div class="center"><img class="tikz" src="img/ch03/fig13.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch03/fig06.svg" alt="figure"></div>
 <p>가운데 \(\mm{S}\)는 대각선을 접는 선으로 삼아 접으면 같은 숫자, 같은 색끼리 포개진다. 오른쪽 \(\mm{K}\)는 접었을 때 크기는 같고 부호가 반대인 숫자, 즉 <strong>반대편 색</strong>끼리 포개지며, 대각선은 모두 0이다. \(k_{ii} = -k_{ii}\)를 만족하는 수는 0뿐이기 때문이다. 왼쪽의 \(\mm{M}\)에서는 아무 규칙도 보이지 않지만, 그 안에는 <strong>대칭인 무늬와 반대칭인 무늬가 겹쳐 있었던 것</strong>이다.</p>
 <p><span id="labs"></span><div class="box lab"><div class="lab-title">LAB: 벡터와 행렬 데이터 가시화</div><ol>
 <li><strong>벡터를 두 얼굴로 보자.</strong> 여섯 개의 2차원 벡터를 화살표와 점으로 각각 그려 나란히 비교하시오.
@@ -496,7 +496,7 @@ ax1, ax2 = tuvis_start(lim=(-4, 4), ncols=2,
 draw_vectors(ax1, V)
 draw_points(ax2, V, color='crimson', size=6)
 tuvis_render()</code></pre>
-<div class="center"><img class="tikz" src="img/ch03/fig14.svg" alt="figure"></div></li>
+<div class="center"><img class="tikz" src="img/ch03/fig07.svg" alt="figure"></div></li>
 <li><strong>성분 분해를 그림으로 확인하자.</strong> 벡터 \((4,3)\)이 \(4\vv{e}_1 + 3\vv{e}_2\)임을 화살표를 이어 붙여 보이시오.
 <pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
@@ -514,7 +514,7 @@ for k in range(3):
     draw_vector(ax, e2, origin=4 * e1 + k * e2, color='royalblue', width=0.008)
 draw_vector(ax, v, color='seagreen', label='v = 4e1 + 3e2')
 tuvis_render()</code></pre>
-<div class="center"><img class="tikz" src="img/ch03/fig15.svg" alt="figure"></div></li>
+<div class="center"><img class="tikz" src="img/ch03/fig08.svg" alt="figure"></div></li>
 <li><strong>데이터 행렬을 산점도로 그리자.</strong> 열 명의 (키, 몸무게)를 만들고 산점도로 그린 뒤, 평균 지점을 별표로 표시하시오.
 <pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
@@ -533,7 +533,7 @@ draw_points(ax, X, color='steelblue', size=5, label='people')
 draw_points(ax, X.mean(axis=0).reshape(1, 2), color='crimson',
             size=20, label='mean')
 tuvis_render()</code></pre>
-<div class="center"><img class="tikz" src="img/ch03/fig16.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch03/fig09.svg" alt="figure"></div>
 <p><code>np.column_stack()</code>은 여러 1차원 배열을 열로 세워 행렬을 만든다. 데이터를 모을 때 자주 쓰는 함수다.</li>
 <li><strong>전치가 무슨 일을 하는지 눈으로 보자.</strong> \(3 \times 5\) 행렬과 그 전치를 나란히 그리고, 특정 성분이 어디로 옮겨 갔는지 확인하시오.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -548,7 +548,7 @@ show_matrix(ax2, A.T, fmt='{:.0f}', title='A.T (5x3)')
 print('A[1, 3]   =', A[1, 3])
 print('A.T[3, 1] =', A.T[3, 1])    # 같은 값
 tuvis_render()</code></pre>
-<div class="center"><img class="tikz" src="img/ch03/fig17.svg" alt="figure"></div></li>
+<div class="center"><img class="tikz" src="img/ch03/fig10.svg" alt="figure"></div></li>
 <li><strong>특별한 행렬을 만들어 보자.</strong> 다음을 각각 한 줄로 생성하시오.
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 
@@ -609,7 +609,7 @@ ax = tuvis_start('3d', xlim=(-2, 3), ylim=(-2, 3), zlim=(-1, 3),
 draw_vectors(ax, V, labels=['a', 'b', 'c'])
 draw_points(ax, V, color='black', size=5)
 tuvis_render()</code></pre>
-<div class="center"><img class="shot" src="img/ch03/ch03_img01.png" alt="figure"></div>
+<div class="center"><img class="shot" src="img/ch03/ch03_img08.png" alt="figure"></div>
 <p>화살표의 끝점이 곧 그 벡터의 좌표다(검은 점). 2차원에서 익힌 "화살표와 점, 두 가지로 보기"가 3차원에서도 그대로 통한다는 것을 확인하자. 종이 위의 그림은 각도가 고정되어 있어 답답하지만, 화면의 그림은 마우스로 끌어 돌려 볼 수 있다.</li>
 </ol></p></div></p>
 <details class="box summary" id="summary"><summary class="box-head">3장 요약</summary><div class="sum-body"><ul>

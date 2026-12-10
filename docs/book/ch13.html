@@ -391,7 +391,7 @@ for ax in (ax1, ax2):
 plt.tight_layout(); plt.show()</code></pre>
 <div class="listing-caption">코드 13.9: 정육면체를 회전시키고 두 가지 방법으로 투영하기</div></p>
 <figure class="fig">
-<img class="tikz" src="img/ch13/fig05.svg" alt="figure">
+<img class="gfx" src="img/ch13/ch13_img01.png" alt="figure">
 <p><figcaption>그림 13.1: 두 가지 투영 방식</figcaption></figure></p>
 <p>원근투영에서 나눗셈이 등장하는 것이 동차좌표의 진짜 이유다. 동차좌표 \((x, y, z, w)\)를 실제 좌표로 되돌릴 때 \(w\)로 나누는데, 투영행렬이 \(w\) 자리에 깊이 값을 넣어 주면 <strong>나눗셈이 자동으로 원근감을 만들어 낸다.</strong> GPU 파이프라인이 하는 일이 정확히 이것이다.</p>
 <p>두 투영의 차이를 3차원 공간에서 직접 보자. 회전한 정육면체(회색) 위쪽에 화면(옅은 회색 판)을 두고, 각 꼭짓점에서 화면으로 가는 광선을 점선으로 그린다. 직교투영은 광선이 모두 \(z\)축에 평행하고, 원근투영은 광선이 모두 눈(검은 점)으로 모인다.</p>
@@ -438,7 +438,7 @@ print('원근 배율 (가까운 꼭짓점일수록 크다):', np.round(np.sort(s
 tuvis_render()</code></pre>
 <p><pre class="pyout">원근 배율 (가까운 꼭짓점일수록 크다): [0.375 0.419 0.453 0.483 0.518 0.557 0.62  0.749]</pre>
 <div class="listing-caption">코드 13.10: 직교투영과 원근투영을 광선으로 보기</div></p>
-<div class="center"><img class="tikz" src="img/ch13/fig06.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch13/fig05.svg" alt="figure"></div>
 <p>왼쪽에서는 광선이 평행하므로 화면에 맺힌 상(파랑)이 정육면체와 같은 크기이고, 평행한 모서리는 상에서도 평행하다. 오른쪽에서는 광선이 한 점으로 모이므로 상(빨강)이 작아지고, 화면에서 먼 꼭짓점일수록 더 많이 줄어든다. 출력의 배율이 0.38에서 0.75까지 꼭짓점마다 다른 것이 그 증거다. 꼭짓점마다 배율이 다르다는 것은 원근투영이 <strong>하나의 행렬 곱만으로는 표현되지 않는다</strong>는 뜻이다. 그래서 동차좌표에 깊이를 실어 두었다가 마지막에 나눗셈을 한 번 하는 것이다.</p>
 <div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">왜 그래픽스는 \(4\times4\) 행렬을 쓰는가</span><p>3차원 그래픽스에서 하나의 정점이 화면에 그려지기까지 여러 변환을 거친다.
 <div class="mathblock">\[
@@ -545,7 +545,7 @@ print('1로 판정한 격자점 비율 :', round(one.mean(), 4))
 tuvis_render()</code></pre>
 <p><pre class="pyout">1로 판정한 격자점 비율 : 0.4948</pre>
 <div class="listing-caption">코드 13.13: 은닉 뉴런의 직선들과 신경망의 판정 영역</div></p>
-<div class="center"><img class="tikz" src="img/ch13/fig07.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch13/fig06.svg" alt="figure"></div>
 <p>판정이 바뀌는 경계를 따라가 보면 곳곳에서 점선과 겹친다. 경계는 은닉 뉴런의 직선 조각들을 이어 붙인 모양이다. 은닉 뉴런 하나는 평면을 직선 하나로 가를 뿐이지만, 둘째 층의 \(\mm{W}_2\)가 그 결과들을 가중합하면서 <strong>직선 여러 개로 둘러싼 복잡한 영역</strong>이 만들어진다. 직선 하나로는 결코 나눌 수 없는 XOR의 네 점이 이렇게 갈린다. 층을 쌓을수록 이 조각들이 더 잘게 나뉘어 어떤 모양의 경계든 흉내 낼 수 있게 된다.</p>
 <h3>임베딩과 코사인 유사도</h3>
 <p>4장에서 코사인 유사도를 배웠다. 이제 그것이 언어 모델에서 어떻게 쓰이는지 보자. 단어를 벡터로 표현한 것을 <strong class="term-ko">임베딩</strong><sup class="term">embedding</sup>이라 하며, 의미가 비슷한 단어는 벡터 공간에서 가까이 놓인다.</p>
@@ -741,7 +741,7 @@ print('A^2[0,4] =', int((A @ A)[0, 4]), '  A^3[0,4] =', int(A3[0, 4]))
 tuvis_render()</code></pre>
 <p><pre class="pyout">A^2[0,4] = 1   A^3[0,4] = 2</pre>
 <div class="listing-caption">코드 13.18: 0번에서 4번으로 가는 길이 2, 3인 경로</div></p>
-<div class="center"><img class="tikz" src="img/ch13/fig08.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch13/fig07.svg" alt="figure"></div>
 <p>\((\mm{A}^2)_{04} = \sum_k a_{0k}a_{k4}\)에서 0이 아닌 항은 \(k=2\)뿐이다. 0번과 4번의 공통 친구가 2번 하나뿐이라는 뜻이고, 첫 칸의 경로가 바로 그것이다. 길이 3인 경로는 중간 노드 두 개를 거치는 경우를 모두 센 것이며, 둘째와 셋째 칸의 두 경로가 그 전부다. <strong>행렬을 한 번 곱할 때마다 경로가 한 걸음씩 늘어난다.</strong></p>
 <p>모든 노드 쌍을 한눈에 보려면 \(\mm{A}\), \(\mm{A}^2\), \(\mm{A}^3\)을 히트맵으로 나란히 놓으면 된다. 칸의 숫자가 경로의 개수다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -766,7 +766,7 @@ tuvis_render()</code></pre>
 <p><pre class="pyout">A^2 의 대각성분 (= 차수) : [2 3 3 2 2]
 trace(A^3) / 6 (= 삼각형 수) : 1.0</pre>
 <div class="listing-caption">코드 13.19: 인접행렬의 거듭제곱은 경로의 개수를 센다</div></p>
-<div class="center"><img class="tikz" src="img/ch13/fig09.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch13/fig08.svg" alt="figure"></div>
 <p>\(\mm{A}^2\)의 대각성분은 "제자리로 돌아오는 길이 2인 경로", 즉 친구에게 갔다가 돌아오는 경우의 수이므로 그 노드의 차수와 같다. \(\mm{A}^3\)의 대각성분은 길이 3으로 제자리에 돌아오는 경로, 즉 <strong>삼각형</strong>을 센다. 삼각형 하나를 세 꼭짓점에서 두 방향으로 돌 수 있으므로 \(\trace(\mm{A}^3)/6\)이 삼각형의 개수이고, 이 그래프에는 0--1--2 삼각형 하나가 있다. 또 \(\mm{A}^3\)에서 0인 칸은 \((3,3)\)과 \((4,4)\)뿐인데, 3번과 4번은 삼각형에 속하지 않기 때문이다.</p>
 <p><strong class="term-ko">그래프 라플라시안</strong><sup class="term">graph Laplacian</sup> \(\mm{L} = \mm{D} - \mm{A}\)의 고유값은 그래프의 구조를 담고 있다. 0인 고유값의 개수가 연결 성분의 개수이고, 두 번째로 작은 고유값(<strong>피들러 값</strong>)은 그래프가 얼마나 잘 연결되어 있는지를 나타낸다. 이 값에 대응하는 고유벡터의 부호로 그래프를 두 덩어리로 나누는 것이 <strong class="term-ko">스펙트럼 클러스터링</strong><sup class="term">spectral clustering</sup>이며, 그래프 신경망(GNN)의 이론적 기초이기도 하다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -834,7 +834,7 @@ tuvis_render()</code></pre>
 <p><pre class="pyout">피들러 벡터 : [ 0.3    0.3    0.223  0.3    0.3    0.3   -0.3   -0.3   -0.223 -0.3
  -0.3   -0.3  ]</pre>
 <div class="listing-caption">코드 13.21: 피들러 벡터의 부호가 그래프를 두 덩어리로 가른다</div></p>
-<div class="center"><img class="tikz" src="img/ch13/fig10.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch13/fig09.svg" alt="figure"></div>
 <p>왼쪽 덩어리는 모두 \(+0.30\) 근처, 오른쪽 덩어리는 모두 \(-0.30\) 근처의 값을 받는다. 다리에 걸린 2번과 8번만 \(\pm0.22\)로 0 쪽에 조금 가깝다. 피들러 벡터는 <strong>연결된 노드끼리는 값이 비슷하도록</strong> 정해지는 벡터이기 때문이다(\(\vv{x}\tp\mm{L}\vv{x} = \sum_{(i,j)} (x_i - x_j)^2\)을 작게 만든다). 다리가 하나뿐이니 두 덩어리 사이에서만 값이 크게 바뀌고, 그 자리에서 부호가 갈린다.</p>
 <h3>공학에서의 연립방정식</h3>
 <p>물리 시뮬레이션의 대부분은 결국 거대한 연립일차방정식이 된다. 간단한 예로 1차원 열전도 문제를 풀어 보자. 막대의 양 끝 온도가 고정되어 있을 때 내부의 정상상태 온도 분포를 구하는 문제다.</p>
@@ -951,7 +951,7 @@ for k in range(12):
     draw_polygon(ax, apply(M, arrow), color=PALETTE[k % len(PALETTE)],
                  alpha=0.55)
 tuvis_render()</code></pre>
-<div class="center"><img class="tikz" src="img/ch13/fig11.svg" alt="figure"></div></li>
+<div class="center"><img class="tikz" src="img/ch13/fig10.svg" alt="figure"></div></li>
 <li><strong>3차원 물체를 회전시켜 여러 각도에서 보자.</strong> 정사면체를 만들고 회전 각도를 바꿔 가며 투영하시오.
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 import matplotlib.pyplot as plt
@@ -1035,7 +1035,7 @@ show_matrix(ax, W, fmt='{:.2f}', cmap='YlOrRd', title='attention weights',
 
 print('각 행의 합 :', np.round(W.sum(axis=1), 6))
 tuvis_render()</code></pre>
-<div class="center"><img class="tikz" src="img/ch13/fig12.svg" alt="figure"></div></li>
+<div class="center"><img class="tikz" src="img/ch13/fig11.svg" alt="figure"></div></li>
 <li><strong>그래프를 두 덩어리로 나누자.</strong> 스펙트럼 클러스터링을 구현하고 결과를 확인하시오.
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 

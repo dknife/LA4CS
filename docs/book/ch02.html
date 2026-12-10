@@ -114,7 +114,7 @@
 <p>파이썬에는 이미 리스트라는 훌륭한 자료구조가 있다. 그런데 왜 굳이 새로운 배열이 필요할까? 두 가지 이유가 있다.</p>
 <p>첫째, <strong>메모리에 놓이는 방식이 다르다.</strong> 파이썬 리스트는 서로 다른 자료형을 섞어 담을 수 있다. 이 유연함의 대가로, 리스트는 값 자체가 아니라 값이 있는 곳을 가리키는 주소를 나란히 저장한다. 반면 넘파이 배열은 같은 자료형의 값만 담기 때문에 항목 하나의 크기가 일정하고, 그 값들이 메모리에 빈틈없이 이어져 놓인다. 몇 번째 항목이든 시작 주소에 "번호 \(\times\) 항목 크기"를 더하면 곧바로 찾아갈 수 있다.</p>
 <figure class="fig">
-<img class="tikz" src="img/ch02/fig01.svg" alt="figure">
+<img class="gfx" src="img/ch02/ch02_img01.png" alt="figure">
 <p><figcaption>그림 2.1: 리스트와 넘파이 배열의 메모리 배치 차이</figcaption></figure></p>
 <p>그림 2.1에서 보듯 리스트는 값을 찾아가는 데 한 번 더 건너뛰어야 하지만, 배열은 곧바로 계산해 접근한다. 게다가 이어져 있는 값들은 CPU가 한 번에 여러 개씩 읽어 처리할 수 있다.</p>
 <p>둘째, <strong>연산의 의미가 다르다.</strong> 리스트에 <code>+</code>를 쓰면 이어 붙이기가 되지만, 배열에 <code>+</code>를 쓰면 같은 위치의 값끼리 더해진다. 선형대수를 다루는 우리에게 필요한 것은 후자다.</p>
@@ -172,7 +172,7 @@ dtype : int64</pre>
 <div class="listing-caption">코드 2.3: 배열의 구조를 확인하는 속성들</div></p>
 <p><strong class="term-ko">형상</strong><sup class="term">shape</sup>은 각 <strong class="term-ko">축</strong><sup class="term">axis</sup>에 원소가 몇 개 있는지를 튜플로 알려 준다. <code>(2, 3)</code>은 "0번 축(행)으로 2개, 1번 축(열)으로 3개"라는 뜻이다. 그림 2.2는 1–3차원 배열의 축을 보여 준다.</p>
 <figure class="fig">
-<img class="tikz" src="img/ch02/fig02.svg" alt="figure">
+<img class="gfx" src="img/ch02/ch02_img02.png" alt="figure">
 <p><figcaption>그림 2.2: 배열의 차원과 축</figcaption></figure></p>
 <p><strong class="term-ko">자료형</strong><sup class="term">dtype</sup>은 원소가 정수인지 실수인지를 나타낸다. 정수 배열에 실수를 대입하면 소수점 아래가 잘려 나가므로, 선형대수 계산에서는 대개 실수 배열을 쓴다. 정수 리스트로 배열을 만들었다면 <code>astype(float)</code>로 바꾸거나 처음부터 소수점을 찍어 주면 된다.</p>
 <div class="box caution"><span class="chip">주의</span><p><pre class="line-numbers"><code class="language-python">a = np.array([1, 2, 3])       # dtype이 int64
@@ -248,7 +248,7 @@ raise  : [360. 432. 480. 456.]</pre>
 <div class="listing-caption">코드 2.6: 스칼라와 배열의 연산</div></p>
 <p>스칼라 100이 마치 <code>[100, 100, 100, 100]</code>인 것처럼 늘어나 계산되었다. 이렇게 크기가 다른 배열 사이의 연산에서 작은 쪽을 자동으로 늘려 맞추는 기능을 <strong class="term-ko">브로드캐스팅</strong><sup class="term">broadcasting</sup>이라고 한다.</p>
 <figure class="fig">
-<img class="tikz" src="img/ch02/fig03.svg" alt="figure">
+<img class="gfx" src="img/ch02/ch02_img03.png" alt="figure">
 <p><figcaption>그림 2.3: 브로드캐스팅의 동작</figcaption></figure></p>
 <p>브로드캐스팅은 스칼라뿐 아니라 배열끼리도 일어난다. 규칙은 간단하다. <strong>두 배열의 형상을 오른쪽 끝에서부터 맞춰 보며, 크기가 같거나 한쪽이 1이면 늘려서 맞춘다.</strong></p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -434,7 +434,7 @@ ax = tuvis_start(xlim=(-1, 5), ylim=(-1, 5))
 draw_vector(ax, [3, 2], label='v')
 tuvis_render()</code></pre>
 <div class="listing-caption">코드 2.15: <code>tuvis</code>로 다시 그린 1장의 그림</div></p>
-<div class="center"><img class="tikz" src="img/ch02/fig04.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch02/fig01.svg" alt="figure"></div>
 <p>1장에서 여덟 줄이었던 코드가 두 줄이 되었다. 앞으로 모든 예제는 이 형태로 시작한다. 그림이 뜨면 마우스로 끌어 옮기고 휠을 굴려 확대해 보자.</p>
 <p><strong>평면 그림은 돌아가지 않는다.</strong> 속은 3차원이지만 위에서 내려다보는 시점으로 고정해 두었기 때문이다(<code>dragmode='pan'</code>). 좌표평면이 비스듬히 기울면 각도와 길이가 왜곡되어 보여서 오히려 방해가 된다. 마우스로 돌려 보는 것은 <code>tuvis_start('3d')</code>로 시작한 3차원 그림에서 하면 된다.</p>
 <h3>맛보기  —  격자를 변형해 보기</h3>
@@ -454,7 +454,7 @@ draw_vector(ax, A[:, 1], color='royalblue', label='A e2') # 둘째 열
 tuvis_render()</code></pre>
 <div class="listing-caption">코드 2.16: 행렬 \(\mm{A}\)가 평면을 어떻게 변형하는지 보기</div></p>
 <figure class="fig">
-<img class="tikz" src="img/ch02/fig05.svg" alt="figure">
+<img class="gfx" src="img/ch02/ch02_img04.png" alt="figure">
 <p><figcaption>그림 2.4: 행렬 \(\mm{A}\)에 의한 평면의 변형</figcaption></figure></p>
 <p>그림 2.4에서 회색 격자는 원래의 평면이고 파란 격자는 \(\mm{A}\)가 적용된 뒤의 평면이다. 눈여겨볼 점이 세 가지 있다.</p>
 <ul>
@@ -478,7 +478,7 @@ ax = tuvis_start('3d')    # 3차원 — 나머지 코드는 그대로</code></pr
 <pre class="line-numbers"><code class="language-python">axs = tuvis_start(ncols=3, titles=['before', 'A', 'A A'])
 draw_grid(axs[0]); draw_grid(axs[1], A); draw_grid(axs[2], A @ A)
 tuvis_render()</code></pre>
-<div class="center"><img class="tikz" src="img/ch02/fig06.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch02/fig02.svg" alt="figure"></div>
 <div class="box note"><span class="chip">잠깐</span><span class="box-title">그림을 파일로 저장하려면</span><p>대화형 그림은 화면에서 돌려 보는 것이고, 보고서나 인쇄물에는 정지 화면이 필요하다. <code>write_image</code>를 쓰면 된다.</p>
 <pre class="line-numbers"><code class="language-python">tuvis_render(save='figure.png')    # pip install kaleido 가 한 번 필요</code></pre>
 <p>이 책의 지면에 실린 3차원 도판도 모두 이렇게 저장한 것이다. 화면에서 마음에 드는 각도로 돌린 다음 저장하면 되고, 각도를 코드로 지정하고 싶다면 <code>set_cam(ax, (1.5, 1.2, 0.9))</code>처럼 카메라의 위치를 직접 준다.</p></div>
@@ -504,7 +504,7 @@ show_matrix(axs[2], S, fmt='{:.0f}', title='col + row')
 tuvis_render()</code></pre>
 <p><pre class="pyout">shapes: (4, 1) + (3,) -&gt; (4, 3)</pre>
 <div class="listing-caption">코드 2.17: 브로드캐스팅이 두 배열을 늘려 맞추는 모습</div></p>
-<div class="center"><img class="tikz" src="img/ch02/fig07.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch02/fig03.svg" alt="figure"></div>
 <p>왼쪽 그림은 열이 옆으로 복사되어 <strong>가로줄마다</strong> 같은 색이고, 가운데 그림은 행이 아래로 복사되어 <strong>세로줄마다</strong> 같은 색이다. 오른쪽의 합은 두 무늬를 겹친 모양이다. 넘파이는 실제로 복사본을 메모리에 만들지 않고 계산할 때만 늘린 것처럼 다루지만, 결과는 이 그림과 똑같다. <strong>브로드캐스팅은 크기가 1인 축을 따라 작은 쪽을 복사해 모양을 맞추는 일</strong>이다.</p>
 <p>브로드캐스팅과 행렬 곱이 진짜 힘을 발휘하는 곳은 많은 점을 한꺼번에 다룰 때다. 시드를 고정한 난수로 점 500개를 만들고, 평균을 빼서 원점으로 옮긴 뒤(2.2절의 중심화), 회전행렬 \(\mm{R}\)로 45도 돌린다. 점이 500개인데 반복문은 한 줄도 없다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -535,7 +535,7 @@ tuvis_render()</code></pre>
 Pc centered: True
 Q shape   : (500, 2)</pre>
 <div class="listing-caption">코드 2.18: 브로드캐스팅과 행렬 곱으로 점 500개를 한 번에 옮기고 돌리기</div></p>
-<div class="center"><img class="tikz" src="img/ch02/fig08.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch02/fig04.svg" alt="figure"></div>
 <p>왼쪽의 점 구름은 빨간 점(평균) 주위에 모여 있다. <code>P - m</code> 한 줄로 500개의 점이 모두 같은 만큼 움직여 가운데 그림처럼 원점에 자리 잡고, <code>transform(R, Pc)</code> 한 번으로 구름 전체가 모양을 그대로 유지한 채 45도 돌아간다. <strong>점이 500개든 500만 개든 코드는 이 세 줄 그대로다.</strong> 11장의 주성분 분석은 이 그림을 거꾸로 읽는 일, 즉 기울어진 구름에서 그 회전을 찾아내는 일이다.</p>
 <p>마지막으로 <code>axis</code>를 지정한 집계와 불리언 인덱싱을 함께 써 보자. 정사각형 \([-1, 1] \times [-1, 1]\) 안에 고르게 뿌린 점 2000개 가운데 원점까지의 거리가 1 이하인 점만 골라 낸다. 원과 정사각형의 넓이 비가 \(\pi/4\)이므로, 골라 낸 점의 비율에 4를 곱하면 \(\pi\)의 근삿값이 나온다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -556,7 +556,7 @@ tuvis_render()</code></pre>
 <p><pre class="pyout">inside : 1560 / 2000
 pi est : 3.12</pre>
 <div class="listing-caption">코드 2.19: 불리언 마스크로 원 안의 점을 골라 \(\pi\) 추정하기</div></p>
-<div class="center"><img class="tikz" src="img/ch02/fig09.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch02/fig05.svg" alt="figure"></div>
 <p><code>(P ** 2).sum(axis=1)</code>은 <code>axis=1</code>이 사라지면서 점마다 \(x^2 + y^2\) 하나씩, 모두 2000개의 값을 남긴다. 여기에 <code>&lt;= 1</code>을 붙이면 2000개의 참·거짓 마스크가 되고, <code>P[inside]</code>와 <code>P[~inside]</code>가 원 안과 밖의 점을 나누어 담는다. 그림에서 빨간 점이 원 안을 채우고 회색 점이 네 귀퉁이에만 남은 것을 보면, 마스크가 정확히 원을 골라냈음을 알 수 있다. 점을 늘릴수록 추정값은 \(3.14159\ldots\)에 다가간다. <strong>조건 하나로 데이터를 가르는 이 방식은 데이터를 다루는 가장 기본적인 도구다.</strong></p>
 <p><span id="labs"></span><div class="box lab"><div class="lab-title">LAB: 넘파이로 대규모 수치 배열 다루기</div><ol>
 <li><strong>리스트와 배열의 차이를 확인하시오.</strong> 같은 데이터를 리스트와 배열로 만들어 <code>+</code>, <code>*</code> 연산의 결과를 비교하시오.
@@ -612,7 +612,7 @@ draw_polygon(ax, P, color='skyblue', alpha=0.3)
 draw_vectors(ax, P, labels=['a', 'b', 'c'])
 draw_points(ax, P, color='black', s=25)
 tuvis_render()</code></pre>
-<div class="center"><img class="tikz" src="img/ch02/fig10.svg" alt="figure"></div></li>
+<div class="center"><img class="tikz" src="img/ch02/fig06.svg" alt="figure"></div></li>
 <li><strong>행렬을 그림으로 보자.</strong> \(5 \times 5\) 크기의 무작위 행렬을 만들고 <code>show_matrix()</code>로 표시한 뒤, 그 행렬과 자기 자신의 전치를 나란히 비교하시오.
 <pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
@@ -624,7 +624,7 @@ ax1, ax2 = tuvis_start('matrix', ncols=2)
 show_matrix(ax1, M, title='M')
 show_matrix(ax2, M.T, title='M.T')
 tuvis_render()</code></pre>
-<div class="center"><img class="tikz" src="img/ch02/fig11.svg" alt="figure"></div>
+<div class="center"><img class="tikz" src="img/ch02/fig07.svg" alt="figure"></div>
 <p>두 그림은 대각선을 기준으로 서로 뒤집힌 모양이다. 전치가 무엇을 하는 연산인지 숫자를 보지 않고도 알 수 있다.</li>
 <li><strong>벡터화의 위력을 직접 재어 보자.</strong> 원소 100만 개짜리 배열의 모든 값에 \(\sin\)을 적용하는 작업을, 반복문과 벡터화로 각각 수행하고 시간을 비교하시오.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
