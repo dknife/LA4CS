@@ -47,6 +47,7 @@ with sync_playwright() as p:
     page.wait_for_selector(".la-edit-chooser")
     labels = page.locator(".la-edit-chooser button").all_inner_texts()
     print("2. chooser buttons:", labels)
+    assert "편집 지시" in labels, "편집 지시 버튼 누락"
 
     # 3) <문단 수정> → 대화창
     page.locator(".la-edit-chooser button", has_text="문단 수정").click()
@@ -57,7 +58,7 @@ with sync_playwright() as p:
     loc_text = page.locator(".la-edit-loc").inner_text()
     orig = page.locator(".la-edit-orig").inner_text()
     label = page.locator(".la-edit-editlabel").inner_text()
-    pre_filled = page.locator(".la-edit-text").input_value()
+    pre_filled = page.locator(".la-edit-text").first.input_value()
     print("3. dialog location:", loc_text)
     print("   edit label:", label)
     print("   original (first 120):", orig[:120])
@@ -65,13 +66,39 @@ with sync_playwright() as p:
     assert pre_filled == orig, "수정 모드 미리 채움 실패"
     print("   math TeX recovered + prefill: OK")
 
-    # 4) 내용 고치고 저장 → 파일 선택기(스텁)로 저장 내용·제안 파일명 확인
-    page.locator(".la-edit-text").fill(orig + " (테스트 수정)")
+    # 4) 내용 고치고 기타 지시도 적어 저장 → 저장 내용·제안 파일명 확인
+    page.locator(".la-edit-text").first.fill(orig + " (테스트 수정)")
+    assert page.locator(".la-edit-note").is_visible(), "수정 모드에 기타 지시 입력란이 없음"
+    page.locator(".la-edit-note").fill("수식 번호는 그대로 둘 것")
     page.locator(".la-edit-foot button.save").click()
     page.wait_for_function("window.__saved !== null")
     saved = page.evaluate("window.__saved")
     page.wait_for_selector("dialog.la-edit-dlg[open]", state="hidden")  # 저장 후 닫힘
     print("4. save picker suggested name:", saved["name"])
+    assert "## 기타 지시" in saved["text"] and "수식 번호는 그대로" in saved["text"], \
+        "기타 지시가 md 에 없음"
+    print("---- md file ----")
+    print(saved["text"])
+
+    # 4b) <편집 지시>: 지시만 적어 저장, 기타 지시 입력란은 숨겨져야 한다
+    page.evaluate("window.__saved = null")
+    page.keyboard.press("Control+e")
+    page.wait_for_selector(".la-edit-banner")
+    page.locator("#sec1 ~ p", has_text="피타고라스 정리").first.click()
+    page.locator(".la-edit-chooser button", has_text="편집 지시").click()
+    page.wait_for_selector("dialog.la-edit-dlg[open]")
+    assert page.locator(".la-edit-text").first.input_value() == "", "지시 모드는 빈 입력이어야 함"
+    assert not page.locator(".la-edit-note").is_visible(), "지시 모드에 기타 지시가 보임"
+    print("4b. instruct label:", page.locator(".la-edit-editlabel").inner_text())
+    page.locator(".la-edit-text").first.fill("이 문단을 더 간결하게 줄여 줘.")
+    page.locator(".la-edit-foot button.save").click()
+    page.wait_for_function("window.__saved !== null")
+    saved = page.evaluate("window.__saved")
+    assert "-instruct-" in saved["name"], "파일명에 instruct 누락"
+    assert "action: instruct" in saved["text"], "frontmatter action 누락"
+    assert "## 편집 지시" in saved["text"] and "간결하게" in saved["text"], \
+        "편집 지시가 md 에 없음"
+    print("    instruct saved name:", saved["name"])
     print("---- md file ----")
     print(saved["text"])
 
@@ -81,10 +108,10 @@ with sync_playwright() as p:
     page.locator("#sec1 ~ p", has_text="피타고라스 정리").first.click()
     page.locator(".la-edit-chooser button", has_text="문단 뒤 추가").click()
     page.wait_for_selector("dialog.la-edit-dlg[open]")
-    assert page.locator(".la-edit-text").input_value() == "", "추가 모드는 빈 입력이어야 함"
+    assert page.locator(".la-edit-text").first.input_value() == "", "추가 모드는 빈 입력이어야 함"
     print("5. add_after label:", page.locator(".la-edit-editlabel").inner_text())
     page.evaluate("window.showSaveFilePicker = undefined")
-    page.locator(".la-edit-text").fill("뒤에 붙일 새 문단입니다.")
+    page.locator(".la-edit-text").first.fill("뒤에 붙일 새 문단입니다.")
     with page.expect_download() as dl:
         page.locator(".la-edit-foot button.save").click()
     print("   fallback download:", dl.value.suggested_filename)

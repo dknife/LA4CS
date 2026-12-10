@@ -2,9 +2,12 @@
 // book.js 가 Ctrl+E 첫 입력 때 이 파일을 올린다. 일반 독자에게는 영향이 없다.
 //
 // 흐름: Ctrl+E → 편집 모드(문단에 마우스를 올리면 강조) → 문단 클릭 →
-// <문단 수정> <문단 앞 추가> <문단 뒤 추가> 선택 → 대화창에서 내용 작성 →
+// <문단 수정> <문단 앞 추가> <문단 뒤 추가> <편집 지시> 선택 → 대화창에서 내용 작성 →
 // [.md 파일로 저장] → 위치(장·절·문단 번호)·방식·내용이 담긴 .md 다운로드.
 // 저장된 .md 는 LaTeX 원고 반영 작업(편집 작업)에 그대로 넘긴다.
+//
+// <편집 지시>는 문장을 직접 쓰지 않고 지시만 적는다("더 간결하게", "예시 추가" 등).
+// 수정·추가 대화창에도 "기타 지시"(선택)를 덧붙일 수 있다.
 
 window.laEditor = (function () {
   'use strict';
@@ -32,7 +35,11 @@ window.laEditor = (function () {
     add_before: { btn: '문단 앞 추가', editLabel: '앞에 추가할 내용',
                   desc: '아래 "대상 문단" 바로 앞에 "작성 내용"을 새 문단으로 추가한다' },
     add_after:  { btn: '문단 뒤 추가', editLabel: '뒤에 추가할 내용',
-                  desc: '아래 "대상 문단" 바로 뒤에 "작성 내용"을 새 문단으로 추가한다' }
+                  desc: '아래 "대상 문단" 바로 뒤에 "작성 내용"을 새 문단으로 추가한다' },
+    instruct:   { btn: '편집 지시',   editLabel: '편집 지시',
+                  desc: '아래 "대상 문단"을 "편집 지시"대로 고친다' +
+                        ' (구체적인 문장은 편집 작업이 작성한다)',
+                  instructOnly: true }
   };
 
   var active = false;
@@ -78,6 +85,8 @@ window.laEditor = (function () {
     '  border: 1px solid #c9cdd8; border-radius: 8px; padding: 10px 12px;\n' +
     '  font-size: .88rem; line-height: 1.6; font-family: inherit; resize: vertical; }\n' +
     '.la-edit-text:focus { outline: 2px solid #b8743a; }\n' +
+    '.la-edit-note { min-height: 64px; }\n' +
+    '.la-edit-sub .opt { font-weight: 400; color: #999; }\n' +
     '.la-edit-foot { display: flex; justify-content: flex-end; gap: 8px;\n' +
     '  padding: 12px 18px 16px; }\n' +
     '.la-edit-foot button { border-radius: 8px; padding: 8px 16px;\n' +
@@ -297,8 +306,10 @@ window.laEditor = (function () {
       '<div class="la-edit-sub">대상 문단 (원문)</div>' +
       '<div class="la-edit-orig"></div>' +
       '<div class="la-edit-sub la-edit-editlabel"></div>' +
-      '<textarea class="la-edit-text" ' +
-      'placeholder="LaTeX 원고에 반영할 내용을 적습니다"></textarea>' +
+      '<textarea class="la-edit-text"></textarea>' +
+      '<div class="la-edit-sub la-edit-notelabel">기타 지시 <span class="opt">(선택)</span></div>' +
+      '<textarea class="la-edit-text la-edit-note" ' +
+      'placeholder="작성 내용 외에 덧붙일 지시가 있으면 적습니다 (예: 수식 번호는 유지)"></textarea>' +
       '</div>' +
       '<div class="la-edit-foot">' +
       '<button class="cancel">취소</button>' +
@@ -310,6 +321,8 @@ window.laEditor = (function () {
     ui.orig = dlg.querySelector('.la-edit-orig');
     ui.editlabel = dlg.querySelector('.la-edit-editlabel');
     ui.text = dlg.querySelector('.la-edit-text');
+    ui.notelabel = dlg.querySelector('.la-edit-notelabel');
+    ui.note = dlg.querySelector('.la-edit-note');
     dlg.querySelector('button.cancel').addEventListener('click', function () {
       dlg.close();
     });
@@ -333,7 +346,14 @@ window.laEditor = (function () {
         ? ' &nbsp;→&nbsp; <code>' + esc(texHint(loc.page, loc.secId)) + '</code>' : '');
     ui.orig.textContent = loc.text;
     ui.editlabel.textContent = act.editLabel;
+    ui.text.placeholder = act.instructOnly
+      ? '이 문단을 어떻게 고칠지 지시를 적습니다 (예: 더 간결하게, 비유를 하나 추가)'
+      : 'LaTeX 원고에 반영할 내용을 적습니다';
     ui.text.value = (action === 'modify') ? loc.text : '';
+    // 편집 지시 모드에서는 본문 입력창 자체가 지시이므로 "기타 지시"는 숨긴다
+    ui.notelabel.style.display = act.instructOnly ? 'none' : '';
+    ui.note.style.display = act.instructOnly ? 'none' : '';
+    ui.note.value = '';
     dlg.showModal();
     ui.text.focus();
     if (action === 'modify') ui.text.setSelectionRange(0, 0);
@@ -353,6 +373,7 @@ window.laEditor = (function () {
     var act = ACTIONS[action];
     var body = ui.text.value.trim();
     if (!body) { ui.text.focus(); return; }
+    var note = act.instructOnly ? '' : ui.note.value.trim();
 
     var now = new Date();
     var stampIso = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' +
@@ -381,8 +402,9 @@ window.laEditor = (function () {
       '## 대상 문단 (웹에서 추출한 원문)\n\n' +
       loc.text.split('\n').map(function (l) { return '> ' + l; }).join('\n') +
       '\n\n' +
-      '## 작성 내용\n\n' +
-      body + '\n';
+      '## ' + (act.instructOnly ? '편집 지시' : '작성 내용') + '\n\n' +
+      body + '\n' +
+      (note ? '\n## 기타 지시\n\n' + note + '\n' : '');
 
     var fname = 'edit-' + loc.page +
       (loc.secNum ? '-s' + loc.secNum : (loc.secId ? '-' + loc.secId : '-intro')) +
