@@ -274,6 +274,15 @@ pre.filecode:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
   border-bottom: 2px solid var(--mint);
   letter-spacing: -0.01em;
 }
+/* 함수 레퍼런스(부록 B): 시그니처 박스 — 딥네이비 틴트 */
+.box.api {
+  background: #eef4fb;
+  border-left: 3px solid var(--deepblue, #163864);
+  border-radius: var(--radius);
+  padding: 0.7rem 1rem; margin: 1.5rem 0 0.8rem;
+}
+.box.api code { background: none; padding: 0; }
+.box.api p { margin: 0; }
 /* 요약·연습문제: 미니멀 그레이/화이트 */
 .box.summary { background: var(--bg-2); }
 .box.exercise { background: var(--white); border: 1.5px solid var(--text); }

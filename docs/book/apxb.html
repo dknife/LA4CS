@@ -111,7 +111,7 @@
 <li><code>linestyle</code>  —  선 모양. <code>'-'</code>(실선), <code>'–'</code>(파선), <code>':'</code>(점선).</li>
 </ul>
 <h3>캔버스</h3>
-<p><strong><code>tuvis_start</code></strong><code>(kind='2d', lim=None, xlim=None, ylim=None, zlim=None, nrows=1, ncols=1, titles=None, cam=None, width=None, height=None, title='')</code></p>
+<div class="box api"><p><strong><code>tuvis_start</code></strong><code>(kind='2d', lim=None, xlim=None, ylim=None, zlim=None, nrows=1, ncols=1, titles=None, cam=None, width=None, height=None, title='')</code></p></div>
 <ul>
 <li><code>kind</code>  —  <code>'2d'</code>(기본)는 좌표평면, <code>'3d'</code>는 좌표공간, <code>'matrix'</code>는 히트맵 캔버스.</li>
 <li><code>lim</code>  —  모든 축의 범위를 한꺼번에: <code>lim=(-4, 4)</code>. 축마다 다르게 주려면 <code>xlim</code>·<code>ylim</code>·<code>zlim</code>.</li>
@@ -120,102 +120,102 @@
 <li><code>cam</code>  —  3차원 카메라 위치: <code>cam=(1.5, -1.4, 0.8)</code>. 칸마다 다르면 목록으로.</li>
 <li><code>width</code>·<code>height</code>  —  그림 전체의 픽셀 크기. <code>title</code>  —  그림 제목.</li>
 </ul>
-<p><strong><code>tuvis_render</code></strong><code>(save=None, scale=2)</code></p>
+<div class="box api"><p><strong><code>tuvis_render</code></strong><code>(save=None, scale=2)</code></p></div>
 <ul>
 <li><code>save</code>  —  <code>'figure.png'</code>처럼 주면 화면 대신 그림 파일로 저장한다(<code>pip install kaleido</code>가 한 번 필요).</li>
 <li><code>scale</code>  —  저장할 때의 해상도 배율.</li>
 </ul>
-<p><strong><code>set_cam</code></strong><code>(ax, eye, target=(0, 0, 0), up=(0, 0, 1))</code></p>
+<div class="box api"><p><strong><code>set_cam</code></strong><code>(ax, eye, target=(0, 0, 0), up=(0, 0, 1))</code></p></div>
 <ul>
 <li><code>eye</code>  —  카메라의 위치. <code>target</code>  —  바라보는 지점. <code>up</code>  —  화면의 위 방향.</li>
 <li>대개는 <code>tuvis_start(cam=...)</code>로 충분하고, 그린 뒤에 시점을 따로 바꿀 때 쓴다.</li>
 </ul>
 <h3>벡터와 점</h3>
-<p><strong><code>draw_vector</code></strong><code>(ax, v, origin=None, color='crimson', label=None, alpha=1.0, linestyle='-')</code></p>
+<div class="box api"><p><strong><code>draw_vector</code></strong><code>(ax, v, origin=None, color='crimson', label=None, alpha=1.0, linestyle='-')</code></p></div>
 <ul>
 <li><code>v</code>  —  그릴 벡터. 성분이 2개면 평면, 3개면 공간에 그려진다.</li>
 <li><code>origin</code>  —  화살표의 시작점(기본은 원점). 벡터의 합·차를 이어 그릴 때 쓴다.</li>
 </ul>
-<p><strong><code>draw_vectors</code></strong><code>(ax, vs, origin=None, labels=None, alpha=1.0, colors=None)</code></p>
+<div class="box api"><p><strong><code>draw_vectors</code></strong><code>(ax, vs, origin=None, labels=None, alpha=1.0, colors=None)</code></p></div>
 <ul>
 <li><code>vs</code>  —  행마다 벡터 하나가 담긴 배열.</li>
 <li><code>labels</code>·<code>colors</code>  —  벡터마다의 이름·색 목록. <code>colors</code>를 생략하면 <code>PALETTE</code> 순서.</li>
 </ul>
-<p><strong><code>draw_columns</code></strong><code>(ax, A, labels=None, alpha=1.0, colors=None)</code></p>
+<div class="box api"><p><strong><code>draw_columns</code></strong><code>(ax, A, labels=None, alpha=1.0, colors=None)</code></p></div>
 <ul>
 <li><code>A</code>  —  행렬. 열벡터들을 화살표로 그린다(첫 열 빨강, 둘째 파랑, 셋째 초록). 선형변환에서 열은 기저벡터가 옮겨 간 곳이다.</li>
 </ul>
-<p><strong><code>draw_points</code></strong><code>(ax, P, color='darkorange', size=4, label=None, labels=None)</code></p>
+<div class="box api"><p><strong><code>draw_points</code></strong><code>(ax, P, color='darkorange', size=4, label=None, labels=None)</code></p></div>
 <ul>
 <li><code>P</code>  —  행마다 점 하나가 담긴 배열.</li>
 <li><code>size</code>  —  점 크기. plotly 기준(\(3 \sim 8\) 정도)이며 matplotlib의 <code>s</code>(수십\(\sim\)수백)와 다르다.</li>
 <li><code>labels</code>  —  점마다 붙일 글자 목록.</li>
 </ul>
-<p><strong><code>draw_text</code></strong><code>(ax, p, text, color='black', size=12)</code></p>
+<div class="box api"><p><strong><code>draw_text</code></strong><code>(ax, p, text, color='black', size=12)</code></p></div>
 <ul>
 <li><code>p</code>  —  글자를 놓을 위치. <code>text</code>  —  내용. <code>size</code>  —  글자 크기.</li>
 </ul>
 <h3>도형</h3>
-<p><strong><code>draw_polygon</code></strong><code>(ax, P, color='goldenrod', alpha=0.35, edge=True)</code></p>
+<div class="box api"><p><strong><code>draw_polygon</code></strong><code>(ax, P, color='goldenrod', alpha=0.35, edge=True)</code></p></div>
 <ul>
 <li><code>P</code>  —  꼭짓점 배열(둘레를 따라가는 순서로).</li>
 <li><code>edge</code>  —  테두리 선을 그릴지.</li>
 </ul>
-<p><strong><code>draw_line</code></strong><code>(ax, p1, p2, kind='segment', color='steelblue', alpha=0.9, scale=3.0, label=None, linestyle='-')</code></p>
+<div class="box api"><p><strong><code>draw_line</code></strong><code>(ax, p1, p2, kind='segment', color='steelblue', alpha=0.9, scale=3.0, label=None, linestyle='-')</code></p></div>
 <ul>
 <li><code>kind</code>  —  <code>'segment'</code>는 두 점 사이의 선분, <code>'ray'</code>는 <code>p1</code>에서 <code>p2</code> 방향의 반직선, <code>'line'</code>은 두 점을 지나는 직선.</li>
 <li><code>scale</code>  —  반직선·직선을 두 점 사이 거리의 몇 배까지 연장해 그릴지.</li>
 </ul>
-<p><strong><code>draw_curve</code></strong><code>(ax, X, Y=None, Z=None, color='steelblue', linestyle='-', width=3, alpha=1.0, label=None)</code></p>
+<div class="box api"><p><strong><code>draw_curve</code></strong><code>(ax, X, Y=None, Z=None, color='steelblue', linestyle='-', width=3, alpha=1.0, label=None)</code></p></div>
 <ul>
 <li>세 가지 형태로 부른다: <code>draw_curve(ax, P)</code>(행마다 점 하나가 담긴 배열), <code>draw_curve(ax, xs, ys)</code>, <code>draw_curve(ax, xs, ys, zs)</code>.</li>
 <li><code>width</code>  —  선 굵기.</li>
 </ul>
-<p><strong><code>draw_circle</code></strong><code>(ax, center=(0, 0), radius=1.0, normal=None, color='steelblue', alpha=0.5, fill=True, n=64, linestyle='-')</code></p>
+<div class="box api"><p><strong><code>draw_circle</code></strong><code>(ax, center=(0, 0), radius=1.0, normal=None, color='steelblue', alpha=0.5, fill=True, n=64, linestyle='-')</code></p></div>
 <ul>
 <li><code>normal</code>  —  3차원에서 원이 놓일 평면의 법선. 생략하면 \(z=0\) 평면 위의 원.</li>
 <li><code>fill</code>  —  안을 채울지. <code>n</code>  —  원을 근사하는 점의 개수.</li>
 </ul>
-<p><strong><code>draw_plane</code></strong><code>(ax, a, b, c=None, r=2.0, color='goldenrod', alpha=0.25, show_normal=True)</code></p>
+<div class="box api"><p><strong><code>draw_plane</code></strong><code>(ax, a, b, c=None, r=2.0, color='goldenrod', alpha=0.25, show_normal=True)</code></p></div>
 <ul>
 <li>두 가지 형태로 부른다: <code>draw_plane(ax, p, n)</code>(평면 위의 점 <code>p</code>와 법선 <code>n</code>), <code>draw_plane(ax, p1, p2, p3)</code>(세 점).</li>
 <li><code>r</code>  —  평면을 그려 보일 반지름. <code>show_normal</code>  —  법선 화살표를 함께 그릴지.</li>
 </ul>
-<p><strong><code>draw_planes</code></strong><code>(ax, N, through=None, b=None, r=2.0, alpha=0.35, colors=None, show_normal=False)</code></p>
+<div class="box api"><p><strong><code>draw_planes</code></strong><code>(ax, N, through=None, b=None, r=2.0, alpha=0.35, colors=None, show_normal=False)</code></p></div>
 <ul>
 <li><code>N</code>  —  연립방정식의 계수행렬. 행 하나가 평면 하나가 된다.</li>
 <li><code>b</code>  —  우변 벡터. 식 \(\vv{a}_i \cdot \vv{x} = b_i\)의 평면들을 그린다.</li>
 <li><code>through</code>  —  해 \(\vv{x}\)를 알 때, 모든 평면이 이 점을 지나게 그린다(<code>b</code> 대신 사용).</li>
 </ul>
 <h3>격자와 행렬</h3>
-<p><strong><code>draw_grid</code></strong><code>(ax, A=None, n=4, color='steelblue', alpha=0.55, lw=1)</code></p>
+<div class="box api"><p><strong><code>draw_grid</code></strong><code>(ax, A=None, n=4, color='steelblue', alpha=0.55, lw=1)</code></p></div>
 <ul>
 <li><code>A</code>  —  \(2\times2\) 행렬. 생략하면 단위 격자, 주면 <code>A</code>로 변환된 격자.</li>
 <li><code>n</code>  —  원점에서 사방으로 몇 칸을 그릴지. <code>lw</code>  —  선 굵기.</li>
 </ul>
-<p><strong><code>draw_matrix</code></strong><code>(ax, M, label=None, alpha=0.3, ghost=True)</code></p>
+<div class="box api"><p><strong><code>draw_matrix</code></strong><code>(ax, M, label=None, alpha=0.3, ghost=True)</code></p></div>
 <ul>
 <li><code>M</code>  —  \(2\times2\) 또는 \(3\times3\) 행렬. 열벡터들이 만드는 평행사변형·평행육면체를 그린다.</li>
 <li><code>ghost</code>  —  열벡터의 반대쪽 변을 회색 보조선으로 표시할지.</li>
 </ul>
-<p><strong><code>draw_transform</code></strong><code>(ax, A, shape=None, grid=True, columns=True, color='goldenrod', alpha=0.35, n=4, labels=None)</code></p>
+<div class="box api"><p><strong><code>draw_transform</code></strong><code>(ax, A, shape=None, grid=True, columns=True, color='goldenrod', alpha=0.35, n=4, labels=None)</code></p></div>
 <ul>
 <li><code>A</code>  —  \(2\times2\) 행렬. 변환된 격자, 변환된 도형, 열벡터를 한 번에 그린다.</li>
 <li><code>shape</code>  —  변환해 보일 도형(기본은 <code>UNIT_SQUARE</code>).</li>
 <li><code>grid</code>·<code>columns</code>  —  격자·열벡터가 필요 없으면 <code>False</code>로 끈다. <code>labels</code>  —  열벡터의 이름 목록.</li>
 </ul>
-<p><strong><code>transform</code></strong><code>(A, P)</code></p>
+<div class="box api"><p><strong><code>transform</code></strong><code>(A, P)</code></p></div>
 <ul>
 <li>캔버스를 받지 않는 계산 함수. 행마다 점 하나가 담긴 배열 <code>P</code>의 모든 점에 행렬 <code>A</code>를 적용한 배열을 돌려준다. <code>draw_polygon(ax, transform(A, UNIT_SQUARE))</code>처럼 그리기 함수와 짝지어 쓴다.</li>
 </ul>
-<p><strong><code>show_matrix</code></strong><code>(ax, A, fmt='{:.2f}', cmap='RdBu_r', title=None, xticks=None, yticks=None)</code></p>
+<div class="box api"><p><strong><code>show_matrix</code></strong><code>(ax, A, fmt='{:.2f}', cmap='RdBu_r', title=None, xticks=None, yticks=None)</code></p></div>
 <ul>
 <li><code>ax</code>  —  <code>tuvis_start('matrix')</code>가 돌려준 칸.</li>
 <li><code>fmt</code>  —  셀에 적을 숫자의 형식(파이썬 형식 문자열). <code>None</code>이면 숫자 없이 색만.</li>
 <li><code>cmap</code>  —  색 지도. <code>xticks</code>·<code>yticks</code>  —  열·행에 붙일 이름 목록.</li>
 </ul>
 <h3>애니메이션</h3>
-<p><strong><code>animate_transform</code></strong><code>(A, shape=None, steps=30, lim=None, xlim=(-4, 4), ylim=(-4, 4), grid_n=3, grid_color='steelblue', fill_color='crimson', title='', duration=60, vectors=None)</code></p>
+<div class="box api"><p><strong><code>animate_transform</code></strong><code>(A, shape=None, steps=30, lim=None, xlim=(-4, 4), ylim=(-4, 4), grid_n=3, grid_color='steelblue', fill_color='crimson', title='', duration=60, vectors=None)</code></p></div>
 <ul>
 <li>캔버스를 받지 않고 스스로 그림을 만든다. 뒤이어 <code>tuvis_render()</code>로 내보낸다.</li>
 <li><code>A</code>  —  \(2\times2\) 행렬. \(\mm{M}(t) = (1-t)\Id + t\mm{A}\)로 항등변환에서 <code>A</code>까지 변해 가는 과정을 슬라이더와 Play로 보여 준다.</li>

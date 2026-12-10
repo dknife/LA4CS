@@ -644,6 +644,10 @@ def conv_body(ch, text):
                        f'<span class="chip">{lab} {no}</span>'
                        f'<span class="box-title">{inline(ch, title)}</span>'
                        + paragraphs(conv_body(ch, inner[i2:])) + "</div>")
+        elif env == "apibox":
+            # 부록 B 함수 레퍼런스 — 시그니처를 담는 배경색 박스
+            out.append('<div class="box api">'
+                       + paragraphs(conv_body(ch, inner[i2:])) + "</div>")
         elif env == "labbox":
             title, i2 = grab_group(inner, i2)
             out.append('<div class="box lab"><div class="lab-title">'
