@@ -559,8 +559,26 @@ def conv_table(ch, inner, caption):
     for ri, row in enumerate(rows):
         cells = re.split(r"(?<!\\)&", row)
         tag = "th" if ri == 0 else "td"
-        html_rows.append("<tr>" + "".join(
-            f"<{tag}>{inline(ch, c.strip())}</{tag}>" for c in cells) + "</tr>")
+        # \multicolumn{n}{스펙}{내용} → colspan 셀. 행 전체가 multicolumn 하나면
+        # 카테고리 구분 행(tr.cat)으로 표시한다 (부록 B 함수 목록 등)
+        tds = []
+        for c in cells:
+            c = c.strip()
+            m = re.match(r"\\multicolumn\s*\{(\d+)\}", c)
+            if m:
+                j = m.end()
+                while j < len(c) and c[j] in " \n": j += 1
+                _, j = grab_group(c, j)            # 정렬 스펙은 버린다
+                while j < len(c) and c[j] in " \n": j += 1
+                content, _ = grab_group(c, j)
+                tds.append(f'<{tag} colspan="{m.group(1)}">'
+                           f"{inline(ch, content)}</{tag}>")
+            else:
+                tds.append(f"<{tag}>{inline(ch, c)}</{tag}>")
+        cat = (ri > 0 and len(cells) == 1
+               and row.lstrip().startswith("\\multicolumn"))
+        html_rows.append(('<tr class="cat">' if cat else "<tr>")
+                         + "".join(tds) + "</tr>")
     cap_html = ""
     if caption:
         ch.tab_n += 1
