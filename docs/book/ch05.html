@@ -115,7 +115,7 @@
 \end{equation}</div></p></div>
 <p>그림으로 이해하면 간단하다. 두 행렬을 겹쳐 놓고 같은 자리의 숫자끼리 더하면 된다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch05/ch05_img01.png" alt="figure">
+<img class="gfx" src="img/ch05/ch05_img01.png" alt="figure" style="width:192px">
 <p><figcaption>그림 5.1: 행렬의 덧셈은 겹쳐 놓고 더하는 것</figcaption></figure></p>
 <div class="box caution"><span class="chip">주의</span><p>두 행렬의 <strong>크기가 같다</strong>는 말과 두 행렬이 <strong>같다</strong>는 말은 다르다. 크기가 같다는 것은 행과 열의 수가 일치한다는 뜻이고, 같다(\(\mm{A}=\mm{B}\))는 것은 크기가 같으면서 대응하는 모든 성분까지 일치한다는 뜻이다.</p></div>
 <div class="box exbox"><span class="chip">예제 5.1</span><span class="box-title">행렬의 덧셈과 스칼라 곱</span><p>\(\mm{A} = \mtwo{1}{2}{3}{4}\), \(\mm{B} = \mtwo{5}{6}{7}{8}\)일 때 \(\mm{A}+\mm{B}\)와 \(2\mm{A}\)를 구하시오.
@@ -200,7 +200,7 @@ c_{ij} = \sum_{k=1}^{p} a_{ik}\,b_{kj}
 \end{equation}</div></p></div>
 <p>말로 옮기면 이렇다. <strong>결과의 \((i,j)\) 성분은 \(\mm{A}\)의 \(i\)번째 <em>행</em>과 \(\mm{B}\)의 \(j\)번째 <em>열</em>의 내적</strong>이다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch05/ch05_img02.png" alt="figure">
+<img class="gfx" src="img/ch05/ch05_img02.png" alt="figure" style="width:241px">
 <p><figcaption>그림 5.2: 행렬 곱의 구조: 행과 열의 내적</figcaption></figure></p>
 <p>크기 조건을 외우는 요령이 있다. 두 행렬의 크기를 나란히 적어 보자.</p>
 <div class="mathblock">\begin{equation*}
@@ -337,7 +337,7 @@ c_{ij} = \vv{a}_{i,:} \cdot \vv{b}_{:,j}
 <p><blockquote class="bodyquote"><p>\(\mm{A}\)의 열벡터들을 적당히 섞어서 \(\vv{b}\)를 만들 수 있는가? 만들 수 있다면 그 비율은 얼마인가?</p></blockquote></p>
 <p>이 질문의 답이 "만들 수 없다"이면 방정식에 해가 없는 것이고, "여러 방법으로 만들 수 있다"이면 해가 무수히 많은 것이다. 8장에서 이 관점이 결정적인 역할을 한다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch05/ch05_img03.png" alt="figure">
+<img class="gfx" src="img/ch05/ch05_img03.png" alt="figure" style="width:212px">
 <p><figcaption>그림 5.3: \(\mm{A}\vv{x}\)는 \(\mm{A}\)의 열벡터를 섞어 만든 벡터다</figcaption></figure></p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 
@@ -488,7 +488,7 @@ T(\vv{x}) = \mm{A}\vv{x}, \qquad T: \Rsp{2} \to \Rsp{2}
 \end{equation}</div>
 <p>에서 첫 열은 \((0,1)\)이므로 \(\vv{e}_1\)(오른쪽)이 위쪽으로 갔고, 둘째 열은 \((-1,0)\)이므로 \(\vv{e}_2\)(위쪽)가 왼쪽으로 갔다. 이것은 <strong>반시계 방향 90도 회전</strong>이다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch05/ch05_img04.png" alt="figure">
+<img class="gfx" src="img/ch05/ch05_img04.png" alt="figure" style="width:311px">
 <p><figcaption>그림 5.4: 행렬의 열은 기저벡터가 옮겨 가는 자리다</figcaption></figure></p>
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
@@ -554,7 +554,7 @@ for ax, A in zip(axes, mats.values()):
 tuvis_render()</code></pre>
 <div class="listing-caption">코드 5.15: 집 모양에 여러 행렬을 적용해 보기</div></p>
 <figure class="fig">
-<img class="gfx" src="img/ch05/ch05_img05.png" alt="figure">
+<img class="gfx" src="img/ch05/ch05_img05.png" alt="figure" style="width:463px">
 <p><figcaption>그림 5.5: 같은 도형에 서로 다른 행렬을 적용한 결과</figcaption></figure></p>
 <p>회색이 원래 모양, 붉은색이 변환된 모양이다. 행렬의 숫자 네 개가 도형 전체의 운명을 결정한다. 7장에서는 이 변환들에 이름을 붙이고 체계적으로 분류할 것이다.</p>
 <h3>행렬 곱은 변환의 합성이다</h3>

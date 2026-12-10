@@ -119,7 +119,7 @@
 <li>\(\mm{\Sigma} \in \Rmat{m}{n}\)은 대각 위치에만 값이 있는 행렬이며, 그 값 \(\sigma_1 \geq \sigma_2 \geq \cdots \geq 0\)을 <strong class="term-ko">특이값</strong><sup class="term">singular value</sup>이라 한다</li>
 </ul></p></div>
 <figure class="fig">
-<img class="gfx" src="img/ch11/ch11_img01.png" alt="figure">
+<img class="gfx" src="img/ch11/ch11_img01.png" alt="figure" style="width:303px">
 <p><figcaption>그림 11.1: 특이값 분해의 구조</figcaption></figure></p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 
@@ -209,7 +209,7 @@ Frobenius  : 7.071068 7.071068</pre>
 <h2 id="sec2">11.2 특이값 분해의 기하적 의미</h2>
 <h3>모든 행렬은 회전 \(\to\) 확대 \(\to\) 회전이다</h3>
 <p>\(\mm{A}\vv{x} = \mm{U}\mm{\Sigma}\mm{V}\tp\vv{x}\)를 오른쪽부터 읽어 보자.</p>
-<div class="center"><img class="gfx" src="img/ch11/ch11_img02.png" alt="figure"></div>
+<div class="center"><img class="gfx" src="img/ch11/ch11_img02.png" alt="figure" style="width:477px"></div>
 <p>10장의 대각화와 구조가 같지만 결정적인 차이가 하나 있다. 대각화에서는 앞뒤가 \(\mm{V}\inv\)과 \(\mm{V}\)로 <strong>서로 반대인 같은 회전</strong>이었지만, SVD에서는 \(\mm{V}\tp\)와 \(\mm{U}\)로 <strong>서로 다른 회전</strong>이다. 이 자유도 덕분에 모든 행렬을 다룰 수 있게 된다.</p>
 <div class="box keypoint"><span class="chip">요점</span><p><strong>단위원은 어떤 행렬을 통과해도 타원이 된다.</strong> 그 타원의 축 방향이 \(\mm{U}\)의 열이고, 축의 길이가 특이값 \(\sigma_i\)다. 그리고 그 축으로 가게 될 원래 방향이 \(\mm{V}\)의 열이다.</p></div>
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
@@ -240,7 +240,7 @@ print('타원의 반장축, 반단축과 같다')
 tuvis_render()</code></pre>
 <div class="listing-caption">코드 11.4: SVD를 세 단계로 나누어 보기</div></p>
 <figure class="fig">
-<img class="gfx" src="img/ch11/ch11_img03.png" alt="figure">
+<img class="gfx" src="img/ch11/ch11_img03.png" alt="figure" style="width:465px">
 <p><figcaption>그림 11.2: SVD의 세 단계: 회전 \(\to\) 확대 \(\to\) 회전</figcaption></figure></p>
 <h3>\(\mm{V}\)와 \(\mm{U}\)가 짝을 이룬다</h3>
 <p>식 \(\eqref{eq:ch11_svd}\)을 오른쪽에서 \(\mm{V}\)를 곱하면 (\(\mm{V}\tp\mm{V}=\Id\)이므로)</p>
@@ -535,7 +535,7 @@ k=  20: 상대 오차 0.0259, 저장 성분   5140 / 16384
 k= 128: 상대 오차 0.0000, 저장 성분  32896 / 16384</pre>
 <div class="listing-caption">코드 11.12: SVD를 이용한 이미지 압축</div></p>
 <figure class="fig">
-<img class="gfx" src="img/ch11/ch11_img04.png" alt="figure">
+<img class="gfx" src="img/ch11/ch11_img04.png" alt="figure" style="width:484px">
 <p><figcaption>그림 11.3: 랭크를 올릴수록 이미지가 복원된다</figcaption></figure></p>
 <p>\(k=1\)일 때는 거의 알아볼 수 없지만 \(k=20\)이면 원본과 구별하기 어렵다. 그런데 저장해야 할 숫자는 5140개로 원본 16384개의 약 31%다. <strong>데이터의 3분의 1만 가지고도 눈에는 거의 같은 그림</strong>을 만들 수 있는 것이다.</p>
 <div class="box note"><span class="chip">잠깐</span><span class="box-title">압축률 계산</span><p>\(m\times n\) 이미지를 랭크 \(k\)로 근사하면 저장해야 할 숫자는 \(\mm{U}\)의 \(mk\)개, \(\mm{V}\)의 \(nk\)개, 특이값 \(k\)개를 합해 \(k(m+n+1)\)개다. 원본이 \(mn\)개이므로 압축이 되려면
@@ -556,7 +556,7 @@ k(m+n+1) < mn \quad\Longleftrightarrow\quad k < \frac{mn}{m+n+1}
 <p>1000명의 (키, 몸무게, 발 크기, 앉은키) 데이터가 있다고 하자. 네 개의 특징은 서로 강하게 연관되어 있다. 키가 큰 사람은 대체로 몸무게도 많이 나가고 발도 크다. 그렇다면 이 데이터를 <strong>하나의 축</strong>으로 요약할 수 있지 않을까? "체격"이라는 이름을 붙일 수 있는 축 말이다.</p>
 <p><strong class="term-ko">주성분 분석</strong><sup class="term">Principal Component Analysis</sup>, 줄여서 PCA는 바로 이런 축을 찾는 방법이다. 정확히 말하면 <strong>데이터가 가장 많이 퍼져 있는 방향</strong>을 차례로 찾는다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch11/ch11_img05.png" alt="figure">
+<img class="gfx" src="img/ch11/ch11_img05.png" alt="figure" style="width:195px">
 <p><figcaption>그림 11.4: 주성분은 데이터가 가장 넓게 퍼진 방향이다</figcaption></figure></p>
 <h3>공분산행렬과 SVD</h3>
 <p>"퍼진 정도"를 재는 척도는 분산이다. 여러 특징 사이의 관계까지 담으려면 <strong class="term-ko">공분산행렬</strong><sup class="term">covariance matrix</sup>이 필요하다.</p>
