@@ -136,7 +136,7 @@ print(f'대각행렬의 100제곱  : {t2:.6f} sec')</code></pre>
 <p>\(\mm{A}\)가 대각행렬이 아니어도, <strong>보는 각도를 바꾸면</strong> 대각행렬처럼 보이게 할 수 있을까?</p>
 <p>\(\mm{A}\)의 고유벡터 \(\vv{v}_1, \vv{v}_2\)를 생각하자. 이 방향에서 \(\mm{A}\)는 각각 \(\lambda_1\)배, \(\lambda_2\)배를 하는 것이 전부다. 그렇다면 \(\vv{v}_1, \vv{v}_2\)를 새로운 좌표축으로 삼으면, 그 좌표계에서 \(\mm{A}\)는 정확히 \(\diag(\lambda_1, \lambda_2)\)가 된다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch10/ch10_img01.png" alt="figure" style="width:364px">
+<img class="gfx" src="img/ch10/ch10_img01.png" alt="figure" style="width:473px">
 <p><figcaption>그림 10.1: 좌표축을 고유벡터로 바꾸면 변환이 단순해진다</figcaption></figure></p>
 <h3>좌표 변환의 행렬</h3>
 <p>고유벡터를 열로 모은 행렬을 \(\mm{V} = [\vv{v}_1\ \vv{v}_2]\)라 하자. 이 행렬이 하는 일은 무엇인가? 5장에서 배운 대로 \(\mm{V}\vv{e}_1 = \vv{v}_1\)이므로, \(\mm{V}\)는 <strong>표준기저를 고유벡터로 옮기는 변환</strong>이다.</p>
@@ -198,7 +198,7 @@ tuvis_render()</code></pre>
 <p>화살표 \(\vv{x}\)는 두 그림에서 <strong>똑같은 자리</strong>에 있다. 달라진 것은 그 자리까지 가는 길, 즉 어떤 축을 몇 칸씩 가느냐뿐이다. 좌표 변환은 벡터를 옮기는 일이 아니라 <strong>같은 벡터를 다른 자로 재는 일</strong>이다.</p>
 <h3>세 단계로 나누기</h3>
 <p>이제 \(\mm{A}\vv{x}\)를 계산하는 새로운 방법이 보인다.</p>
-<div class="center"><img class="gfx" src="img/ch10/ch10_img02.png" alt="figure" style="width:455px"></div>
+<div class="center"><img class="gfx" src="img/ch10/ch10_img02.png" alt="figure" style="width:591px"></div>
 <p>이 세 단계를 이어 붙이면</p>
 <div class="mathblock">\begin{equation}
 \mm{A} = \mm{V}\mm{\Lambda}\mm{V}\inv
@@ -445,7 +445,7 @@ print('고유값 :', w)
 tuvis_render()</code></pre>
 <div class="listing-caption">코드 10.11: 고유값 분해를 세 단계로 나누어 보기</div></p>
 <figure class="fig">
-<img class="gfx" src="img/ch10/ch10_img03.png" alt="figure" style="width:469px">
+<img class="gfx" src="img/ch10/ch10_img03.png" alt="figure" style="width:610px">
 <p><figcaption>그림 10.2: 대각화의 세 단계: 회전 \(\to\) 축별 확대 \(\to\) 되돌리기</figcaption></figure></p>
 <p>원이 타원이 되는 과정에서 무슨 일이 일어났는지 보라. <strong>\(\mm{V}\inv\)이 고유방향을 좌표축에 맞추고, \(\mm{\Lambda}\)가 축을 따라 늘이고, \(\mm{V}\)가 원래 방향으로 되돌려 놓았다.</strong> 대칭행렬에서는 \(\mm{V}\)가 직교행렬이므로 ①과 ③이 정확히 서로 반대인 회전이다.</p>
 <div class="box keypoint"><span class="chip">요점</span><p><strong>대칭행렬의 작용 = 회전 \(\to\) 축별 확대 \(\to\) 회전 되돌리기</strong></p>

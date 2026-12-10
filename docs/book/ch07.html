@@ -109,7 +109,7 @@
 <p>\(2\times2\) 행렬 \(\mm{A} = \mtwo{a}{b}{c}{d}\)의 두 열벡터를 \(\vv{a}_1 = (a, c)\), \(\vv{a}_2 = (b, d)\)라 하자. 이 두 벡터가 만드는 평행사변형의 넓이는 얼마일까?</p>
 <p>밑변 \(\times\) 높이로 구할 수도 있지만, 다음 그림처럼 큰 직사각형에서 주변 조각들을 덜어 내는 방법이 더 알기 쉽다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch07/ch07_img01.png" alt="figure" style="width:219px">
+<img class="gfx" src="img/ch07/ch07_img01.png" alt="figure" style="width:284px">
 <p><figcaption>그림 7.1: 두 열벡터가 만드는 평행사변형의 넓이</figcaption></figure></p>
 <p>큰 직사각형의 넓이 \((a+b)(c+d)\)에서 네 귀퉁이의 삼각형과 직사각형을 빼면
 <div class="mathblock">\begin{equation}
@@ -124,7 +124,7 @@
 \]</div>
 이 배율은 단위 정사각형뿐 아니라 <strong>어떤 도형에 대해서도</strong> 똑같이 적용된다.</p></div>
 <figure class="fig">
-<img class="gfx" src="img/ch07/ch07_img02.png" alt="figure" style="width:333px">
+<img class="gfx" src="img/ch07/ch07_img02.png" alt="figure" style="width:433px">
 <p><figcaption>그림 7.2: 행렬식은 넓이의 배율</figcaption></figure></p>
 <p>이 관점에서 보면 6장의 사실이 자명해진다. \(\det(\mm{A}) = 0\)이면 넓이가 0배가 된다는 뜻이고, 넓이가 0이라는 것은 평면이 직선(또는 점)으로 눌렸다는 뜻이다. 눌린 것은 되돌릴 수 없으므로 역행렬이 없다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -181,7 +181,7 @@ print('원의 넓이 x det :', np.pi * 5)</code></pre>
 <p>행렬식은 음수가 될 수도 있다. 넓이가 음수일 수는 없으니, 부호는 다른 정보를 담고 있다. 바로 <strong>방향(orientation)이 뒤집혔는지</strong>를 알려 준다.</p>
 <p>\(\vv{e}_1\)에서 \(\vv{e}_2\)로 가는 방향은 반시계 방향이다. 변환 후에도 \(\mm{A}\vv{e}_1\)에서 \(\mm{A}\vv{e}_2\)로 가는 것이 반시계 방향이면 행렬식이 양수, 시계 방향으로 뒤집혔으면 음수다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch07/ch07_img03.png" alt="figure" style="width:319px">
+<img class="gfx" src="img/ch07/ch07_img03.png" alt="figure" style="width:414px">
 <p><figcaption>그림 7.3: 행렬식의 부호는 방향의 보존 여부를 나타낸다</figcaption></figure></p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 
@@ -260,7 +260,7 @@ C_{ij} = (-1)^{i+j}\det(\mm{M}_{ij})
 을 <strong class="term-ko">여인자</strong><sup class="term">cofactor</sup>라 한다.</p></div>
 <p>부호 \((-1)^{i+j}\)는 체스판 무늬를 만든다. 행과 열의 번호를 더해 짝수면 \(+\), 홀수면 \(-\)다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch07/ch07_img04.png" alt="figure" style="width:261px">
+<img class="gfx" src="img/ch07/ch07_img04.png" alt="figure" style="width:340px">
 <p><figcaption>그림 7.4: 여인자의 부호 패턴은 체스판이다</figcaption></figure></p>
 <h3>여인자 전개</h3>
 <div class="box thmbox"><span class="chip">정리 7.1</span><span class="box-title">여인자 전개 (라플라스 전개)</span><p>\(\mm{A} \in \Rmat{n}{n}\)의 행렬식은 임의의 한 행(\(i\)행) 또는 한 열(\(j\)열)을 따라 다음과 같이 전개할 수 있다.
@@ -409,7 +409,7 @@ print('(9) 행 연산 후 불변 :',
 <h3>성질 (9)를 눈으로 보기</h3>
 <p>성질 (9)는 가우스 소거법의 정당성을 뒷받침하는 핵심 성질이므로 그림으로 확인해 두자. 한 열에 다른 열의 상수배를 더하는 것은 <strong>전단 변환</strong>이며, 평행사변형의 한 변을 다른 변 방향으로 밀어내는 것과 같다. 밑변과 높이가 그대로이므로 넓이는 변하지 않는다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch07/ch07_img05.png" alt="figure" style="width:88%">
+<img class="gfx" src="img/ch07/ch07_img05.png" alt="figure" style="width:100%">
 <p><figcaption>그림 7.5: 한 열에 다른 열의 배수를 더해도 넓이는 변하지 않는다</figcaption></figure></p>
 <p>이 성질이 왜 중요한가? <strong>행렬식을 바꾸지 않으면서 행렬을 삼각행렬로 바꿀 수 있다</strong>는 뜻이기 때문이다. 그리고 삼각행렬의 행렬식은 대각성분의 곱이므로 즉시 계산된다. 이것이 실제 컴퓨터가 행렬식을 구하는 방법이다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -498,7 +498,7 @@ T(\vv{x}) = x_1T(\vv{e}_1) + \cdots + x_nT(\vv{e}_n)
 <p>2차원에서 자주 쓰이는 변환들을 행렬로 정리해 두자.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 변환</th><th> 행렬</th><th> det</th><th> 특징</th></tr><tr><td>항등</td><td>\(\mtwo{1}{0}{0}{1}\)</td><td>1</td><td>아무것도 안 함</td></tr><tr><td>확대·축소</td><td>\(\mtwo{s_x}{0}{0}{s_y}\)</td><td>\(s_xs_y\)</td><td>축마다 다른 배율</td></tr><tr><td>회전 (\(\theta\))</td><td>\(\mtwo{\cos\theta}{-\sin\theta}{\sin\theta}{\cos\theta}\)</td><td>1</td><td>넓이·길이 보존</td></tr><tr><td>\(x\)축 반사</td><td>\(\mtwo{1}{0}{0}{-1}\)</td><td>\(-1\)</td><td>방향 뒤집힘</td></tr><tr><td>전단 (가로)</td><td>\(\mtwo{1}{k}{0}{1}\)</td><td>1</td><td>넓이 보존</td></tr><tr><td>정사영 (\(x\)축)</td><td>\(\mtwo{1}{0}{0}{0}\)</td><td>0</td><td>차원 붕괴</td></tr></table></div></div>
 <figure class="fig">
-<img class="gfx" src="img/ch07/ch07_img06.png" alt="figure" style="width:299px">
+<img class="gfx" src="img/ch07/ch07_img06.png" alt="figure" style="width:388px">
 <p><figcaption>그림 7.6: 기본 선형변환과 각각의 행렬식</figcaption></figure></p>
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *

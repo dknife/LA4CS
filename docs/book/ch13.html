@@ -391,7 +391,7 @@ for ax in (ax1, ax2):
 plt.tight_layout(); plt.show()</code></pre>
 <div class="listing-caption">코드 13.9: 정육면체를 회전시키고 두 가지 방법으로 투영하기</div></p>
 <figure class="fig">
-<img class="gfx" src="img/ch13/ch13_img01.png" alt="figure" style="width:288px">
+<img class="gfx" src="img/ch13/ch13_img01.png" alt="figure" style="width:374px">
 <p><figcaption>그림 13.1: 두 가지 투영 방식</figcaption></figure></p>
 <p>원근투영에서 나눗셈이 등장하는 것이 동차좌표의 진짜 이유다. 동차좌표 \((x, y, z, w)\)를 실제 좌표로 되돌릴 때 \(w\)로 나누는데, 투영행렬이 \(w\) 자리에 깊이 값을 넣어 주면 <strong>나눗셈이 자동으로 원근감을 만들어 낸다.</strong> GPU 파이프라인이 하는 일이 정확히 이것이다.</p>
 <p>두 투영의 차이를 3차원 공간에서 직접 보자. 회전한 정육면체(회색) 위쪽에 화면(옅은 회색 판)을 두고, 각 꼭짓점에서 화면으로 가는 광선을 점선으로 그린다. 직교투영은 광선이 모두 \(z\)축에 평행하고, 원근투영은 광선이 모두 눈(검은 점)으로 모인다.</p>

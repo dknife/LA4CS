@@ -387,16 +387,16 @@ def inline(ch, s):
                 rel = ch.copy_image(arg)
                 cls = "shot" if cmd == "figimg" else "gfx"
                 # 지면의 width= 를 웹에도 반영한다. 고해상도 PNG 가 원래
-                # 픽셀 크기로 커지는 것을 막는다 (1pt = 4/3px, TikZ SVG 와
-                # 같은 척도). \linewidth 는 img.tikz 와 같은 88% 로 캡.
+                # 픽셀 크기로 커지는 것을 막는다. 척도는 1pt = 4/3px 에
+                # 웹 가독용으로 30% 를 더 키운 것 (max-width:100% 캡).
                 sty = ""
                 if cls == "gfx" and opt:
                     m = re.search(r"width=([\d.]+)pt", opt)
                     if m:
                         sty = (f' style="width:'
-                               f'{round(float(m.group(1)) * 4 / 3)}px"')
+                               f'{round(float(m.group(1)) * 4 / 3 * 1.3)}px"')
                     elif re.search(r"width=\\(linewidth|textwidth)", opt):
-                        sty = ' style="width:88%"'
+                        sty = ' style="width:100%"'
                 if rel:
                     out.append(
                         f'<img class="{cls}" src="{rel}" alt="figure"{sty}>')

@@ -123,7 +123,7 @@
 <h3>덧셈의 두 가지 그림</h3>
 <p>벡터의 덧셈을 기하적으로 설명하는 방법은 두 가지다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch04/ch04_img01.png" alt="figure" style="width:360px">
+<img class="gfx" src="img/ch04/ch04_img01.png" alt="figure" style="width:468px">
 <p><figcaption>그림 4.1: 벡터 덧셈의 두 가지 기하적 해석</figcaption></figure></p>
 <p>①은 두 벡터가 만드는 평행사변형의 대각선이 합이라는 설명이다. 물리에서 두 힘의 합력을 구할 때 쓰는 방식이다.</p>
 <p>②는 \(\vv{a}\)의 끝점에서 \(\vv{b}\)를 이어 붙이는 방식이다. "더한다"는 개념에는 이쪽이 더 충실하다. \(\vv{a}\)만큼 이동한 뒤 이어서 \(\vv{b}\)만큼 이동하면 결국 \(\vv{a}+\vv{b}\)만큼 이동한 것과 같다. 벡터를 <strong>이동</strong>으로 보는 관점이며, 벡터가 셋 이상일 때도 그대로 확장된다.</p>
@@ -185,7 +185,7 @@ a + b + c = [3.  5.5]   c + a + b = [3.  5.5]</pre>
 <p>\(\vv{a} - \vv{b}\)는 \(\vv{a} + (-\vv{b})\)로 이해할 수 있다. 여기서 \(-\vv{b}\)는 \(\vv{b}\)의 모든 성분의 부호를 뒤집은 벡터로, 크기는 같고 방향이 정반대인 <strong class="term-ko">음벡터</strong><sup class="term">negative vector</sup>다.</p>
 <p>뺄셈에는 아주 유용한 해석이 하나 더 있다. <strong>\(\vv{a} - \vv{b}\)는 \(\vv{b}\)의 끝점에서 \(\vv{a}\)의 끝점으로 가는 벡터</strong>다. 실제로 \(\vv{b} + (\vv{a}-\vv{b}) = \vv{a}\)이므로, \(\vv{b}\)에 이 벡터를 이어 붙이면 \(\vv{a}\)에 도달한다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch04/ch04_img02.png" alt="figure" style="width:219px">
+<img class="gfx" src="img/ch04/ch04_img02.png" alt="figure" style="width:284px">
 <p><figcaption>그림 4.2: \(\vv{a}-\vv{b}\)는 \(\vv{b}\)에서 \(\vv{a}\)로 가는 벡터</figcaption></figure></p>
 <p>이 해석은 실전에서 매우 자주 쓰인다. 두 데이터 점 사이의 <strong>차이 벡터</strong>가 곧 이것이며, 그 길이가 두 점 사이의 거리다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -242,7 +242,7 @@ c\vv{v} = c\begin{bmatrix} v_1 \\ v_2 \\ \vdots \\ v_n \end{bmatrix}
 \end{equation}</div>
 <p>기하적으로는 <strong>방향은 그대로 둔 채 길이만 \(\abs{c}\)배</strong> 하는 것이다. 단 \(c\)가 음수이면 방향이 정반대로 뒤집힌다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch04/ch04_img03.png" alt="figure" style="width:232px">
+<img class="gfx" src="img/ch04/ch04_img03.png" alt="figure" style="width:302px">
 <p><figcaption>그림 4.3: 스칼라 곱은 길이를 바꾸고, 음수는 방향을 뒤집는다</figcaption></figure></p>
 <p>\(c > 1\)이면 늘어나고, \(0 < c < 1\)이면 줄어들며, \(c < 0\)이면 뒤집힌다. \(c = 0\)이면 영벡터가 된다. 벡터를 스칼라로 나누는 것은 그 역수를 곱하는 것과 같다.</p>
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
@@ -341,7 +341,7 @@ tuvis_render()</code></pre>
 정규화 후 : [1. 1. 1. 1.]</pre>
 <div class="listing-caption">코드 4.8: 여러 벡터를 한꺼번에 정규화하기</div></p>
 <figure class="fig">
-<img class="gfx" src="img/ch04/ch04_img04.png" alt="figure" style="width:217px">
+<img class="gfx" src="img/ch04/ch04_img04.png" alt="figure" style="width:283px">
 <p><figcaption>그림 4.4: 정규화하면 모든 벡터가 단위원 위에 놓인다</figcaption></figure></p>
 <p><code>np.linalg.norm(vs, axis=1, keepdims=True)</code>에서 두 인자가 중요하다. <code>axis=1</code>은 "각 행마다 노름을 구하라"는 뜻이고, <code>keepdims=True</code>는 결과의 형상을 <code>(4,)</code>가 아니라 <code>(4,1)</code>로 유지하라는 뜻이다. 후자가 있어야 브로드캐스팅으로 행마다 나눗셈이 제대로 이루어진다.</p>
 <div class="box caution"><span class="chip">주의</span><p><code>keepdims=True</code>를 빠뜨리면 형상이 <code>(4,)</code>가 되어, <code>(4,2)</code> 배열과 나눌 때 <strong>열 방향으로 브로드캐스팅</strong>되어 버린다. 오류는 나지 않지만 완전히 틀린 결과가 나온다. 형상이 맞는지 늘 확인하자.</p></div>
@@ -412,7 +412,7 @@ print('마스킹   :', a * gate)         # 2번, 4번 성분을 차단</code></p
 <div class="center"><div class="table-wrap"><table><tr><th> 내적의 부호</th><th> 각도</th><th> 의미</th></tr><tr><td>\(\vv{a}\cdot\vv{b} > 0\)</td><td>\(\theta < 90^\circ\)</td><td>대체로 같은 방향을 향한다</td></tr><tr><td>\(\vv{a}\cdot\vv{b} = 0\)</td><td>\(\theta = 90^\circ\)</td><td><strong>직교</strong>한다 (수직)</td></tr><tr><td>\(\vv{a}\cdot\vv{b} < 0\)</td><td>\(\theta > 90^\circ\)</td><td>대체로 반대 방향을 향한다</td></tr></table></div></div>
 <p>특히 두 번째 줄이 결정적이다. <strong>내적이 0이라는 것은 두 벡터가 수직이라는 뜻</strong>이며, 이 사실 하나가 정사영, 최소제곱, QR 분해, 주성분 분석까지 이어지는 긴 사슬의 출발점이다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch04/ch04_img05.png" alt="figure" style="width:400px">
+<img class="gfx" src="img/ch04/ch04_img05.png" alt="figure" style="width:520px">
 <p><figcaption>그림 4.5: 내적의 부호가 알려 주는 두 벡터의 관계</figcaption></figure></p>
 <div class="box exbox"><span class="chip">예제 4.2</span><span class="box-title">내적 계산과 직교 판정</span><p>\(\vv{a} = (3, 1)\), \(\vv{b} = (-1, 3)\)의 내적을 구하고 두 벡터의 관계를 말하시오.
 <div class="solution-label">풀이</div>
@@ -467,7 +467,7 @@ a_1b_2 - a_2b_1
 \end{equation}</div>
 결과 벡터는 \(\vv{a}\)와 \(\vv{b}\) 모두에 수직이며, 크기는 두 벡터가 만드는 평행사변형의 넓이 \(\norm{\vv{a}}\norm{\vv{b}}\sin\theta\)와 같다.</p></div>
 <figure class="fig">
-<img class="gfx" src="img/ch04/ch04_img06.png" alt="figure" style="width:180px">
+<img class="gfx" src="img/ch04/ch04_img06.png" alt="figure" style="width:234px">
 <p><figcaption>그림 4.6: 외적은 두 벡터에 수직인 벡터이며 크기는 평행사변형의 넓이다</figcaption></figure></p>
 <p>외적은 컴퓨터 그래픽스에서 결정적으로 중요하다. 삼각형 면의 <strong>법선 벡터</strong>(면이 향하는 방향)를 구하는 표준적인 방법이 두 변의 외적이며, 이 법선이 있어야 빛이 어떻게 반사되는지 계산할 수 있다. 13장에서 다시 다룬다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -572,7 +572,7 @@ doc1 vs doc3 : 0.09928333399068708
 <div class="listing-caption">코드 4.15: 코사인 유사도와 유클리드 거리의 결정적 차이</div></p>
 <p>결과를 보라. 같은 주제인 doc1과 doc2의 코사인 유사도는 0.997로 거의 1이지만, <strong>유클리드 거리로는 오히려 doc3보다 멀다.</strong> 길이가 다르다는 이유만으로 같은 주제의 문서가 다른 주제의 문서보다 "멀다"고 판정된 것이다. 이 예가 코사인 유사도를 쓰는 이유를 그대로 보여 준다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch04/ch04_img07.png" alt="figure" style="width:185px">
+<img class="gfx" src="img/ch04/ch04_img07.png" alt="figure" style="width:241px">
 <p><figcaption>그림 4.7: 길이가 다르면 거리는 멀어지지만 방향은 그대로다</figcaption></figure></p>
 <p>검색을 흉내 내 보자. 질의 벡터 \(\vv{q}\)(검정) 하나와 문서 벡터 여러 개를 그리고, 각 문서 옆에 \(\vv{q}\)와의 코사인 유사도를 적는다. 유사도가 0.8보다 크면 초록, 0과 0.8 사이면 주황, 음수면 빨강으로 칠했다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -626,7 +626,7 @@ tuvis_render()</code></pre>
 \proj_{\vv{b}}\vv{a} = (\vv{a}\cdot\hat{\vv{b}})\,\hat{\vv{b}}
 \end{equation}</div>
 <figure class="fig">
-<img class="gfx" src="img/ch04/ch04_img08.png" alt="figure" style="width:184px">
+<img class="gfx" src="img/ch04/ch04_img08.png" alt="figure" style="width:239px">
 <p><figcaption>그림 4.8: 정사영: \(\vv{a}\)가 \(\vv{b}\) 위에 드리우는 그림자</figcaption></figure></p>
 <p>정사영의 진짜 가치는 그림 4.8의 점선에 있다. \(\vv{a}\)에서 그림자를 빼고 남은 \(\vv{a} - \proj_{\vv{b}}\vv{a}\)는 <strong>\(\vv{b}\)에 수직</strong>이다. 즉 정사영은 임의의 벡터를 "\(\vv{b}\) 방향 성분"과 "\(\vv{b}\)에 수직인 성분"으로 쪼개는 도구다. 이 분해가 최소제곱법(12장)과 QR 분해(12장)의 뼈대가 된다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np

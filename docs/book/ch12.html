@@ -146,7 +146,7 @@ rank([A|b])  : 3
 <p>여기서 4장의 정사영이 등장한다. 5장에서 배웠듯 \(\mm{A}\vv{x}\)는 \(\mm{A}\)의 열벡터들을 섞어 만든 벡터이므로, \(\vv{x}\)가 무엇이든 \(\mm{A}\vv{x}\)는 반드시 <strong>열공간</strong> \(\Col(\mm{A})\) 안에 있다.</p>
 <p>문제는 \(\vv{b}\)가 그 열공간 밖에 있다는 것이다. 그렇다면 열공간 안에서 \(\vv{b}\)에 가장 가까운 점은 어디인가? <strong>\(\vv{b}\)를 열공간에 정사영한 점</strong>이다.</p>
 <figure class="fig">
-<img class="gfx" src="img/ch12/ch12_img01.png" alt="figure" style="width:257px">
+<img class="gfx" src="img/ch12/ch12_img01.png" alt="figure" style="width:335px">
 <p><figcaption>그림 12.1: 최소제곱 해는 \(\vv{b}\)를 열공간에 정사영한 것</figcaption></figure></p>
 <p>4장에서 배운 정사영의 핵심 성질을 떠올리자. <strong>잔차는 투영 대상에 수직이다.</strong> 여기서는 잔차가 열공간 전체에 수직이어야 하므로, \(\mm{A}\)의 모든 열과 직교해야 한다.</p>
 <div class="mathblock">\begin{equation}
@@ -437,7 +437,7 @@ rcond=1e-06 -&gt; 노름=1.4142e+00, 잔차=1.000e-03</pre>
 <p>\(\mm{Q}\)를 만드는 고전적인 방법이 <strong class="term-ko">그람-슈미트 직교화</strong><sup class="term">Gram-Schmidt process</sup>다. 원리는 4장의 정사영 하나면 충분하다.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 단계</th><th> 하는 일</th></tr><tr><td>①</td><td>첫 벡터를 정규화해 \(\vv{q}_1\)로 삼는다</td></tr><tr><td>②</td><td>다음 벡터에서 <strong>앞서 만든 \(\vv{q}\)들 방향의 성분을 모두 빼낸다</strong></td></tr><tr><td>③</td><td>남은 것(잔차)을 정규화해 \(\vv{q}_2\)로 삼는다</td></tr><tr><td>④</td><td>모든 열에 대해 ②–③을 반복한다</td></tr></table></div></div>
 <figure class="fig">
-<img class="gfx" src="img/ch12/ch12_img02.png" alt="figure" style="width:212px">
+<img class="gfx" src="img/ch12/ch12_img02.png" alt="figure" style="width:276px">
 <p><figcaption>그림 12.2: 그람–슈미트: 앞선 방향의 성분을 빼면 직교하는 방향이 남는다</figcaption></figure></p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 
@@ -588,7 +588,7 @@ print('넘파이 lstsq :', np.round(np.linalg.lstsq(A, b, rcond=None)[0], 8))</c
 <code>np.linalg.lstsq</code>는 SVD를 사용한다. 랭크가 부족해도 안전하게 최소노름 해를 준다.</p></div>
 <h3>QR 알고리즘  —  고유값을 구하는 방법</h3>
 <p>9장에서 예고했던 QR 알고리즘을 이제 구현할 수 있다. 아이디어는 놀랄 만큼 단순하다.</p>
-<div class="center"><img class="gfx" src="img/ch12/ch12_img03.png" alt="figure" style="width:453px"></div>
+<div class="center"><img class="gfx" src="img/ch12/ch12_img03.png" alt="figure" style="width:589px"></div>
 <p>분해하고, 순서를 바꿔 다시 곱한다. 이것을 반복하면 행렬이 점점 상삼각행렬에 가까워지고, 대각성분이 고유값으로 수렴한다.</p>
 <p>왜 이것이 통할까? \(\mm{A}_{k+1} = \mm{R}_k\mm{Q}_k = \mm{Q}_k\tp\mm{A}_k\mm{Q}_k\)이므로, 각 단계가 <strong>직교 닮음변환</strong>이다. 10장에서 배웠듯 닮음변환은 고유값을 보존한다. 따라서 모든 \(\mm{A}_k\)가 같은 고유값을 가지며, 그 극한이 삼각행렬이면 대각성분이 곧 고유값이다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -616,7 +616,7 @@ print('넘파이 eigh :', np.round(np.linalg.eigh(S)[0], 6))</code></pre>
 <p>지금까지 네 가지 분해를 배웠다. 한자리에 모아 정리하자.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 분해</th><th> 형태</th><th> 조건</th><th> 주된 용도</th></tr><tr><td>LU (8장)</td><td>\(\mm{P}\mm{A} = \mm{L}\mm{U}\)</td><td>정방</td><td>연립방정식, 행렬식</td></tr><tr><td>QR (12장)</td><td>\(\mm{A} = \mm{Q}\mm{R}\)</td><td>열이 독립</td><td>최소제곱, 고유값 알고리즘</td></tr><tr><td>고유값 (10장)</td><td>\(\mm{A} = \mm{V}\mm{\Lambda}\mm{V}\inv\)</td><td>대각화 가능</td><td>거듭제곱, 동역학, 정상상태</td></tr><tr><td>SVD (11장)</td><td>\(\mm{A} = \mm{U}\mm{\Sigma}\mm{V}\tp\)</td><td><strong>제약 없음</strong></td><td>압축, PCA, 유사 역행렬, 랭크</td></tr></table></div></div>
 <p>아래로 갈수록 강력해지지만 비용도 커진다. <strong>필요한 만큼만 강한 도구를 쓰는 것</strong>이 좋은 선택이다.</p>
-<div class="center"><img class="gfx" src="img/ch12/ch12_img04.png" alt="figure" style="width:492px"></div>
+<div class="center"><img class="gfx" src="img/ch12/ch12_img04.png" alt="figure" style="width:640px"></div>
 <h3>같은 문제를 여러 방법으로 풀어 보기</h3>
 <p>\(\mm{A}\vv{x}=\vv{b}\)를 정방행렬에 대해 여러 방법으로 풀고 비용과 정확도를 비교해 보자.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
