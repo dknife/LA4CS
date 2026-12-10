@@ -415,11 +415,11 @@ img.shot:hover { filter: brightness(0.92); }
 .table-wrap tr:hover td { background: var(--bg); }
 /* \multicolumn 한 칸짜리 카테고리 구분 행 (부록 B 함수 목록 등) */
 .table-wrap tr.cat td {
-  background: var(--bg-2); color: var(--deepblue, #163864);
+  background: #ddeefa; color: var(--deepblue, #163864);
   font-weight: 700; font-size: 0.85rem;
   padding-top: 0.45rem; padding-bottom: 0.45rem;
 }
-.table-wrap tr.cat:hover td { background: var(--bg-2); }
+.table-wrap tr.cat:hover td { background: #ddeefa; }
 .table-caption { margin-bottom: 0.5rem; }
 
 blockquote.bodyquote {
