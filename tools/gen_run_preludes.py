@@ -8,10 +8,19 @@
 
     코드의 djb2-xor 해시(book.js 의 codeKey 와 같은 방식) -> 앞 블록들을 이어 붙인 코드
 
-같은 .tex 파일 안의 앞선 pycode 블록 전부를 준비 코드로 삼는다.
-원고 검증(verify_outputs.py)이 바로 이 방식으로 실행해 통과했으므로 안전하다.
+준비 코드는 꼭 필요한 만큼만 붙인다.
 
-    python3 tools/gen_run_preludes.py
+- 블록이 밖에서 가져와야 하는 이름(AST 분석)이 없으면 준비 코드를 붙이지
+  않는다 — 이 책의 블록 대부분은 import 부터 다시 시작하는 자급자족 코드다.
+- 이름이 필요하면 같은 .tex 파일의 앞 블록 중 그 이름을 참조(정의 포함)하는
+  것들만 뒤에서부터 골라 담는다. 제자리 수정 같은 간접 의존까지 보수적으로
+  포함하기 위해 '정의하는 블록'이 아니라 '참조하는 블록'을 기준으로 삼는다.
+- 그래도 해결되지 않으면 옛 방식(앞 블록 전부)으로 되돌아간다.
+
+    python3 tools/gen_run_preludes.py            # 생성 (+문법 자체 점검)
+    python3 tools/gen_run_preludes.py --check    # 실제 실행 검증까지
+                                                 # (실패하면 그 블록만 전체
+                                                 #  프렐류드로 자동 복귀)
 
 plotly 를 쓰는 tuvis 예제는 이 실행기에서 돌릴 수 없으므로
 concept-codes.json 에 넣어 '설명을 돕는 개념 코드'로 표시한다.
@@ -21,6 +30,7 @@ import builtins
 import json
 import os
 import re
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -118,18 +128,20 @@ def missing_imports(code: str) -> str:
     return "\n".join(need) + "\n\n" if need else ""
 
 
-def unresolved_names(code: str) -> set:
-    """코드가 쓰지만 어디에도 정의되지 않은 이름을 찾는다.
+def block_names(code: str):
+    """(정의하는 이름, 쓰는 이름 전부, 밖에서 와야 하는 이름) 을 돌려준다.
 
-    연습문제에는 \"이 코드의 잘못된 점을 찾으시오\" 처럼 앞뒤 맥락이 없는
-    발췌가 있다. 그런 블록은 실행할 수 없으므로 미리 걸러 낸다.
+    문법 오류(맥락 없는 발췌 등)면 (None, None, None).
+    증강 대입(x += 1)의 대상은 읽기이기도 하므로 '쓰는 이름'에도 넣는다.
     """
     try:
         tree = ast.parse(code)
     except SyntaxError:
-        return set()
+        return None, None, None
     assigned, used = set(), set()
     for node in ast.walk(tree):
+        if isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name):
+            used.add(node.target.id)
         if isinstance(node, ast.Name):
             (assigned if isinstance(node.ctx, ast.Store) else used).add(node.id)
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -142,24 +154,122 @@ def unresolved_names(code: str) -> set:
             assigned.add(node.name)
     if "from tuvis import *" in code:
         assigned |= TUVIS_NAMES
-    return used - assigned - set(dir(builtins))
+    return assigned, used, used - assigned - set(dir(builtins))
+
+
+def unresolved_names(code: str) -> set:
+    """코드가 쓰지만 어디에도 정의되지 않은 이름을 찾는다.
+
+    연습문제에는 \"이 코드의 잘못된 점을 찾으시오\" 처럼 앞뒤 맥락이 없는
+    발췌가 있다. 그런 블록은 실행할 수 없으므로 미리 걸러 낸다.
+    """
+    _, _, ext = block_names(code)
+    return ext if ext is not None else set()
+
+
+def pick_prelude_blocks(earlier, need):
+    """필요한 이름(need)을 해결하는 앞 블록들의 최소 목록을 고른다.
+
+    뒤에서부터 보며 '필요한 이름을 참조하는' 블록을 담는다. 담긴 블록이
+    또 밖에서 가져오는 이름은 필요 목록에 더한다. 해결 못 한 이름이 남으면
+    None (호출 쪽에서 앞 블록 전부로 되돌아간다).
+    """
+    demand = set(need)
+    chosen = []
+    for body, assigned, used, ext in reversed(earlier):
+        if assigned is None:            # 문법 오류 블록은 판단 불가
+            return None
+        if (assigned | used) & demand:
+            chosen.append(body)
+            demand |= ext
+            demand -= assigned
+    return None if demand else chosen[::-1]
+
+
+def build_prelude(bodies, body):
+    """고른 앞 블록들(bodies)로 준비 코드 문자열을 만든다.
+
+    book.js 는 `pre + code` 로 그냥 이어 붙인다. 끝에 빈 줄을 두지 않으면
+    앞 블록의 마지막 줄과 이 블록의 첫 줄이 한 줄로 붙어 SyntaxError 가 난다.
+    """
+    prev = "\n\n".join(bodies) + "\n" + PRELUDE_MARK + "\n\n"
+    return missing_imports(prev + body) + prev
+
+
+def exec_check(units, preludes, fallbacks):
+    """준비 코드 + 블록을 실제로 실행해 본다 (--check).
+
+    최소 선택이 놓친 의존(이름 분석 밖의 상태 공유 등)이 있으면 그 블록만
+    옛 방식(앞 블록 전부)으로 되돌린다. 전체 방식으로도 실패하면 환경
+    문제(파일·네트워크 등)로 보고 경고만 남긴다.
+    """
+    import contextlib
+    import io
+
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    sys.path.insert(0, str(TEX / "code"))          # from tuvis import *
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        plt.show = lambda *a, **k: None
+    except ImportError:
+        pass
+    try:
+        import plotly.basedatatypes as pb
+        pb.BaseFigure.show = lambda *a, **k: None  # tuvis_render() 무음화
+    except ImportError:
+        pass
+
+    def run(src):
+        ns = {"__name__": "__main__"}
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(compile(src, "<web>", "exec"), ns)
+        try:
+            import matplotlib.pyplot as plt
+            plt.close("all")
+        except ImportError:
+            pass
+
+    reverted = envfail = 0
+    for key, body, where in units:
+        try:
+            run(preludes.get(key, "") + body)
+            continue
+        except Exception as e:
+            first = e
+        if key in fallbacks:
+            try:
+                run(fallbacks[key] + body)
+                preludes[key] = fallbacks[key]     # 최소 선택이 틀렸다 — 복귀
+                reverted += 1
+                print(f"  !! 전체 프렐류드로 복귀 {where}: {type(first).__name__}: {first}")
+                continue
+            except Exception:
+                pass
+        envfail += 1
+        print(f"  ~~ 실행 불가(환경 문제로 추정) {where}: {type(first).__name__}: {first}")
+    print(f"실행 검증 : {len(units)}개 중 복귀 {reverted}건, 환경 문제 {envfail}건")
 
 
 def main():
     preludes = {}
+    fallbacks = {}          # 최소 선택이 틀렸을 때를 위한 옛 방식(앞 블록 전부)
     concepts = []
+    units = []              # (key, body, 위치) — --check 용
     n_blocks = 0
+    n_self = n_min = n_full = 0
 
     for f in source_files():
         blocks = PYCODE.findall(f.read_text(encoding="utf-8"))
         n_blocks += len(blocks)
+        earlier = []        # (body, assigned, used, external)
         for i, code in enumerate(blocks):
             body = code.strip("\n")
             if not_runnable(body):
                 concepts.append(code_key(body))
                 continue
-            earlier = [b.strip("\n") for b in blocks[:i]
-                       if not not_runnable(b.strip("\n"))]
+            info = block_names(body)
             if not earlier:
                 # 앞 블록이 없더라도 import 가 빠졌으면 그것만 채워 준다
                 fix = missing_imports(body)
@@ -167,14 +277,41 @@ def main():
                     concepts.append(code_key(body))  # 맥락 없는 발췌
                 elif fix:
                     preludes[code_key(body)] = fix + PRELUDE_MARK + "\n\n"
+                earlier.append((body, *info))
                 continue
-            # book.js 는 `pre + code` 로 그냥 이어 붙인다. 끝에 빈 줄을 두지 않으면
-            # 앞 블록의 마지막 줄과 이 블록의 첫 줄이 한 줄로 붙어 SyntaxError 가 난다.
-            prev = "\n\n".join(earlier) + "\n" + PRELUDE_MARK + "\n\n"
-            prev = missing_imports(prev) + prev
-            # 앞 블록이 정의한 이름을 쓰지 않는 블록에는 준비 코드가 필요 없다.
-            # 판단이 어려우므로 앞 블록을 모두 붙인다(원고 검증과 같은 방식).
-            preludes[code_key(body)] = prev
+
+            key = code_key(body)
+            full = build_prelude([e[0] for e in earlier], body)
+            fix = missing_imports(body)
+            assigned, used, need = block_names(fix + body)
+            if need is None:
+                # 문법 분석 불가(발췌 등) — 옛 방식대로 전부 붙인다
+                preludes[key] = full
+                n_full += 1
+            elif not need:
+                # 자급자족 — 준비 코드가 필요 없다 (빠진 import 만 채운다)
+                if fix:
+                    preludes[key] = fix + PRELUDE_MARK + "\n\n"
+                fallbacks[key] = full
+                n_self += 1
+            else:
+                chosen = pick_prelude_blocks(earlier, need)
+                pre = None if chosen is None else build_prelude(chosen, body)
+                if pre is None or unresolved_names(pre + body):
+                    preludes[key] = full           # 분석이 못 미친 경우
+                    n_full += 1
+                elif len(chosen) < len(earlier):
+                    preludes[key] = pre
+                    fallbacks[key] = full          # --check 실패 시 복귀용
+                    n_min += 1
+                else:
+                    preludes[key] = pre
+                    n_full += 1
+            units.append((key, body, f"{f.parent.name}/{f.name} 블록 {i + 1}"))
+            earlier.append((body, *info))
+
+    if "--check" in sys.argv:
+        exec_check(units, preludes, fallbacks)
 
     (OUT / "run-preludes.json").write_text(
         json.dumps(preludes, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -182,6 +319,9 @@ def main():
         json.dumps(sorted(set(concepts)), ensure_ascii=False, indent=1),
         encoding="utf-8")
     print(f"코드 블록 {n_blocks}개")
+    print(f"  자급자족(준비 코드 없음) : {n_self}개")
+    print(f"  필요한 앞 블록만 포함    : {n_min}개")
+    print(f"  앞 블록 전부 포함        : {n_full}개")
     print(f"run-preludes.json  : {len(preludes)}개")
     print(f"concept-codes.json : {len(set(concepts))}개 (실행 대상 아님)")
 
