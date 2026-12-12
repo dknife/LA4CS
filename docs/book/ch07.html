@@ -66,7 +66,7 @@
 <div class="nav-ch"><a class="nav-ch-link" href="ch06.html"><span class="nav-num">06</span> 역행렬: 되돌리는 변환</a>
 </div>
 <div class="nav-ch current"><a class="nav-ch-link" href="ch07.html"><span class="nav-num">07</span> 행렬식과 선형변환</a>
-<div class="nav-secs"><a class="nav-sec" href="ch07.html#sec1">7.1 행렬식의 개념: 넓이의 배율</a><a class="nav-sec" href="ch07.html#sec2">7.2 행렬식의 계산: 소행렬식과 여인자</a><a class="nav-sec" href="ch07.html#sec3">7.3 행렬식의 성질</a><a class="nav-sec" href="ch07.html#sec4">7.4 선형변환과 행렬식</a><a class="nav-sec" href="ch07.html#labs">실습을 통한 개념 정리</a><a class="nav-sec" href="ch07.html#summary">7장 요약</a><a class="nav-sec" href="ch07.html#exercises">연습문제</a></div>
+<div class="nav-secs"><a class="nav-sec" href="ch07.html#sec1">7.1 행렬식의 개념: 넓이의 배율</a><a class="nav-sec" href="ch07.html#sec2">7.2 행렬식의 계산: 소행렬식과 여인자</a><a class="nav-sec" href="ch07.html#sec3">7.3 행렬식의 성질</a><a class="nav-sec" href="ch07.html#sec4">7.4 행렬식으로 구하는 역행렬: 수반행렬</a><a class="nav-sec" href="ch07.html#sec5">7.5 선형변환과 행렬식</a><a class="nav-sec" href="ch07.html#labs">실습을 통한 개념 정리</a><a class="nav-sec" href="ch07.html#summary">7장 요약</a><a class="nav-sec" href="ch07.html#exercises">연습문제</a></div>
 </div>
 <div class="nav-ch"><a class="nav-ch-link" href="ch08.html"><span class="nav-num">08</span> 선형방정식의 풀이</a>
 </div>
@@ -100,6 +100,7 @@
 <li>행렬식의 부호가 무엇을 뜻하는지 말할 수 있다.</li>
 <li>소행렬식과 여인자로 \(3\times3\) 이상의 행렬식을 계산할 수 있다.</li>
 <li>행렬식의 주요 성질을 알고 계산에 활용할 수 있다.</li>
+<li>수반행렬로 역행렬을 구하고, \(2\times2\) 역행렬 공식이 어디서 왔는지 설명할 수 있다.</li>
 <li>확대·회전·전단·반사 변환을 행렬로 쓰고 그 행렬식을 해석할 수 있다.</li>
 </ul></div></details></p></div>
 <p>6장에서 \(2\times2\) 행렬의 역행렬 공식에 \(ad-bc\)라는 값이 등장했고, 이 값이 0이면 역행렬이 없다는 것을 보았다. 이 값에는 <strong class="term-ko">행렬식</strong><sup class="term">determinant</sup>이라는 이름이 붙어 있다. determinant는 "결정하는 것", "판별하는 것"이라는 뜻인데, 무엇을 판별한다는 말일까? 바로 <strong>역행렬의 존재 여부</strong>, 나아가 <strong>연립방정식이 유일한 해를 갖는지</strong>를 판별한다.</p>
@@ -472,10 +473,232 @@ sheared box  det =  6.00, a.(b x c) =  6.00</pre>
 <div class="listing-caption">코드 7.10: 기울여도 부피가 같은 두 평행육면체</div></p>
 <div class="center"><img class="tikz" src="img/ch07/fig03.svg" alt="figure" style="width:637px"></div>
 <p>오른쪽 상자는 크게 기울었지만 노란 밑면의 넓이(2)와 밑면에서 잰 높이(3)는 그대로이므로 부피도 6 그대로다. 행렬식과 스칼라 삼중적도 똑같이 6을 내놓는다. <strong>\(3\times3\) 행렬식은 평행육면체의 부피이고, 전단은 그 부피를 바꾸지 않는다.</strong> 그림을 돌려 가며 두 상자의 높이를 비교해 보자.</p>
-<h2 id="sec4">7.4 선형변환과 행렬식</h2>
+<h2 id="sec4">7.4 행렬식으로 구하는 역행렬: 수반행렬</h2>
+<p>6장에서 \(2\times2\) 행렬의 역행렬 공식을 배웠다. 주대각선의 두 값을 바꾸고, 반대각선의 두 값에 마이너스를 붙이고, 전체를 \(ad-bc\)로 나누는 공식이었다. 그때는 외워 두자고만 했다. 이제 물을 차례다. <strong>이 공식은 어디서 왔는가? \(3\times3\) 이상에도 같은 꼴의 공식이 있는가?</strong></p>
+<p>답은 둘 다 7.2절의 <strong>여인자</strong>에 있다. 여인자 전개는 행렬식을 구하는 방법이었지만, 여인자들을 한데 모아 놓으면 역행렬이 통째로 나온다.</p>
+<h3>남의 여인자로 전개하면 0이 된다</h3>
+<p>여인자 전개는 한 행의 성분에 <strong>그 행의</strong> 여인자를 곱해 더하는 것이었다. \(i\)행을 따라 전개하면
+<div class="mathblock">\[
+a_{i1}C_{i1} + a_{i2}C_{i2} + \cdots + a_{in}C_{in} = \det(\mm{A})
+\]</div>
+이다. 그렇다면 성분은 \(k\)행에서 가져오고 여인자는 다른 행인 \(i\)행의 것을 쓰면 어떻게 될까?</p>
+<p>여인자 \(C_{i1}, \ldots, C_{in}\)은 \(i\)행을 지우고 만든 값이므로 <strong>\(i\)행에 무엇이 적혀 있든 달라지지 않는다.</strong> 따라서 \(a_{k1}C_{i1} + \cdots + a_{kn}C_{in}\)은 \(\mm{A}\)의 \(i\)행을 \(k\)행으로 덮어쓴 행렬을 \(i\)행을 따라 전개한 것과 같다. 그런데 그 행렬은 \(i\)행과 \(k\)행이 똑같다. 7.3절의 성질 (8)에 따라 두 행이 같은 행렬의 행렬식은 0이다.</p>
+<div class="box thmbox"><span class="chip">정리 7.4</span><span class="box-title">자기 여인자와 남의 여인자</span><p>\(\mm{A} \in \Rmat{n}{n}\)의 \(k\)행 성분에 \(i\)행의 여인자를 곱해 더하면
+<div class="mathblock">\begin{equation}
+\sum_{j=1}^{n} a_{kj}C_{ij} =
+\begin{cases}
+\det(\mm{A}) & (k = i) \\
+0 & (k \neq i)
+\end{cases}
+\label{eq:ch07_aliencofactor}
+\end{equation}</div>
+이다. 열에 대해서도 똑같이 성립한다.</p></div>
+<p>넓이의 말로 옮기면 이렇다. 한 행을 다른 행으로 덮어쓰면 평행육면체의 두 모서리가 겹쳐 납작해지고, 부피가 사라진다. 7.2절의 행렬로 확인해 보자.</p>
+<pre class="line-numbers"><code class="language-python">import numpy as np
+
+A = np.array([[2., -1., 3.],
+              [1.,  4., 0.],
+              [5.,  2., -2.]])
+
+def minor(A, i, j):
+    """i행 j열을 지운 부분행렬"""
+    return np.delete(np.delete(A, i, axis=0), j, axis=1)
+
+def cofactor_matrix(A):
+    """모든 성분의 여인자를 모은 여인자 행렬"""
+    n = A.shape[0]
+    C = np.zeros((n, n))
+    for i in range(n):
+        for j in range(n):
+            C[i, j] = (-1) ** (i + j) * np.linalg.det(minor(A, i, j))
+    return C
+
+C = cofactor_matrix(A)
+print(np.round(C, 6))
+print('1행 . 1행의 여인자 :', np.round(A[0] @ C[0], 6))   # 자기 여인자 -&gt; det(A)
+print('2행 . 1행의 여인자 :', np.round(A[1] @ C[0], 6))   # 남의 여인자 -&gt; 0
+print('3행 . 1행의 여인자 :', np.round(A[2] @ C[0], 6))   # 남의 여인자 -&gt; 0</code></pre>
+<p><pre class="pyout">[[ -8.   2. -18.]
+ [  4. -19.  -9.]
+ [-12.   3.   9.]]
+1행 . 1행의 여인자 : -72.0
+2행 . 1행의 여인자 : 0.0
+3행 . 1행의 여인자 : 0.0</pre>
+<div class="listing-caption">코드 7.11: 자기 여인자와 곱하면 행렬식, 남의 여인자와 곱하면 0</div></p>
+<p>1행의 여인자 \((-8,\ 2,\ -18)\)은 1행 \((2,\ -1,\ 3)\)과 곱하면 \(-72\), 곧 \(\det(\mm{A})\)가 되고, 2행 \((1,\ 4,\ 0)\)이나 3행 \((5,\ 2,\ -2)\)와 곱하면 0이 된다. "자기 자리에서는 \(\det(\mm{A})\), 나머지 자리에서는 0"이라는 모양은 낯이 익다. <strong>항등행렬에 \(\det(\mm{A})\)를 곱한 모양</strong>이다.</p>
+<h3>수반행렬</h3>
+<p>식 \(\eqref{eq:ch07_aliencofactor}\)의 좌변은 "\(k\)행과 무언가의 내적"이므로 행렬 곱으로 적을 수 있다. \(\mm{A}\)의 \(k\)행과 곱해지려면 여인자 \(C_{i1}, \ldots, C_{in}\)이 <strong>열</strong>로 서 있어야 한다. 그래서 여인자를 모은 행렬을 전치한다.</p>
+<div class="box defbox"><span class="chip">정의 7.2</span><span class="box-title">수반행렬</span><p>\(\mm{A} \in \Rmat{n}{n}\)의 여인자 \(C_{ij}\)를 \((i, j)\) 성분으로 하는 행렬을 <strong class="term-ko">여인자 행렬</strong><sup class="term">cofactor matrix</sup> \(\mm{C}\)라 하고, 그 전치를 \(\mm{A}\)의 <strong class="term-ko">수반행렬</strong><sup class="term">adjugate matrix</sup>이라 한다.
+<div class="mathblock">\begin{equation}
+\adj(\mm{A}) = \mm{C}\tp =
+\begin{bmatrix}
+C_{11} & C_{21} & \cdots & C_{n1} \\
+C_{12} & C_{22} & \cdots & C_{n2} \\
+\vdots & \vdots & \ddots & \vdots \\
+C_{1n} & C_{2n} & \cdots & C_{nn}
+\end{bmatrix}
+\end{equation}</div>
+첨자의 순서가 뒤집혀 있음에 주의하자. \(\adj(\mm{A})\)의 \((i, j)\) 성분은 \(C_{ji}\)다.</p></div>
+<p>수반행렬은 딸림행렬 또는 고전적 수반행렬(classical adjoint)이라고도 부른다. 이제 식 \(\eqref{eq:ch07_aliencofactor}\)을 행렬 하나로 적을 수 있다. \(\mm{A}\,\adj(\mm{A})\)의 \((k, i)\) 성분은 \(\mm{A}\)의 \(k\)행과 \(\adj(\mm{A})\)의 \(i\)열, 곧 \(i\)행의 여인자들과의 내적이므로 \(k=i\)일 때 \(\det(\mm{A})\)이고 나머지는 0이다.</p>
+<div class="box thmbox"><span class="chip">정리 7.5</span><span class="box-title">수반행렬과 역행렬</span><p>\(\mm{A} \in \Rmat{n}{n}\)에 대하여
+<div class="mathblock">\begin{equation}
+\mm{A}\,\adj(\mm{A}) = \adj(\mm{A})\,\mm{A} = \det(\mm{A})\,\Id
+\label{eq:ch07_adjidentity}
+\end{equation}</div>
+가 성립한다. 따라서 \(\det(\mm{A}) \neq 0\)이면 \(\mm{A}\)는 가역이고
+<div class="mathblock">\begin{equation}
+\mm{A}\inv = \frac{1}{\det(\mm{A})}\,\adj(\mm{A})
+\label{eq:ch07_adjinverse}
+\end{equation}</div>
+이다.</p></div>
+<p>식 \(\eqref{eq:ch07_adjidentity}\)는 \(\det(\mm{A}) = 0\)이어도 성립한다. 다만 그때는 우변이 영행렬이 되어 나눌 것이 없다. 6장에서 "행렬식이 0이면 역행렬이 없다"고 했던 이유가 공식에서는 <strong>0으로 나눌 수 없다</strong>는 모습으로 나타난다.</p>
+<h3>\(2\times2\) 공식을 다시 보기</h3>
+<p>\(\mm{A} = \mtwo{a}{b}{c}{d}\)에서 한 행과 한 열을 지우면 숫자 하나만 남으므로 여인자는 곧바로 나온다.
+<div class="mathblock">\[
+C_{11} = d, \qquad C_{12} = -c, \qquad C_{21} = -b, \qquad C_{22} = a
+\]</div>
+이것을 전치해 늘어놓고 \(\det(\mm{A}) = ad-bc\)로 나누면
+<div class="mathblock">\[
+\mm{A}\inv = \frac{1}{\det(\mm{A})}\begin{bmatrix} C_{11} & C_{21} \\ C_{12} & C_{22} \end{bmatrix}
+= \frac{1}{ad-bc}\mtwo{d}{-b}{-c}{a}
+\]</div>
+이다. 6장의 공식 그대로다. <strong>"주대각선은 맞바꾸고 반대각선에는 마이너스"라는 요령은 수반행렬을 만드는 절차였다.</strong> 대각 성분이 서로 자리를 바꾸는 것은 상대편을 지우고 남은 값이기 때문이고, 마이너스는 체스판 부호에서 온다.</p>
+<h3>\(3\times3\) 역행렬을 손으로 구하기</h3>
+<div class="box exbox"><span class="chip">예제 7.3</span><span class="box-title">수반행렬로 역행렬 구하기</span><p>\(\mm{A} = \begin{bmatrix} 2&-1&3 \\ 1&4&0 \\ 5&2&-2 \end{bmatrix}\)의 역행렬을 수반행렬로 구하시오.
+<div class="solution-label">풀이</div>
+<strong>1단계: 여인자 아홉 개를 구한다.</strong> 각 성분의 행과 열을 지우고 남은 \(2\times2\) 행렬식에 체스판 부호를 붙인다.</p>
+<div class="mathblock">\begin{align*}
+C_{11} &= +\det\mtwo{4}{0}{2}{-2} = -8, &
+C_{12} &= -\det\mtwo{1}{0}{5}{-2} = 2, &
+C_{13} &= +\det\mtwo{1}{4}{5}{2} = -18 \\
+C_{21} &= -\det\mtwo{-1}{3}{2}{-2} = 4, &
+C_{22} &= +\det\mtwo{2}{3}{5}{-2} = -19, &
+C_{23} &= -\det\mtwo{2}{-1}{5}{2} = -9 \\
+C_{31} &= +\det\mtwo{-1}{3}{4}{0} = -12, &
+C_{32} &= -\det\mtwo{2}{3}{1}{0} = 3, &
+C_{33} &= +\det\mtwo{2}{-1}{1}{4} = 9
+\end{align*}</div>
+<p><strong>2단계: 행렬식을 구한다.</strong> 이미 구한 1행의 여인자를 쓰면 된다.
+<div class="mathblock">\[
+\det(\mm{A}) = 2\cdot(-8) + (-1)\cdot2 + 3\cdot(-18) = -72
+\]</div></p>
+<p><strong>3단계: 여인자 행렬을 전치하고 행렬식으로 나눈다.</strong>
+<div class="mathblock">\[
+\mm{A}\inv = \frac{1}{-72}
+\begin{bmatrix} -8 & 4 & -12 \\ 2 & -19 & 3 \\ -18 & -9 & 9 \end{bmatrix}
+\]</div></p>
+<p>검산: \(\mm{A}\)의 2행과 \(\adj(\mm{A})\)의 2열을 곱하면 \(1\cdot4 + 4\cdot(-19) + 0\cdot(-9) = -72\)이고, 2행과 1열을 곱하면 \(1\cdot(-8) + 4\cdot2 + 0\cdot(-18) = 0\)이다.  ✓</p></div>
+<p>전치를 잊는 것이 가장 흔한 실수다. 여인자를 구한 순서대로 적은 것은 여인자 행렬 \(\mm{C}\)이고, 역행렬에 들어가는 것은 그것을 뒤집은 \(\mm{C}\tp\)다. 같은 과정을 코드로 옮기면 세 줄이다.</p>
+<pre class="line-numbers"><code class="language-python">def adjugate(A):
+    """수반행렬: 여인자 행렬의 전치"""
+    return cofactor_matrix(A).T
+
+adjA = adjugate(A)
+detA = np.linalg.det(A)
+
+print('adj(A) =')
+print(np.round(adjA).astype(int))
+print('A @ adj(A) =')
+print(np.round(A @ adjA).astype(int))
+
+A_inv = adjA / detA                        # 수반행렬을 행렬식으로 나눈다
+print('np.linalg.inv 와 같은가 :', np.allclose(A_inv, np.linalg.inv(A)))</code></pre>
+<p><pre class="pyout">adj(A) =
+[[ -8   4 -12]
+ [  2 -19   3]
+ [-18  -9   9]]
+A @ adj(A) =
+[[-72   0   0]
+ [  0 -72   0]
+ [  0   0 -72]]
+np.linalg.inv 와 같은가 : True</pre>
+<div class="listing-caption">코드 7.12: 수반행렬로 역행렬 구하기</div></p>
+<p>\(\mm{A}\,\adj(\mm{A})\)를 색으로 보면 정리의 내용이 한눈에 들어온다. \(\mm{A}\)에도 \(\adj(\mm{A})\)에도 아무 규칙이 보이지 않지만, 둘을 곱하면 대각선에만 같은 값이 남고 나머지는 모두 지워진다.</p>
+<p><pre class="line-numbers"><code class="language-python">from tuvis import *
+
+axes = tuvis_start('matrix', ncols=3)
+show_matrix(axes[0], A, fmt='{:.0f}', title='A')
+show_matrix(axes[1], adjA, fmt='{:.0f}', title='adj(A)')
+show_matrix(axes[2], A @ adjA, fmt='{:.0f}', title='A @ adj(A)')
+tuvis_render()</code></pre>
+<div class="listing-caption">코드 7.13: \(\mm{A}\)와 수반행렬을 곱하면 대각선만 남는다</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig04.svg" alt="figure" style="width:263px"></div>
+<div class="box caution"><span class="chip">주의</span><p><strong>수반행렬 공식도 실전용이 아니다.</strong> \(n\times n\) 행렬이면 여인자가 \(n^2\)개이고 그 하나하나가 \((n-1)\times(n-1)\) 행렬식이다. \(3\times3\)만 되어도 \(2\times2\) 행렬식을 아홉 번 구해야 했다. 넘파이의 <code>np.linalg.inv</code>는 이 공식을 쓰지 않고 8장에서 배울 소거법을 쓴다. 손으로 구할 때도 \(4\times4\)부터는 8장의 가우스-조르당 소거법이 훨씬 빠르다.</p></div>
+<p>그럼에도 이 공식을 배우는 이유는 <strong>역행렬이 어떻게 생겼는지를 알려 주기 때문</strong>이다. 소거법은 답을 내놓을 뿐 답의 모양을 말해 주지 않는다. 식 \(\eqref{eq:ch07_adjinverse}\)에서는 다음이 바로 읽힌다.</p>
+<ul>
+<li>역행렬의 모든 성분은 \(\det(\mm{A})\)로 나눈 값이다. 그래서 \(\det(\mm{A})\)가 0에 가까우면 역행렬의 성분이 한꺼번에 커진다. 6.4절에서 거의 특이한 행렬의 해가 작은 변화에도 크게 흔들렸던 까닭이 여기에 있다.</li>
+<li>성분이 모두 정수이고 \(\det(\mm{A}) = \pm1\)이면 역행렬의 성분도 모두 정수다. 여인자는 곱셈과 덧셈만으로 만들어지기 때문이다.</li>
+</ul>
+<div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">행렬식을 미분하면 여인자가 나온다</span><p>\(i\)행 전개 \(\det(\mm{A}) = a_{i1}C_{i1} + \cdots + a_{in}C_{in}\)을 다시 보자. 여인자 \(C_{ij}\)는 \(i\)행과 \(j\)열을 지우고 만들었으므로 그 안에 \(a_{ij}\)가 들어 있지 않다. 따라서 행렬식을 성분 \(a_{ij}\) 하나로 미분하면 그 계수만 남는다.
+<div class="mathblock">\[
+\frac{\partial \det(\mm{A})}{\partial a_{ij}} = C_{ij}
+\qquad\text{곧}\qquad
+\frac{\partial \det(\mm{A})}{\partial \mm{A}} = \mm{C} = \det(\mm{A})\,(\mm{A}\inv)\tp
+\]</div>
+<strong>여인자는 "이 성분을 조금 키우면 부피가 얼마나 늘어나는가"를 뜻한다.</strong> 인공지능에서는 이 식을 로그와 함께 쓴다. \(\log\abs{\det(\mm{A})}\)를 \(\mm{A}\)로 미분하면 \((\mm{A}\inv)\tp\)이 되는데, 다변량 정규분포의 가능도를 최대화하거나 정규화 흐름(normalizing flow)처럼 부피의 변화율을 학습하는 모델이 이 기울기로 가중치를 고친다.
+<pre class="line-numbers"><code class="language-python">M = np.random.default_rng(0).normal(0, 1, (3, 3))
+h = 1e-6
+G = np.zeros((3, 3))                       # 성분마다 조금 흔들어 본 기울기
+for i in range(3):
+    for j in range(3):
+        E = np.zeros((3, 3)); E[i, j] = h
+        G[i, j] = (np.linalg.det(M + E) - np.linalg.det(M - E)) / (2 * h)
+print(np.allclose(G, cofactor_matrix(M)))                       # True
+print(np.allclose(G, np.linalg.det(M) * np.linalg.inv(M).T))    # True</code></pre></p></div>
+<h3>크라메르 공식: 해를 넓이의 비로 읽기</h3>
+<p>역행렬에 공식이 있으니 연립방정식 \(\mm{A}\vv{x} = \vv{b}\)의 해 \(\vv{x} = \mm{A}\inv\vv{b}\)에도 공식이 있다. \(\vv{x} = \adj(\mm{A})\vv{b}/\det(\mm{A})\)의 \(i\)번째 성분을 적어 보면
+<div class="mathblock">\[
+x_i = \frac{b_1C_{1i} + b_2C_{2i} + \cdots + b_nC_{ni}}{\det(\mm{A})}
+\]</div>
+이다. 분자는 \(i\)열의 여인자에 \(\vv{b}\)의 성분을 곱해 더한 것, 곧 <strong>\(\mm{A}\)의 \(i\)열을 \(\vv{b}\)로 바꾼 행렬을 \(i\)열을 따라 전개한 것</strong>이다.</p>
+<div class="box thmbox"><span class="chip">정리 7.6</span><span class="box-title">크라메르 공식</span><p>\(\det(\mm{A}) \neq 0\)일 때 \(\mm{A}\vv{x} = \vv{b}\)의 해는
+<div class="mathblock">\begin{equation}
+x_i = \frac{\det(\mm{A}_i)}{\det(\mm{A})} \qquad (i = 1, \ldots, n)
+\end{equation}</div>
+이다. 여기서 \(\mm{A}_i\)는 \(\mm{A}\)의 \(i\)열을 \(\vv{b}\)로 바꾼 행렬이다.</p></div>
+<p>이 공식은 넓이로 읽을 때 뜻이 드러난다. \(\mm{A}\vv{x} = \vv{b}\)는 \(\vv{b} = x_1\vv{a}_1 + x_2\vv{a}_2\), 곧 "\(\vv{b}\)에 닿으려면 각 열을 몇 배씩 섞어야 하는가"를 묻는 문제다. 평행사변형의 한 변 \(\vv{a}_1\)을 \(\vv{b}\)로 바꿔 보자. \(\vv{b}\)에 들어 있는 \(x_2\vv{a}_2\)는 다른 변 \(\vv{a}_2\)와 나란하므로 도형을 옆으로 밀 뿐 넓이를 바꾸지 못한다(성질 (9)의 전단이다). 넓이에 기여하는 것은 \(x_1\vv{a}_1\)뿐이므로 <strong>넓이는 정확히 \(x_1\)배가 된다.</strong> 그 배율을 재면 \(x_1\)이 나온다.</p>
+<pre class="line-numbers"><code class="language-python">A = np.array([[3., 1.],
+              [1., 2.]])
+b = np.array([7., 4.])
+a1, a2 = A[:, 0], A[:, 1]
+
+A1 = np.column_stack([b, a2])              # 1열을 b 로 바꾼 행렬
+A2 = np.column_stack([a1, b])              # 2열을 b 로 바꾼 행렬
+x1 = np.linalg.det(A1) / np.linalg.det(A)
+x2 = np.linalg.det(A2) / np.linalg.det(A)
+print(f'det(A) = {np.linalg.det(A):.0f}, det(A1) = {np.linalg.det(A1):.0f}, '
+      f'det(A2) = {np.linalg.det(A2):.0f}')
+print('크라메르 공식   :', np.round([x1, x2], 6))
+print('np.linalg.solve :', np.linalg.solve(A, b))
+
+O = np.zeros(2)
+ax1, ax2 = tuvis_start(xlim=(-1, 11), ylim=(-1, 7), ncols=2,
+                       titles=[f'area(b, a2) / area(a1, a2) = {x1:.0f}',
+                               f'area(a1, b) / area(a1, a2) = {x2:.0f}'])
+for ax, P in [(ax1, [O, b, b + a2, a2]), (ax2, [O, a1, a1 + b, b])]:
+    draw_polygon(ax, P, color='steelblue', alpha=0.25)      # 한 열을 b 로 바꾼 것
+    draw_polygon(ax, [O, a1, a1 + a2, a2])                  # 원래 평행사변형
+    draw_columns(ax, A, labels=['a1', 'a2'])
+    draw_vector(ax, b, color='black', label='b')
+tuvis_render()</code></pre>
+<p><pre class="pyout">det(A) = 5, det(A1) = 10, det(A2) = 5
+크라메르 공식   : [2. 1.]
+np.linalg.solve : [2. 1.]</pre>
+<div class="listing-caption">코드 7.14: 크라메르 공식  —  한 열을 \(\vv{b}\)로 바꾼 평행사변형의 넓이 비</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig05.svg" alt="figure" style="width:649px"></div>
+<p>노란 평행사변형은 \(\mm{A}\)의 두 열이 만드는 것으로 넓이가 5다. 왼쪽의 파란 평행사변형은 \(\vv{a}_1\) 자리에 \(\vv{b}\)를 넣은 것으로 넓이가 10, 곧 2배이므로 \(x_1 = 2\)다. 오른쪽은 \(\vv{a}_2\) 자리에 \(\vv{b}\)를 넣은 것으로 넓이가 5 그대로이므로 \(x_2 = 1\)이다. 실제로 \(2\vv{a}_1 + 1\vv{a}_2 = (7, 4) = \vv{b}\)다. \(\vv{b}\)를 바꿔 가며 두 넓이의 비가 어떻게 달라지는지 직접 확인해 보자.</p>
+<p>크라메르 공식 역시 계산용이 아니다. 미지수가 \(n\)개면 행렬식을 \(n+1\)번 구해야 하므로 <code>np.linalg.solve</code>보다 훨씬 느리다. 그 대신 <strong>해의 한 성분만 따로 적을 수 있다</strong>는 장점이 있어서, 미지수가 둘이나 셋인 방정식의 해를 식으로 남겨야 할 때 쓰인다.</p>
+<div class="box keypoint"><span class="chip">요점</span><ul>
+<li>한 행의 성분에 <strong>자기 행의 여인자</strong>를 곱해 더하면 \(\det(\mm{A})\), <strong>다른 행의 여인자</strong>를 곱해 더하면 0이다.</li>
+<li>여인자 행렬을 전치한 것이 <strong>수반행렬</strong>이고, \(\mm{A}\,\adj(\mm{A}) = \det(\mm{A})\,\Id\)다.</li>
+<li>\(\mm{A}\inv = \adj(\mm{A})/\det(\mm{A})\)  —  6장의 \(2\times2\) 공식은 이것의 가장 작은 경우다.</li>
+<li><strong>크라메르 공식</strong> \(x_i = \det(\mm{A}_i)/\det(\mm{A})\)는 해를 넓이의 비로 읽는다.</li>
+<li>두 공식 모두 역행렬과 해의 <strong>모양</strong>을 알려 주는 도구이고, 실제 계산은 8장의 소거법이 맡는다.</li>
+</ul></div>
+<h2 id="sec5">7.5 선형변환과 행렬식</h2>
 <h3>선형변환이란</h3>
 <p>5장에서 행렬을 "벡터를 벡터로 보내는 함수"로 보았다. 이제 그 함수에 정식 이름을 붙이자.</p>
-<div class="box defbox"><span class="chip">정의 7.2</span><span class="box-title">선형변환</span><p>함수 \(T: \Rsp{n} \to \Rsp{m}\)이 모든 벡터 \(\vv{u}, \vv{v}\)와 스칼라 \(c\)에 대해
+<div class="box defbox"><span class="chip">정의 7.3</span><span class="box-title">선형변환</span><p>함수 \(T: \Rsp{n} \to \Rsp{m}\)이 모든 벡터 \(\vv{u}, \vv{v}\)와 스칼라 \(c\)에 대해
 <div class="mathblock">\begin{equation}
 T(\vv{u}+\vv{v}) = T(\vv{u}) + T(\vv{v}), \qquad
 T(c\vv{u}) = cT(\vv{u})
@@ -483,7 +706,7 @@ T(c\vv{u}) = cT(\vv{u})
 \end{equation}</div>
 를 만족하면 \(T\)를 <strong class="term-ko">선형변환</strong><sup class="term">linear transformation</sup>이라 한다.</p></div>
 <p>이 두 조건을 합쳐 "\(T\)는 선형결합을 보존한다"고 말한다. 즉 <strong>먼저 섞어서 변환하나, 변환한 뒤 섞으나 결과가 같다</strong>는 뜻이다.</p>
-<div class="box thmbox"><span class="chip">정리 7.4</span><span class="box-title">선형변환과 행렬은 같은 것이다</span><p>\(T: \Rsp{n} \to \Rsp{m}\)이 선형변환이면, 다음을 만족하는 행렬 \(\mm{A} \in \Rmat{m}{n}\)이 유일하게 존재한다.
+<div class="box thmbox"><span class="chip">정리 7.7</span><span class="box-title">선형변환과 행렬은 같은 것이다</span><p>\(T: \Rsp{n} \to \Rsp{m}\)이 선형변환이면, 다음을 만족하는 행렬 \(\mm{A} \in \Rmat{m}{n}\)이 유일하게 존재한다.
 <div class="mathblock">\begin{equation}
 T(\vv{x}) = \mm{A}\vv{x}
 \end{equation}</div>
@@ -524,8 +747,8 @@ for ax, (name, M) in zip(axes.flat, transforms.items()):
     draw_polygon(ax, transform(M, house), color='crimson', alpha=0.45)
     ax.set_title(f'{name}  (det={np.linalg.det(M):.2f})', fontsize=10)
 tuvis_render()</code></pre>
-<div class="listing-caption">코드 7.11: 여섯 가지 기본 변환을 한 화면에 비교하기</div></p>
-<div class="center"><img class="tikz" src="img/ch07/fig04.svg" alt="figure" style="width:858px"></div>
+<div class="listing-caption">코드 7.15: 여섯 가지 기본 변환을 한 화면에 비교하기</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig06.svg" alt="figure" style="width:858px"></div>
 <h3>변환이 일어나는 과정 보기</h3>
 <p>위 표와 그림은 변환 전후를 나란히 놓은 것이다. 변환이 <strong>일어나는 과정</strong>도 슬라이더로 돌려 볼 수 있다. <code>animate_transform</code>은 항등변환에서 \(\mm{A}\)까지 \(\mm{M}(t) = (1-t)\Id + t\mm{A}\)로 격자와 도형을 연속적으로 바꿔 준다.</p>
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
@@ -536,8 +759,8 @@ A = np.array([[1., 1.2],
               [0., 1.]])
 animate_transform(A, UNIT_SQUARE)
 tuvis_render()</code></pre>
-<div class="listing-caption">코드 7.12: 전단이 일어나는 과정  —  넓이는 그대로다</div></p>
-<div class="center"><img class="tikz" src="img/ch07/fig05.svg" alt="figure" style="width:314px"></div>
+<div class="listing-caption">코드 7.16: 전단이 일어나는 과정  —  넓이는 그대로다</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig07.svg" alt="figure" style="width:314px"></div>
 <p>슬라이더를 끌면 정사각형이 평행사변형으로 기울어지지만 <strong>칠해진 넓이는 변하지 않는다</strong>(\(\det=1\)). 회전도 마찬가지다. 반대로 대각행렬 \(\diag(1.8,\,0.8)\)을 넣으면 가로로 늘고 세로로 줄며 넓이가 \(\det=1.44\)배가 된다. 행렬식이 곧 넓이의 배율임을 과정으로 확인하는 셈이다.</p>
 <h3>행렬식으로 변환을 읽어 내기</h3>
 <p>행렬식 하나로 변환의 성격을 상당 부분 알 수 있다.</p>
@@ -565,8 +788,8 @@ tuvis_render()</code></pre>
 <p><pre class="pyout">height 1.5 -&gt; det =  3.731, rank = 3
 height 0.6 -&gt; det =  1.492, rank = 3
 height 0.0 -&gt; det =  0.000, rank = 2</pre>
-<div class="listing-caption">코드 7.13: 셋째 열이 평면으로 내려앉으면 평행육면체가 납작해진다</div></p>
-<div class="center"><img class="tikz" src="img/ch07/fig06.svg" alt="figure" style="width:858px"></div>
+<div class="listing-caption">코드 7.17: 셋째 열이 평면으로 내려앉으면 평행육면체가 납작해진다</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig08.svg" alt="figure" style="width:858px"></div>
 <p>높이가 1.5에서 0.6으로 줄면 행렬식도 같은 비율(0.4배)로 줄어든다. 밑넓이는 그대로이고 높이만 줄었기 때문이다. 높이가 0이 되면 \(\vv{c}\)가 평면 안에 눕고, 평행육면체는 <strong>부피 없는 평면 조각</strong>으로 찌그러진다. 이때 행렬식은 0, 랭크는 2다. <strong>3차원의 \(\det=0\)은 공간이 평면(또는 그보다 낮은 차원)으로 눌렸다는 뜻</strong>이고, 눌린 공간은 되돌릴 수 없으므로 역행렬이 없다.</p>
 <h3>연속 변환에서 넓이의 변화</h3>
 <p>곱셈 정리 \(\det(\mm{A}\mm{B}) = \det(\mm{A})\det(\mm{B})\)를 그림으로 확인해 보자. 변환을 여러 번 적용할 때 넓이가 어떻게 누적되는지 보는 것이다.</p>
@@ -597,8 +820,8 @@ A^1: det = 1.04000, det(A)^1 = 1.04000
 A^2: det = 1.08160, det(A)^2 = 1.08160
 A^3: det = 1.12486, det(A)^3 = 1.12486
 A^4: det = 1.16986, det(A)^4 = 1.16986</pre>
-<div class="listing-caption">코드 7.14: 변환을 반복하면 넓이 배율도 거듭제곱된다</div></p>
-<div class="center"><img class="tikz" src="img/ch07/fig07.svg" alt="figure" style="width:858px"></div>
+<div class="listing-caption">코드 7.18: 변환을 반복하면 넓이 배율도 거듭제곱된다</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig09.svg" alt="figure" style="width:858px"></div>
 <p>곱셈 정리를 부호까지 포함해 확인해 보자. 집 모양 도형에 \(\mm{A}\)(\(\det=1.5\))를 적용하고, 그 결과에 다시 \(\mm{B}\)(\(\det=-0.92\))를 적용한다. 넓이는 행렬식을 쓰지 않고 꼭짓점 좌표만으로 구하는 <strong>신발끈 공식</strong>으로 따로 잰다. 이 공식은 꼭짓점이 반시계 순서면 양수, 시계 순서면 음수를 돌려주므로 방향까지 알려 준다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
@@ -635,8 +858,8 @@ A house   넓이(부호 포함) =   3.840
 BA house  넓이(부호 포함) =  -3.533
 넓이 비율 BA/house = -1.38
 det(B) * det(A)    = -1.3800000000000001</pre>
-<div class="listing-caption">코드 7.15: 두 변환을 이으면 넓이 배율이 곱해지고 부호도 곱해진다</div></p>
-<div class="center"><img class="tikz" src="img/ch07/fig08.svg" alt="figure" style="width:858px"></div>
+<div class="listing-caption">코드 7.19: 두 변환을 이으면 넓이 배율이 곱해지고 부호도 곱해진다</div></p>
+<div class="center"><img class="tikz" src="img/ch07/fig10.svg" alt="figure" style="width:858px"></div>
 <p>\(\mm{A}\)를 거치면 넓이가 \(2.56 \to 3.84\)로 정확히 1.5배가 된다. 이어서 \(\mm{B}\)를 거치면 지붕 꼭대기(검은 점)와 오른쪽 아래 모서리(파란 점)의 위치가 서로 반대편으로 넘어가며 집이 뒤집히고, 넓이는 \(-3.533\)이 된다. 처음 넓이와의 비율 \(-1.38\)은 \(\det(\mm{B})\det(\mm{A}) = (-0.92)(1.5)\)와 정확히 같다. <strong>변환을 이으면 넓이 배율은 곱해지고, 뒤집힘도 부호의 곱으로 누적된다.</strong> 두 번 뒤집으면 다시 바로 서는 이유가 \((-1)(-1)=1\)이다.</p>
 <div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">행렬식은 어디에 쓰이는가</span><p>행렬식은 이론적으로는 매우 중요하지만, 실무에서 직접 계산할 일은 생각보다 적다. 크기가 큰 행렬에서는 값이 지나치게 커지거나 작아져 부동소수점으로 표현하기 어려워지기 때문이다(\(100\times100\) 행렬의 행렬식은 흔히 \(10^{\pm100}\) 수준이 된다).</p>
 <p>그래서 실무에서는 "가역인가"를 판단할 때 행렬식 대신 <strong>조건수</strong>(<code>np.linalg.cond</code>)나 <strong>랭크</strong>(<code>np.linalg.matrix_rank</code>)를 쓴다. 그럼에도 행렬식을 배우는 이유는 다음과 같다.
@@ -715,7 +938,7 @@ for ax, t in zip(axes, [2.0, 1.0, 0.0, -1.0, -2.0]):
     draw_columns(ax, A, colors=['darkred', 'navy'])
     ax.set_title(f't={t}, det={np.linalg.det(A):.1f}', fontsize=9)
 tuvis_render()</code></pre>
-<div class="center"><img class="tikz" src="img/ch07/fig09.svg" alt="figure" style="width:858px"></div>
+<div class="center"><img class="tikz" src="img/ch07/fig11.svg" alt="figure" style="width:858px"></div>
 <p>\(t=0\)일 때 두 열벡터가 완전히 겹쳐 도형이 선분으로 찌부러진다. 그 전후로 행렬식의 부호도 바뀌는데, 이는 두 벡터의 좌우 관계가 뒤바뀌었기 때문이다.</li>
 <li><strong>회전은 넓이를 바꾸지 않는다.</strong> 여러 각도의 회전행렬에 대해 행렬식이 언제나 1인지 확인하고, 도형을 실제로 회전시켜 보시오.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -735,7 +958,7 @@ for deg in range(0, 360, 45):
 tuvis_render()
 
 print([round(np.linalg.det(rot(d)), 12) for d in range(0, 360, 45)])</code></pre>
-<div class="center"><img class="tikz" src="img/ch07/fig10.svg" alt="figure" style="width:314px"></div></li>
+<div class="center"><img class="tikz" src="img/ch07/fig12.svg" alt="figure" style="width:314px"></div></li>
 <li><strong>\(4\times4\) 이상에서 알고리즘의 차이를 체감하자.</strong> 여인자 전개와 소거법의 실행 시간을 비교하시오.
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 import time
@@ -825,7 +1048,10 @@ print('부피 = |det M| =', round(abs(np.linalg.det(M)), 4))</code></pre>
 <li>행렬식의 주요 성질: \(\det(\Id)=1\), \(\det(\mm{A}\tp)=\det(\mm{A})\), \(\det(\mm{A}\mm{B})=\det(\mm{A})\det(\mm{B})\), \(\det(c\mm{A})=c^n\det(\mm{A})\), \(\det(\mm{A}\inv)=1/\det(\mm{A})\).</li>
 <li>행 연산과 행렬식: 두 행을 <strong>교환</strong>하면 부호가 바뀌고, 한 행에 다른 행의 <strong>상수배를 더하면</strong> 행렬식이 변하지 않는다(전단이므로 넓이 불변). 후자가 소거법으로 행렬식을 구할 수 있는 근거다.</li>
 <li><strong>\(\det(\mm{A}+\mm{B}) \neq \det(\mm{A})+\det(\mm{B})\)</strong>임에 주의하자. 곱셈은 분해되지만 덧셈은 그렇지 않다.</li>
-<li><strong>선형변환</strong>은 \(T(\vv{u}+\vv{v})=T(\vv{u})+T(\vv{v})\)와 \(T(c\vv{u})=cT(\vv{u})\)를 만족하는 함수다. 모든 선형변환은 행렬로 표현되며, 그 행렬의 \(j\)번째 열이 \(T(\vv{e}_j)\)다. <strong>선형변환과 행렬은 같은 것</strong>이다.</li>
+<li>한 행의 성분에 자기 행의 여인자를 곱해 더하면 \(\det(\mm{A})\), 다른 행의 여인자를 곱해 더하면 0이다. 여인자 행렬을 전치한 <strong>수반행렬</strong> \(\adj(\mm{A})\)는 이 사실을 \(\mm{A}\,\adj(\mm{A}) = \det(\mm{A})\,\Id\)로 담고 있다.</li>
+<li>따라서 \(\mm{A}\inv = \adj(\mm{A})/\det(\mm{A})\)다. \(2\times2\) 역행렬 공식은 이것의 가장 작은 경우이며, \(\det(\mm{A})=0\)이면 나눌 수 없으므로 역행렬이 없다.</li>
+<li><strong>크라메르 공식</strong> \(x_i = \det(\mm{A}_i)/\det(\mm{A})\)는 \(\mm{A}\)의 \(i\)열을 \(\vv{b}\)로 바꾼 도형과 원래 도형의 넓이 비로 해를 읽는다. 수반행렬 공식과 크라메르 공식은 답의 모양을 알려 주는 도구이고, 실제 계산은 소거법으로 한다.</li>
+<li><strong>선형변환</strong>은\(T(\vv{u}+\vv{v})=T(\vv{u})+T(\vv{v})\)와 \(T(c\vv{u})=cT(\vv{u})\)를 만족하는 함수다. 모든 선형변환은 행렬로 표현되며, 그 행렬의 \(j\)번째 열이 \(T(\vv{e}_j)\)다. <strong>선형변환과 행렬은 같은 것</strong>이다.</li>
 <li>\(T(\vv{x}) = \mm{A}\vv{x}+\vv{b}\)는 원점을 움직이므로 선형변환이 아니라 <strong>아핀변환</strong>이다.</li>
 <li>기본 변환의 행렬식: 회전과 전단은 1(넓이·방향 보존), 반사는 \(-1\)(방향 뒤집힘), 정사영은 0(차원 붕괴), 확대·축소는 \(s_xs_y\)다.</li>
 <li>실무에서는 크기가 큰 행렬의 행렬식이 지나치게 커지거나 작아지므로, 가역성 판단에는 <strong>조건수</strong>나 <strong>랭크</strong>를 쓴다. 그럼에도 행렬식은 고유값의 정의(9장), 야코비 행렬식, 다변량 정규분포 등에서 필수적이다.</li>
@@ -864,17 +1090,20 @@ print('부피 = |det M| =', round(abs(np.linalg.det(M)), 4))</code></pre>
 <li class="ex-item" data-ex="8"><span class="diff"><span class="d3">★★★</span></span>  여인자 전개를 재귀로 구현하고, \(n=3,\ldots,9\)에 대해 실행 시간을 측정하여 그래프로 그리시오. 시간이 \(n!\)에 비례하는지 확인하시오.</li>
 <li class="ex-item" data-ex="9"><span class="diff"><span class="d3">★★★</span></span>  매개변수 \(t\)에 대해 \(\mm{A}(t) = \mtwo{2}{t}{t}{2}\)의 행렬식을 \(t\)의 함수로 구하고, \(t \in [-4, 4]\)에서 그래프로 그리시오. 행렬식이 0이 되는 \(t\)의 값에서 도형이 어떻게 되는지 그림으로 확인하시오.</li>
 <li class="ex-item" data-ex="10"><span class="diff"><span class="d3">★★★</span></span>  무작위 볼록다각형을 하나 만들고, 임의의 행렬 \(\mm{A}\)로 변환한 뒤 넓이를 몬테카를로로 추정하시오. 넓이의 비율이 \(\abs{\det(\mm{A})}\)와 일치하는지 확인하시오.</li>
-<li class="ex-item" data-ex="11"><span class="diff"><span class="d2">★★</span></span>  다음 함수가 선형변환인지 판정하고 이유를 쓰시오.
+<li class="ex-item" data-ex="11"><span class="diff"><span class="d2">★★</span></span>  \(\mm{A} = \begin{bmatrix}1&2&3\\0&1&4\\5&6&0\end{bmatrix}\)의 여인자 행렬과 수반행렬을 손으로 구하고, 이를 이용해 \(\mm{A}\inv\)을 구하시오. \(\mm{A}\mm{A}\inv = \Id\)인지 코드로 검산하시오.</li>
+<li class="ex-item" data-ex="12"><span class="diff"><span class="d2">★★</span></span>  연립방정식 \(2x + y = 5\), \(x + 3y = 10\)을 크라메르 공식으로 푸시오. 또 두 열벡터와 \(\vv{b}\)가 만드는 평행사변형들을 그려 넓이의 비가 해와 일치하는지 확인하시오.</li>
+<li class="ex-item" data-ex="13"><span class="diff"><span class="d3">★★★</span></span>  \(\det(\mm{A}) \neq 0\)인 \(n\times n\) 행렬에 대하여 \(\det(\adj(\mm{A})) = \det(\mm{A})^{n-1}\)임을 보이시오. (힌트: \(\mm{A}\,\adj(\mm{A}) = \det(\mm{A})\,\Id\)의 양변에 행렬식을 취한다.) 무작위 \(4\times4\) 행렬로 확인하는 코드도 작성하시오.</li>
+<li class="ex-item" data-ex="14"><span class="diff"><span class="d2">★★</span></span>  다음 함수가 선형변환인지 판정하고 이유를 쓰시오.
 <ol>
 <li>\(T(x, y) = (2x - y,\ x + 3y)\)</li>
 <li>\(T(x, y) = (x + 1,\ y)\)</li>
 <li>\(T(x, y) = (xy,\ x)\)</li>
 <li>\(T(x, y) = (0,\ 0)\)</li>
 </ol></li>
-<li class="ex-item" data-ex="12"><span class="diff"><span class="d3">★★★</span></span>  선형변환 \(T\)가 \(T(1,0) = (3,1)\), \(T(0,1) = (-1,2)\)를 만족할 때 \(T\)의 행렬을 구하고, \(T(2,-3)\)을 계산하시오. 또 이 변환의 행렬식과 그 기하적 의미를 서술하시오.</li>
-<li class="ex-item" data-ex="13"><span class="diff"><span class="d3">★★★</span></span>  세 점 \(A(1,2)\), \(B(4,3)\), \(C(2,6)\)이 이루는 삼각형의 넓이를 행렬식으로 구하시오.
+<li class="ex-item" data-ex="15"><span class="diff"><span class="d3">★★★</span></span>  선형변환 \(T\)가 \(T(1,0) = (3,1)\), \(T(0,1) = (-1,2)\)를 만족할 때 \(T\)의 행렬을 구하고, \(T(2,-3)\)을 계산하시오. 또 이 변환의 행렬식과 그 기하적 의미를 서술하시오.</li>
+<li class="ex-item" data-ex="16"><span class="diff"><span class="d3">★★★</span></span>  세 점 \(A(1,2)\), \(B(4,3)\), \(C(2,6)\)이 이루는 삼각형의 넓이를 행렬식으로 구하시오.
 (힌트: 두 변 벡터가 만드는 평행사변형 넓이의 절반)</li>
-<li class="ex-item" data-ex="14"><span class="diff"><span class="d3">★★★</span></span>  3차원 회전행렬(임의의 축에 대한)의 행렬식이 항상 1임을 확인하는 코드를 작성하시오. 반사가 포함된 변환은 \(-1\)이 나오는 것도 함께 보이시오.</li>
+<li class="ex-item" data-ex="17"><span class="diff"><span class="d3">★★★</span></span>  3차원 회전행렬(임의의 축에 대한)의 행렬식이 항상 1임을 확인하는 코드를 작성하시오. 반사가 포함된 변환은 \(-1\)이 나오는 것도 함께 보이시오.</li>
 </ol></div></details>
 <div class="pager-row"><a class="pager prev" href="ch06.html">&larr; 6장</a><a class="pager next" href="ch08.html">8장 &rarr;</a></div>
 </main>
