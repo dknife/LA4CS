@@ -751,7 +751,7 @@ for name, D in [('중심화만', X - X.mean(axis=0)),
 <div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">PCA와 관련된 기법들</span><p>PCA는 매우 오래된 기법이지만 여전히 널리 쓰이며, 여러 변형과 후속 기법의 출발점이기도 하다.
 <ul>
 <li><strong class="term-ko">잠재 의미 분석</strong><sup class="term">LSA</sup>  문서-단어 행렬에 SVD를 적용해 단어의 의미적 유사성을 포착한다. 현대 단어 임베딩의 조상이다.</li>
-<li><strong>잠재 요인 모델</strong>  사용자-상품 평점 행렬을 저계수로 근사해 빈칸을 채운다. 넷플릭스 추천 대회에서 위력을 발휘했다.</li>
+<li><strong>잠재 요인 모델</strong>  사용자-상품 평점 행렬을 저계수로 근사해 빈칸을 채운다. 이때 빈칸을 0으로 두고 SVD를 하는 것이 아니라 <strong>관측된 칸만 맞추도록</strong> 저계수 행렬을 찾는다(13장). 넷플릭스 추천 대회에서 위력을 발휘했다.</li>
 <li><strong>화이트닝</strong>  데이터를 주성분 방향으로 회전한 뒤 각 축을 분산 1로 맞춘다. 신경망 학습을 안정시키는 전처리로 쓰인다.</li>
 <li><strong>t-SNE, UMAP</strong>  비선형 차원 축소 기법으로, 주로 PCA로 먼저 50차원 정도까지 줄인 뒤 적용한다.</li>
 </ul></p></div>
@@ -991,7 +991,13 @@ print(np.allclose(U @ np.diag(S) @ V.T, A))</code></pre></li>
 <li class="ex-item" data-ex="12"><span class="diff"><span class="d3">★★★</span></span>  6차원 공간에 네 개의 덩어리를 만들고 PCA로 2차원으로 축소해 시각화하시오. 각 주성분의 설명 비율을 막대그래프로 그리시오.</li>
 <li class="ex-item" data-ex="13"><span class="diff"><span class="d3">★★★</span></span>  단위가 크게 다른 두 특징(예: 연봉 만원 단위, 근속 연수)으로 데이터를 만들어, 표준화 전후의 주성분 방향을 비교하시오.</li>
 <li class="ex-item" data-ex="14"><span class="diff"><span class="d3">★★★</span></span>  저계수 신호에 잡음을 섞은 행렬을 만들고, 남기는 성분 수 \(k\)에 따른 (1) 잡음 낀 데이터와의 오차, (2) 원래 신호와의 오차를 함께 그리시오. 두 곡선이 왜 다른 지점에서 최소가 되는지 설명하시오.</li>
-<li class="ex-item" data-ex="15"><span class="diff"><span class="d3">★★★</span></span>  사용자 5명 \(\times\) 영화 6편의 평점 행렬을 만들고 랭크 2로 근사하시오. 근사 결과가 빈칸(0으로 둔 곳)에 어떤 값을 채워 넣는지 관찰하고, 이것이 추천 시스템의 원리와 어떻게 연결되는지 서술하시오.</li>
+<li class="ex-item" data-ex="15"><span class="diff"><span class="d3">★★★</span></span>  사용자 5명 \(\times\) 영화 6편의 평점 행렬(1–5점)을 취향이 두 유형으로 나뉘도록 만들고, 몇 칸을 골라 <strong>아직 보지 않은 영화</strong>로 정해 0으로 두시오.
+<ol>
+<li>이 행렬을 랭크 2로 근사하고, 0으로 둔 칸에 어떤 값이 들어가는지 관찰하시오. 그 값을 가리기 전의 평점과 비교하면 어느 쪽으로 치우쳐 있는가?</li>
+<li>그렇게 치우치는 이유를 설명하시오. (힌트: 에카트–영 정리가 줄이는 오차에는 0으로 둔 칸도 들어 있다. SVD는 그 칸을 "모르는 값"이 아니라 "평점 0"으로 읽는다.)</li>
+<li>빈칸을 0 대신 관측된 평점의 평균으로 채운 뒤 다시 랭크 2로 근사하고 (1)과 비교하시오.</li>
+<li>빈칸을 제대로 채우려면 근사 오차를 어떤 칸에 대해서만 재야 하는지 서술하시오. 이 방법은 13장의 추천 시스템에서 다룬다.</li>
+</ol></li>
 </ol></div></details>
 <div class="pager-row"><a class="pager prev" href="ch10.html">&larr; 10장</a><a class="pager next" href="ch12.html">12장 &rarr;</a></div>
 </main>
