@@ -2,7 +2,6 @@
  "r46qbj": "import numpy as np\n\n# ─────────── 여기까지는 앞 예제의 준비 코드입니다 ───────────\n\n",
  "6z9axh": "from tuvis import *\n\n# ─────────── 여기까지는 앞 예제의 준비 코드입니다 ───────────\n\n",
  "1dak4cv": "import numpy as np\nfrom tuvis import *\n\nA = np.array([[1.0, 0.8],\n              [0.3, 1.4]])\n\nax = tuvis_start(xlim=(-4, 4), ylim=(-4, 4))\ndraw_grid(ax, None, n=3, color='lightgray')          # 원래 격자\ndraw_grid(ax, A, n=3, color='steelblue')             # A로 변환된 격자\ndraw_polygon(ax, transform(A, UNIT_SQUARE))          # 단위 정사각형의 상\ndraw_vector(ax, A[:, 0], color='crimson', label='A e1')   # 첫 열\ndraw_vector(ax, A[:, 1], color='royalblue', label='A e2') # 둘째 열\ntuvis_render()\n# ─────────── 여기까지는 앞 예제의 준비 코드입니다 ───────────\n\n",
- "1326htf": "from tuvis import *\n\n# ─────────── 여기까지는 앞 예제의 준비 코드입니다 ───────────\n\n",
  "q76jmq": "import numpy as np\n\n# ─────────── 여기까지는 앞 예제의 준비 코드입니다 ───────────\n\n",
  "x3fy3r": "import numpy as np\n\n# ─────────── 여기까지는 앞 예제의 준비 코드입니다 ───────────\n\n",
  "cleoek": "import numpy as np\n\n# ─────────── 여기까지는 앞 예제의 준비 코드입니다 ───────────\n\n",

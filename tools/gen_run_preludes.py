@@ -94,13 +94,15 @@ def not_runnable(body: str) -> bool:
     """이 실행기에서 돌릴 수 없는 코드인가?
 
     주피터 매직(%%writefile), 코랩 전용 코드, 그리고 kaleido(네이티브 바이너리)가
-    필요한 write_image. 준비 코드에 섞이면 뒤따르는 블록까지 깨지므로 함께 걸러 낸다.
+    필요한 그림 파일 저장(write_image, tuvis_render(save=...)).
+    준비 코드에 섞이면 뒤따르는 블록까지 깨지므로 함께 걸러 낸다.
     대화형(plotly) 그림 자체는 실행할 수 있다 — pyrunner 가 micropip 으로 설치하고
     결과를 plotly.js 로 그린다.
     """
     return (body.lstrip().startswith("%%")        # 주피터 매직
             or "google.colab" in body             # 코랩 전용
-            or "write_image" in body)             # kaleido 필요
+            or "write_image" in body              # kaleido 필요
+            or re.search(r"\btuvis_render\(\s*save\s*=", body) is not None)  # 위와 같다
 
 
 def missing_imports(code: str) -> str:

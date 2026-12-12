@@ -479,7 +479,7 @@ ax = tuvis_start('3d')    # 3차원 — 나머지 코드는 그대로</code></pr
 draw_grid(axs[0]); draw_grid(axs[1], A); draw_grid(axs[2], A @ A)
 tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch02/fig02.svg" alt="figure" style="width:858px"></div>
-<div class="box note"><span class="chip">잠깐</span><span class="box-title">그림을 파일로 저장하려면</span><p>대화형 그림은 화면에서 돌려 보는 것이고, 보고서나 인쇄물에는 정지 화면이 필요하다. <code>write_image</code>를 쓰면 된다.</p>
+<div class="box note"><span class="chip">잠깐</span><span class="box-title">그림을 파일로 저장하려면</span><p>대화형 그림은 화면에서 돌려 보는 것이고, 보고서나 인쇄물에는 정지 화면이 필요하다. <code>tuvis_render</code>에 <code>save=</code>로 파일 이름을 주면 화면에 띄우는 대신 그림 파일로 저장한다.</p>
 <pre class="line-numbers"><code class="language-python">tuvis_render(save='figure.png')    # pip install kaleido 가 한 번 필요</code></pre>
 <p>이 책의 지면에 실린 3차원 도판도 모두 이렇게 저장한 것이다. 화면에서 마음에 드는 각도로 돌린 다음 저장하면 되고, 각도를 코드로 지정하고 싶다면 <code>set_cam(ax, (1.5, 1.2, 0.9))</code>처럼 카메라의 위치를 직접 준다.</p></div>
 <h3>앞에서 배운 넘파이를 그림으로 다시 보기</h3>
