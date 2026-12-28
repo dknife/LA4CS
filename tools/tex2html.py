@@ -182,7 +182,7 @@ def esc(s):
 
 TT_UNESCAPE = [("\\#", "#"), ("\\%", "%"), ("\\_", "_"), ("\\&", "&"),
                ("\\$", "$"), ("\\{", "{"), ("\\}", "}"),
-               ("\\,", " "), ("\\ ", " "), ("~", " "), ("--", "–")]
+               ("\\,", " "), ("\\ ", " "), ("~", " ")]
 
 # \texttt{} 안에 쓰이는 문자 매크로 — 뒤따르는 빈 인수 {} 또는 공백까지 함께 삼킨다
 TT_MACRO = {
@@ -228,7 +228,7 @@ def latex_text(s):
     """Plain-text unescape for captions used inside attributes."""
     s = re.sub(r"\\texttt" + _ARG1, r"\1", s)
     s = re.sub(r"\\textbf" + _ARG1, r"\1", s)
-    return expand_tt_macros(s)
+    return expand_tt_macros(s).replace("--", "–")
 
 
 INLINE_CMDS = {
@@ -831,6 +831,11 @@ MATH_ENVS = ("equation", "equation*", "align", "align*",
              "gather", "gather*", "multline", "multline*")
 
 
+def math_terms(s):
+    r"""수식 안의 \nterm{한글}{영문} 을 '한글, 영문' 으로 바꾼다 (MathJax 에는 없는 매크로)."""
+    return re.sub(r"\\nterm\{([^{}]*)\}\{([^{}]*)\}", r"\1, \2", s)
+
+
 def protect_math(ch, text):
     r"""디스플레이 수식을 통째로 보호한다.
 
@@ -853,7 +858,7 @@ def protect_math(ch, text):
         if e < 0:                       # 짝이 없으면 건드리지 않는다
             i = b + 2
             continue
-        body = text[b + 2:e]
+        body = math_terms(text[b + 2:e])
         tok = ch.protect("math", '<div class="mathblock">\\[' + body + '\\]</div>')
         text = text[:b] + tok + text[e + 2:]
         i = b + len(tok)
@@ -890,7 +895,7 @@ def protect_math(ch, text):
             if not f:
                 break
             b, cs, ce, e = f
-            body = text[cs:ce]
+            body = math_terms(text[cs:ce])
             src = "\\begin{" + env + "}" + body + "\\end{" + env + "}"
             tok = ch.protect("math", '<div class="mathblock">' + src + "</div>")
             text = text[:b] + tok + text[e:]
@@ -1030,7 +1035,7 @@ def render_page(ch, body, all_meta):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="book.css">
-<script>MathJax = {{tex: {{inlineMath: [['\\\\(', '\\\\)']], macros: MJ_MACROS, tags: 'ams'}}, svg: {{fontCache: 'global'}}}};</script>
+<script>MathJax = {{tex: {{inlineMath: [['\\\\(', '\\\\)']], macros: MJ_MACROS, tags: 'ams'}}, svg: {{fontCache: 'global', scale: 0.88}}}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
@@ -1131,7 +1136,7 @@ def render_appendix(idx, ch, body, all_meta):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="book.css">
-<script>MathJax = {{tex: {{inlineMath: [['\\\\(', '\\\\)']], macros: MJ_MACROS, tags: 'ams'}}, svg: {{fontCache: 'global'}}}};</script>
+<script>MathJax = {{tex: {{inlineMath: [['\\\\(', '\\\\)']], macros: MJ_MACROS, tags: 'ams'}}, svg: {{fontCache: 'global', scale: 0.88}}}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
@@ -1205,7 +1210,7 @@ def render_front(preface_html, 구성_html, all_meta):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="book.css">
-<script>MathJax = {{tex: {{inlineMath: [['\\\\(', '\\\\)']], macros: MJ_MACROS, tags: 'ams'}}, svg: {{fontCache: 'global'}}}};</script>
+<script>MathJax = {{tex: {{inlineMath: [['\\\\(', '\\\\)']], macros: MJ_MACROS, tags: 'ams'}}, svg: {{fontCache: 'global', scale: 0.88}}}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
 <body>
@@ -1243,6 +1248,8 @@ def render_front(preface_html, 구성_html, all_meta):
 def _authors_inline(t):
     t = t.replace(r"\ndash{}", "–").replace(r"\&", "&amp;").replace(r"\quad", " ")
     t = t.replace("~", " ")
+    t = re.sub(r"\\href\{([^{}]*)\}\{([^{}]*)\}",
+               r'<a href="\1" target="_blank" rel="noopener">\2</a>', t)
     return t.strip()
 
 

@@ -38,7 +38,7 @@
   vthree: ['{\\begin{bmatrix}#1\\\\ #2\\\\ #3\\end{bmatrix}}', 3],
   dash: '{\\;\\unicode{x2014}\\;}',
   ndash: '{\\unicode{x2013}}'
-}, tags: 'ams'}, svg: {fontCache: 'global'}};</script>
+}, tags: 'ams'}, svg: {fontCache: 'global', scale: 0.88}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
@@ -106,7 +106,7 @@
 <p>이 장의 예제들은 서로 다른 분야에서 왔지만 공통점이 있다. <strong>문제를 벡터와 행렬의 언어로 옮기는 순간 답이 보인다</strong>는 것이다. 그 번역 능력이야말로 선형대수를 배워 얻는 가장 큰 자산이다.</p>
 <h2 id="sec1">13.1 다양한 기하 문제 해법</h2>
 <h3>직선과 평면을 벡터로 적기</h3>
-<p>고등학교에서 직선을 \(y = ax+b\)로 배웠다. 그런데 이 표현은 수직선(\(x=c\))을 나타낼 수 없다는 약점이 있다. 벡터로 적으면 그런 예외가 사라진다.</p>
+<p>중학교에서 직선을 \(y = ax+b\)로 배웠다. 그런데 이 표현은 수직선(\(x=c\))을 나타낼 수 없다는 약점이 있다. 벡터로 적으면 그런 예외가 사라진다.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 대상</th><th> 매개변수 표현</th><th> 방정식 표현</th></tr><tr><td>직선 (2D)</td><td>\(\vv{p} + t\vv{d}\)</td><td>\(\vv{n}\cdot(\vv{x}-\vv{p}) = 0\)</td></tr><tr><td>직선 (3D)</td><td>\(\vv{p} + t\vv{d}\)</td><td>(두 평면의 교선)</td></tr><tr><td>평면 (3D)</td><td>\(\vv{p} + s\vv{u} + t\vv{v}\)</td><td>\(\vv{n}\cdot(\vv{x}-\vv{p}) = 0\)</td></tr></table></div></div>
 <p>여기서 \(\vv{d}\)는 방향벡터, \(\vv{n}\)은 <strong class="term-ko">법선벡터</strong><sup class="term">normal vector</sup>다. 방정식 표현 \(\vv{n}\cdot(\vv{x}-\vv{p})=0\)은 <strong>"\(\vv{p}\)에서 \(\vv{x}\)로 가는 벡터가 법선에 수직"</strong>이라는 뜻이며, 4장의 내적 하나로 모든 것이 정리된다.</p>
 <h3>점과 직선 사이의 거리</h3>
@@ -905,7 +905,7 @@ plt.show()</code></pre>
 <p><pre class="pyout">추정 중심 : (3.0349, -1.0161)   참값 (3, -1)
 추정 반지름: 2.0015              참값 2</pre>
 <div class="listing-caption">코드 13.23: 최소제곱으로 원 맞추기</div></p>
-<div class="box keypoint"><span class="chip">요점</span><p><strong>"미지수에 대해 1차식인가?"</strong>가 선형대수를 쓸 수 있는지 판단하는 기준이다. 데이터와 결과의 관계가 곡선이어도, 구하려는 계수에 대해 1차이기만 하면 최소제곱이 통한다. 원, 타원, 다항식, 지수함수(로그를 취한 뒤) 모두 이 방식으로 맞출 수 있다.</p></div>
+<div class="box keypoint"><span class="chip">요점</span><p><strong>"미지수에 대해 일차식인가?"</strong>가 선형대수를 쓸 수 있는지 판단하는 기준이다. 데이터와 결과의 관계가 곡선이어도, 구하려는 계수에 대해 일차이기만 하면 최소제곱이 통한다. 원, 타원, 다항식, 지수함수(로그를 취한 뒤) 모두 이 방식으로 맞출 수 있다.</p></div>
 <h3>선형대수를 어디까지 밀어붙일 수 있는가</h3>
 <p>이 책을 마치며, 지금까지 배운 개념들이 어떤 분야로 이어지는지 정리해 둔다.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 이 책의 개념</th><th> 이어지는 분야</th></tr><tr><td>내적과 직교성</td><td>푸리에 해석, 신호 처리, 함수공간</td></tr><tr><td>고유값과 대각화</td><td>미분방정식, 진동 해석, 양자역학</td></tr><tr><td>특이값 분해</td><td>데이터 압축, 추천, 잠재 의미 분석</td></tr><tr><td>최소제곱</td><td>통계 회귀, 칼만 필터, 상태 추정</td></tr><tr><td>행렬 분해</td><td>수치해석, 대규모 과학 계산</td></tr><tr><td>그래프 라플라시안</td><td>스펙트럼 클러스터링, 그래프 신경망</td></tr><tr><td>동차좌표와 변환</td><td>컴퓨터 그래픽스, 로보틱스, 컴퓨터 비전</td></tr></table></div></div>
@@ -1116,7 +1116,7 @@ print('가려진 칸 RMSE:', round(np.sqrt(((pred - true)[~mask] ** 2).mean()), 
 <li><strong>추천 시스템</strong>은 평점 행렬이 저계수라는 가정 하에 빈칸을 채운다. 교대 최소제곱(ALS)으로 \(\mm{U}\)와 \(\mm{V}\)를 번갈아 최소제곱으로 갱신하면 관측하지 않은 칸까지 예측된다.</li>
 <li>그래프의 <strong>인접행렬</strong> \(\mm{A}\)에 대해 \(\mm{A}^k\)의 \((i,j)\) 성분은 길이 \(k\)인 경로의 개수다. <strong>그래프 라플라시안</strong> \(\mm{L}=\mm{D}-\mm{A}\)의 0인 고유값 개수는 연결 성분의 개수이고, 두 번째로 작은 고유값의 고유벡터(<strong>피들러 벡터</strong>)의 부호로 그래프를 두 덩어리로 나눌 수 있다.</li>
 <li>물리 시뮬레이션(열전도, 구조 해석 등)은 결국 대규모 연립일차방정식이며, 대개 희소행렬 구조를 가진다.</li>
-<li>최소제곱은 직선에 국한되지 않는다. <strong>"미지수에 대해 1차식인가"</strong>가 기준이며, 이 조건만 만족하면 원·타원·다항식·지수함수까지 모두 맞출 수 있다.</li>
+<li>최소제곱은 직선에 국한되지 않는다. <strong>"미지수에 대해 일차식인가"</strong>가 기준이며, 이 조건만 만족하면 원·타원·다항식·지수함수까지 모두 맞출 수 있다.</li>
 <li>이 책의 개념들은 푸리에 해석, 미분방정식, 데이터 압축, 통계 회귀, 수치해석, 스펙트럼 그래프 이론, 컴퓨터 그래픽스로 이어진다. 어느 길이든 출발점은 같다. <strong>문제를 벡터와 행렬로 옮기고, 그 변환이 공간에 무슨 일을 하는지 그려 보는 것</strong>이다.</li>
 </ul></div></details>
 <details class="box exercise" id="exercises"><summary class="box-head">13장 연습문제</summary><div class="ex-body"><ol>

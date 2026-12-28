@@ -38,7 +38,7 @@
   vthree: ['{\\begin{bmatrix}#1\\\\ #2\\\\ #3\\end{bmatrix}}', 3],
   dash: '{\\;\\unicode{x2014}\\;}',
   ndash: '{\\unicode{x2013}}'
-}, tags: 'ams'}, svg: {fontCache: 'global'}};</script>
+}, tags: 'ams'}, svg: {fontCache: 'global', scale: 0.88}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
@@ -115,7 +115,7 @@
 \mm{D}^{100} = \begin{bmatrix} 2^{100} & 0 \\ 0 & 3^{100} \end{bmatrix}
 \end{equation}</div>
 <p>계산이라고 할 것도 없다. 대각성분을 각각 100제곱하면 끝이다. 곱셈이 \(n\)번뿐이다.</p>
-<div class="box keypoint"><span class="chip">요점</span><p><strong>대각행렬은 모든 계산이 쉽다.</strong> 거듭제곱은 성분의 거듭제곱, 역행렬은 성분의 역수, 행렬식은 성분의 곱, 고유값은 성분 그 자체다. 대각화의 목표는 <strong>임의의 행렬을 대각행렬처럼 다룰 수 있게 만드는 것</strong>이다.</p></div>
+<div class="box keypoint"><span class="chip">요점</span><p><strong>대각행렬은 모든 계산이 쉽다.</strong> 거듭제곱은 성분의 거듭제곱, 역행렬은 성분의 역수, 행렬식은 성분의 곱, 고유값은 성분 그 자체다. 대각화의 목표는 <strong>행렬을 대각행렬처럼 다룰 수 있게 만드는 것</strong>이다.</p></div>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 import time
 
@@ -376,7 +376,7 @@ tuvis_render()</code></pre>
 합 == A      : True</pre>
 <div class="listing-caption">코드 10.8: 스펙트럼 분해의 조각들이 원을 바꾸는 모습</div></p>
 <div class="center"><img class="tikz" src="img/ch10/fig03.svg" alt="figure" style="width:858px"></div>
-<p>조각 하나하나는 랭크가 1이므로 원을 <strong>선분으로 납작하게 누른다</strong>. 첫 조각은 \(\vv{q}_1\) 방향으로 길이 1의 선분을, 둘째 조각은 \(\vv{q}_2\) 방향으로 길이 3의 선분을 만든다. 서로 수직인 두 선분을 더하면 타원이 된다. 대칭행렬이 원을 타원으로 만드는 일은 <strong>서로 수직인 방향으로의 정사영 둘을 각각 \(\lambda_i\)배 해서 더한 것</strong>이다.</p>
+<p>조각 하나하나는 랭크가 1이므로 원을 <strong>선분으로 납작하게 누른다</strong>. 첫 조각은 \(\vv{q}_1\) 방향으로 원점에서 양쪽으로 1씩 뻗은 선분을, 둘째 조각은 \(\vv{q}_2\) 방향으로 양쪽으로 3씩 뻗은 선분을 만든다. 서로 수직인 두 선분을 더하면 타원이 된다. 대칭행렬이 원을 타원으로 만드는 일은 <strong>서로 수직인 방향으로의 정사영 둘을 각각 \(\lambda_i\)배 해서 더한 것</strong>이다.</p>
 <h3>대각화가 안 되는 경우</h3>
 <p>모든 행렬이 대각화되는 것은 아니다. 고유벡터가 부족한 경우가 있다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -554,7 +554,7 @@ sqrt(A) @ sqrt(A) == A : True</pre>
 \quad\Longrightarrow\quad
 \vv{x}_k = \mm{M}^k\vv{x}_0
 \end{equation}</div>
-<p>식 \(\eqref{eq:ch10_power}\)에 따르면 \(\mm{M}^k = \mm{V}\mm{\Lambda}^k\mm{V}\inv\)이므로, \(k\)가 커질 때의 거동은 고유값이 결정한다. 전이행렬은 각 열의 합이 1이므로 <strong>항상 고유값 1을 가지며</strong>, 나머지 고유값의 절댓값은 1보다 작다. 따라서</p>
+<p>식 \(\eqref{eq:ch10_power}\)에 따르면 \(\mm{M}^k = \mm{V}\mm{\Lambda}^k\mm{V}\inv\)이므로, \(k\)가 커질 때의 거동은 고유값이 결정한다. 전이행렬은 각 열의 합이 1이므로 <strong>항상 고유값 1을 가지며</strong>, 나머지 고유값의 절댓값도 1을 넘지 않는다. 특히 아래 날씨 모형처럼 <strong>모든 성분이 양수이면</strong> 나머지 고유값의 절댓값은 모두 1보다 작다(\(\mtwo{0}{1}{1}{0}\)처럼 0이 섞이면 고유값이 1과 \(-1\)이 되어 두 상태를 번갈아 오가기도 한다). 이때</p>
 <div class="mathblock">\begin{equation}
 \lim_{k\to\infty} \mm{M}^k\vv{x}_0 = (\text{고유값 1의 고유벡터 방향})
 \end{equation}</div>
@@ -644,15 +644,15 @@ F_k = \frac{\phi^k - \psi^k}{\sqrt5}
 
 F = np.array([[1., 1.],
               [1., 0.]])
-w, V = np.linalg.eig(F)
+w, V = np.linalg.eigh(F)                   # F 는 대칭행렬
 print('고유값 :', np.round(w, 8), ' (황금비 =', (1 + np.sqrt(5)) / 2, ')')
 
-phi, psi = w
+psi, phi = w                               # eigh 는 작은 고유값부터 준다
 for k in [10, 20, 30]:
     closed = (phi ** k - psi ** k) / np.sqrt(5)
     by_power = np.linalg.matrix_power(F.astype(object), k)[0, 1]
     print(f'F_{k:2d} : 닫힌식 {closed:12.1f}, 행렬거듭제곱 {by_power}')</code></pre>
-<p><pre class="pyout">고유값 : [ 1.61803399 -0.61803399]  (황금비 = 1.618033988749895 )
+<p><pre class="pyout">고유값 : [-0.61803399  1.61803399]  (황금비 = 1.618033988749895 )
 F_10 : 닫힌식         55.0, 행렬거듭제곱 55.0
 F_20 : 닫힌식       6765.0, 행렬거듭제곱 6765.0
 F_30 : 닫힌식     832040.0, 행렬거듭제곱 832040.0</pre>
@@ -664,7 +664,7 @@ from tuvis import *
 
 F = np.array([[1., 1.],
               [1., 0.]])
-w, V = np.linalg.eig(F)
+w, V = np.linalg.eigh(F)                   # F 는 대칭행렬
 golden = V[:, np.argmax(w)]                # 황금비 고유값의 고유벡터
 
 ax = tuvis_start(xlim=(-0.2, 1.2), ylim=(-0.4, 1.0))
@@ -737,7 +737,7 @@ print('inv(V) A V == Lam :',
       np.allclose(np.linalg.inv(V) @ A @ V, Lam))
 print('V의 조건수        :', round(np.linalg.cond(V), 3))</code></pre>
 <p>조건수가 크면 \(\mm{V}\inv\)의 오차가 커져 분해를 신뢰하기 어렵다. 대칭행렬은 조건수가 정확히 1이다.</li>
-<li><strong>대각화의 세 단계를 애니메이션처럼 그리자.</strong> 원이 타원이 되는 과정을 여섯 장으로 나누어 그리시오.</p>
+<li><strong>대각화의 세 단계를 애니메이션처럼 그리자.</strong> 원이 타원이 되는 과정을 네 장으로 나누어 그리시오.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
 
@@ -763,7 +763,7 @@ tuvis_render()</code></pre>
 import time
 
 rng = np.random.default_rng(1)
-n, k = 300, 500
+n, k = 300, 100
 M = rng.normal(0, 1, (n, n))
 A = (M + M.T) / 2                       # 대칭 -&gt; 안정적인 분해
 
@@ -865,7 +865,7 @@ print('고유벡터 일치 :',
 <p>고유값은 같지만 고유벡터는 다르다. 같은 변환을 다른 좌표계에서 본 것이기 때문이다.</li>
 </ol></p></div></p>
 <details class="box summary" id="summary"><summary class="box-head">10장 요약</summary><div class="sum-body"><ul>
-<li><strong>대각행렬은 모든 계산이 쉽다.</strong> 거듭제곱은 성분의 거듭제곱, 역행렬은 성분의 역수, 행렬식은 성분의 곱이다. 대각화의 목표는 임의의 행렬을 대각행렬처럼 다루는 것이다.</li>
+<li><strong>대각행렬은 모든 계산이 쉽다.</strong> 거듭제곱은 성분의 거듭제곱, 역행렬은 성분의 역수, 행렬식은 성분의 곱이다. 대각화의 목표는 행렬을 대각행렬처럼 다루는 것이다.</li>
 <li>고유벡터를 새로운 좌표축으로 삼으면 변환이 각 축에서 단순한 배율이 된다. 고유벡터를 열로 모은 행렬 \(\mm{V}\)는 표준기저를 고유벡터로 보내고, \(\mm{V}\inv\)은 벡터를 <strong>고유벡터 좌표계에서 읽은 좌표</strong>로 바꾼다.</li>
 <li><strong>고유값 분해</strong>: \(\mm{A} = \mm{V}\mm{\Lambda}\mm{V}\inv\). 여기서 \(\mm{V}\)의 열은 고유벡터, \(\mm{\Lambda}\)의 대각성분은 대응하는 고유값이다. \(\mm{A}\mm{V} = \mm{V}\mm{\Lambda}\)를 정리한 것이다.</li>
 <li>\(\mm{A}\)가 대각화 가능할 조건은 <strong>일차독립인 고유벡터가 \(n\)개 존재</strong>하는 것이다. 고유값이 모두 다르거나 \(\mm{A}\)가 실대칭이면 반드시 대각화된다.</li>

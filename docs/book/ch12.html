@@ -38,7 +38,7 @@
   vthree: ['{\\begin{bmatrix}#1\\\\ #2\\\\ #3\\end{bmatrix}}', 3],
   dash: '{\\;\\unicode{x2014}\\;}',
   ndash: '{\\unicode{x2013}}'
-}, tags: 'ams'}, svg: {fontCache: 'global'}};</script>
+}, tags: 'ams'}, svg: {fontCache: 'global', scale: 0.88}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
@@ -266,7 +266,7 @@ tuvis_render()</code></pre>
 A.T A 의 고유값: [ 0.8452 59.1548]</pre>
 <div class="listing-caption">코드 12.4: 오차 제곱합은 그릇 모양이고, 최소제곱 해는 그 바닥이다</div></p>
 <div class="center"><img class="tikz" src="img/ch12/fig02.svg" alt="figure" style="width:306px"></div>
-<p>오차는 \(\vv{x}\)에 대한 2차식이므로 곡면은 매끈한 <strong>그릇</strong> 모양이 되고, 바닥은 단 하나다. 빨간 점이 정확히 그 바닥에 앉아 있다. 바닥에서는 기울기가 0이어야 하는데, 오차를 \(\vv{x}\)로 미분해 0으로 놓은 식이 바로 정규방정식 \(\mm{A}\tp\mm{A}\hat{\vv{x}}=\mm{A}\tp\vv{b}\)다. 그릇의 휘어진 정도는 \(\mm{A}\tp\mm{A}\)의 고유값이 정한다. 여기서는 두 고유값이 0.85와 59로 70배쯤 차이 나서, 한 방향으로는 가파르고 다른 방향으로는 완만한 <strong>길쭉한 골짜기</strong>가 된다. 고유값의 비, 즉 조건수가 더 커지면 골짜기 바닥이 거의 평평해져 어디가 최소인지 가리기 어려워진다. 다음에 볼 조건수 문제가 그것이다.</p>
+<p>오차는 \(\vv{x}\)에 대한 이차식이므로 곡면은 매끈한 <strong>그릇</strong> 모양이 되고, 바닥은 단 하나다. 빨간 점이 정확히 그 바닥에 앉아 있다. 바닥에서는 기울기가 0이어야 하는데, 오차를 \(\vv{x}\)로 미분해 0으로 놓은 식이 바로 정규방정식 \(\mm{A}\tp\mm{A}\hat{\vv{x}}=\mm{A}\tp\vv{b}\)다. 그릇의 휘어진 정도는 \(\mm{A}\tp\mm{A}\)의 고유값이 정한다. 여기서는 두 고유값이 0.85와 59로 70배쯤 차이 나서, 한 방향으로는 가파르고 다른 방향으로는 완만한 <strong>길쭉한 골짜기</strong>가 된다. 고유값의 비, 즉 조건수가 더 커지면 골짜기 바닥이 거의 평평해져 어디가 최소인지 가리기 어려워진다. 다음에 볼 조건수 문제가 그것이다.</p>
 <h3>조건수가 나쁜 경우 무슨 일이 벌어지나</h3>
 <p>정규방정식의 위험을 직접 확인해 보자. 거의 일차종속인 열을 가진 행렬을 만들어 두 방법을 비교한다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -655,7 +655,7 @@ y = c_0 + c_1x + c_2x^2 + c_3x^3
 \vdots & & & \vdots
 \end{bmatrix}
 \end{equation}</div>
-<p>미지수 \(c_i\)에 대해서는 여전히 <strong>1차식</strong>이므로 선형대수의 방법이 그대로 통한다. 이것이 "선형회귀"의 "선형"이 뜻하는 바다. 데이터와 \(y\)의 관계가 직선이라는 뜻이 아니라, <strong>계수에 대해 선형</strong>이라는 뜻이다.</p>
+<p>미지수 \(c_i\)에 대해서는 여전히 <strong>일차식</strong>이므로 선형대수의 방법이 그대로 통한다. 이것이 "선형회귀"의 "선형"이 뜻하는 바다. 데이터와 \(y\)의 관계가 직선이라는 뜻이 아니라, <strong>계수에 대해 선형</strong>이라는 뜻이다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 import matplotlib.pyplot as plt
 

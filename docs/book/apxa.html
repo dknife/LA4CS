@@ -38,7 +38,7 @@
   vthree: ['{\\begin{bmatrix}#1\\\\ #2\\\\ #3\\end{bmatrix}}', 3],
   dash: '{\\;\\unicode{x2014}\\;}',
   ndash: '{\\unicode{x2013}}'
-}, tags: 'ams'}, svg: {fontCache: 'global'}};</script>
+}, tags: 'ams'}, svg: {fontCache: 'global', scale: 0.88}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
@@ -120,6 +120,7 @@ from tuvis import *</code></pre></div>
 <p>터미널(윈도우는 명령 프롬프트)에서 다음을 실행한다.</p>
 <pre class="pyout">pip install numpy matplotlib plotly</pre>
 <p>넘파이는 계산, plotly는 <code>tuvis</code>의 대화형 그림, 맷플롯립은 손실 곡선 같은 일반 그래프에 쓴다.</p>
+<p>이 책의 출력은 넘파이 2.4에서 얻은 것이다. 넘파이 2.5부터는 <code>np.linalg.eig</code>와 <code>np.linalg.eigvals</code>가 항상 복소수 배열을 돌려주므로 <code>5.</code>가 <code>5.+0.j</code>로 표시되지만, 허수부가 0이므로 같은 값이다.</p>
 <p>가상환경을 쓰는 것을 권한다. 프로젝트마다 패키지 버전을 분리할 수 있다.</p>
 <pre class="pyout">python -m venv linalg-env
 source linalg-env/bin/activate      # 윈도우: linalg-env\Scripts\activate

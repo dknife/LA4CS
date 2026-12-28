@@ -38,7 +38,7 @@
   vthree: ['{\\begin{bmatrix}#1\\\\ #2\\\\ #3\\end{bmatrix}}', 3],
   dash: '{\\;\\unicode{x2014}\\;}',
   ndash: '{\\unicode{x2013}}'
-}, tags: 'ams'}, svg: {fontCache: 'global'}};</script>
+}, tags: 'ams'}, svg: {fontCache: 'global', scale: 0.88}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
@@ -458,13 +458,23 @@ dependent   : rank = 2, v3 과 법선의 내적 = 0.00</pre>
 <div class="listing-caption">코드 8.8: 세 벡터가 한 평면에 누우면 일차종속이다</div></p>
 <div class="center"><img class="tikz" src="img/ch08/fig02.svg" alt="figure" style="width:649px"></div>
 <p>왼쪽의 \(\vv{v}_3\)은 평면 밖으로 솟아 있어 세 벡터가 3차원 공간 전체를 만든다(랭크 3). 오른쪽의 \(\vv{v}_3 = 0.8\vv{v}_1 + 0.6\vv{v}_2\)는 평면 안에 누워 있어서, 세 벡터를 어떻게 섞어도 그 평면을 벗어날 수 없다(랭크 2). <strong>3차원에서 세 벡터가 일차종속이라는 것은 셋이 한 평면(또는 한 직선) 위에 놓인다는 뜻</strong>이다. 그림을 돌려 원판을 옆에서 보면 오른쪽의 세 화살표가 한 선으로 겹쳐 보인다.</p>
+<h3>벡터들이 생성하는 공간</h3>
+<p>4장에서 한 벡터의 스칼라 배를 모두 모으면 원점을 지나는 직선이 되었고, 방금 그림에서는 두 벡터를 섞어 만든 점들이 회색 평면을 채웠다. 이렇게 <strong>벡터들을 섞어서 갈 수 있는 모든 곳</strong>에 이름을 붙이자.</p>
+<div class="box defbox"><span class="chip">정의 8.5</span><span class="box-title">생성하는 공간</span><p>벡터 \(\vv{v}_1, \ldots, \vv{v}_k\)의 선형결합을 모두 모은 집합
+<div class="mathblock">\begin{equation}
+\spn\{\vv{v}_1, \ldots, \vv{v}_k\} = \{\,c_1\vv{v}_1 + \cdots + c_k\vv{v}_k \mid c_1, \ldots, c_k \in \Real\,\}
+\end{equation}</div>
+을 이 벡터들이 <strong class="term-ko">생성하는 공간</strong><sup class="term">span</sup>이라 한다.</p></div>
+<p>영벡터가 아닌 벡터 하나는 직선을, 일차독립인 두 벡터는 평면을 생성한다. 일차종속인 벡터를 더 넣어도 생성하는 공간은 커지지 않는다. 위 그림의 오른쪽 칸에서 \(\vv{v}_3\)을 더해도 평면 그대로인 것이 그 예다. \(\Rsp{n}\)에서 일차독립인 벡터 \(n\)개를 모으면 \(\Rsp{n}\) 전체를 생성한다.</p>
+<div class="box step"><span class="chip">한 걸음 더</span><span class="box-title">벡터공간과 부분공간</span><p>4장에서 벡터의 덧셈과 스칼라 곱이 만족하는 여덟 가지 성질을 보았다. 덧셈과 스칼라 곱의 결과가 언제나 그 집합 안에 있고 여덟 가지 성질을 모두 만족하는 집합을 <strong class="term-ko">벡터공간</strong><sup class="term">vector space</sup>이라 한다. \(\Rsp{n}\)은 물론이고, \(m \times n\) 행렬 전체, 차수가 \(n\) 이하인 다항식 전체, 실수에서 정의된 함수 전체도 벡터공간이다. 행렬 두 개를 더해도 행렬이고, 다항식에 상수를 곱해도 다항식이기 때문이다. 그래서 벡터에 대해 알아낸 사실을 행렬이나 함수에도 그대로 쓸 수 있다.</p>
+<p>벡터공간 안에 들어 있으면서 그 자체로 다시 벡터공간이 되는 부분집합을 <strong class="term-ko">부분공간</strong><sup class="term">subspace</sup>이라 한다. 벡터들이 생성하는 공간은 언제나 부분공간이다. \(\Rsp{3}\)의 부분공간은 원점 하나, 원점을 지나는 직선, 원점을 지나는 평면, \(\Rsp{3}\) 전체뿐이다. 영벡터를 포함해야 하므로 <strong>원점을 지나지 않는 직선이나 평면은 부분공간이 아니다.</strong></p></div>
 <h3>열공간과 영공간</h3>
 <p>이제 5장에서 배운 "열의 선형결합" 관점을 다시 꺼내자. \(\mm{A}\vv{x}\)는 \(\mm{A}\)의 열들을 섞은 것이다. 그렇다면 \(\vv{x}\)를 온갖 값으로 바꿔 가며 만들 수 있는 모든 벡터의 모임은 무엇일까?</p>
-<div class="box defbox"><span class="chip">정의 8.5</span><span class="box-title">열공간과 영공간</span><p><div class="mathblock">\begin{align}
-\Col(\mm{A}) &= \{\,\mm{A}\vv{x} \mid \vv{x} \in \Rsp{n}\,\} && \text{(\nterm{열공간}{column space})} \\
-\Nul(\mm{A}) &= \{\,\vv{x} \mid \mm{A}\vv{x} = \zerovec\,\} && \text{(\nterm{영공간}{null space})}
+<div class="box defbox"><span class="chip">정의 8.6</span><span class="box-title">열공간과 영공간</span><p><div class="mathblock">\begin{align}
+\Col(\mm{A}) &= \{\,\mm{A}\vv{x} \mid \vv{x} \in \Rsp{n}\,\} && \text{(열공간, column space)} \\
+\Nul(\mm{A}) &= \{\,\vv{x} \mid \mm{A}\vv{x} = \zerovec\,\} && \text{(영공간, null space)}
 \end{align}</div>
-\(\Col(\mm{A})\)는 \(\mm{A}\)의 열벡터들이 만들어 낼 수 있는 모든 벡터의 집합이고, \(\Nul(\mm{A})\)는 \(\mm{A}\)에 의해 원점으로 눌려 버리는 벡터들의 집합이다.</p></div>
+\(\Col(\mm{A})\)는 \(\mm{A}\)의 열벡터들이 만들어 낼 수 있는 모든 벡터의 집합, 곧 열벡터들이 생성하는 공간이고, \(\Nul(\mm{A})\)는 \(\mm{A}\)에 의해 원점으로 눌려 버리는 벡터들의 집합이다.</p></div>
 <p>두 공간의 의미를 그림으로 잡아 두자. \(\mm{A}\)가 평면을 직선으로 누르는 변환이라면,</p>
 <ul>
 <li><strong>열공간</strong>은 그 <strong>도착지 직선</strong>이다. \(\mm{A}\)가 도달할 수 있는 모든 곳.</li>
@@ -658,7 +668,7 @@ infinitely many : rank(A) = 2, rank([A|b]) = 2</pre>
 <h3>소거 과정을 기록해 두기</h3>
 <p>가우스 소거법을 한 번 수행하면 상삼각행렬 \(\mm{U}\)를 얻는다. 그런데 같은 계수행렬 \(\mm{A}\)에 대해 상수벡터 \(\vv{b}\)만 바꿔 가며 여러 번 풀어야 한다면 어떨까? 매번 처음부터 소거하는 것은 낭비다.</p>
 <p><strong>소거 과정 자체를 기록해 두면</strong> 다음번에는 그 기록을 재사용할 수 있다. 그 기록이 바로 하삼각행렬 \(\mm{L}\)이다.</p>
-<div class="box defbox"><span class="chip">정의 8.6</span><span class="box-title">LU 분해</span><p>정방행렬 \(\mm{A}\)를 하삼각행렬 \(\mm{L}\)과 상삼각행렬 \(\mm{U}\)의 곱으로 나타내는 것을 <strong class="term-ko">LU 분해</strong><sup class="term">LU decomposition</sup>라 한다.
+<div class="box defbox"><span class="chip">정의 8.7</span><span class="box-title">LU 분해</span><p>정방행렬 \(\mm{A}\)를 하삼각행렬 \(\mm{L}\)과 상삼각행렬 \(\mm{U}\)의 곱으로 나타내는 것을 <strong class="term-ko">LU 분해</strong><sup class="term">LU decomposition</sup>라 한다.
 <div class="mathblock">\begin{equation}
 \mm{A} = \mm{L}\mm{U}
 \end{equation}</div>
@@ -742,7 +752,7 @@ for b in [np.array([2., 5., 3.]),
 b=[1. 0. 0.] -&gt; x=[-0.0833  0.4167 -0.25  ]  검산=True
 b=[ 0.  1. -2.] -&gt; x=[ 0.9167 -0.5833 -0.25  ]  검산=True</pre>
 <div class="listing-caption">코드 8.15: LU 분해를 재사용해 여러 방정식 풀기</div></p>
-<p><strong>분해는 한 번, 풀이는 여러 번</strong>이 LU 분해의 핵심 이점이다. 소거 자체는 \(n^3/3\)번의 연산이 들지만, 전진 대입과 역대입은 각각 \(n^2/2\)번이면 끝난다. \(n=1000\)이면 3억 번 대 50만 번의 차이다.</p>
+<p><strong>분해는 한 번, 풀이는 여러 번</strong>이 LU 분해의 핵심 이점이다. 소거 자체는 \(n^3/3\)번의 연산이 들지만, 전진 대입과 역대입은 각각 \(n^2/2\)번이면 끝난다. \(n=1000\)이면 3억 번 대 100만 번의 차이다.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 작업</th><th> 연산량</th><th> 언제 하는가</th></tr><tr><td>LU 분해</td><td>\(\sim n^3/3\)</td><td>처음 한 번</td></tr><tr><td>전진 대입 + 역대입</td><td>\(\sim n^2\)</td><td>\(\vv{b}\)가 바뀔 때마다</td></tr><tr><td>역행렬 구하기</td><td>\(\sim n^3\)</td><td>(피할 수 있으면 피한다)</td></tr></table></div></div>
 <h3>피벗팅과 PLU 분해</h3>
 <p>앞의 구현에는 피벗팅이 빠져 있어 실제로는 위험하다. 피벗팅을 포함하면 행을 바꾼 기록도 남겨야 하므로 <strong class="term-ko">치환행렬</strong><sup class="term">permutation matrix</sup> \(\mm{P}\)가 추가된다.</p>
@@ -1001,6 +1011,7 @@ A @ v : [0. 0. 0.]</pre>
 <li><strong>가우스-조르당 소거법</strong>은 피벗 위쪽까지 0으로 만들어 기약 행 사다리꼴을 얻는다. \([\mm{A}\mid\Id]\)에서 시작해 왼쪽을 \(\Id\)로 만들면 오른쪽에 \(\mm{A}\inv\)이 나타난다.</li>
 <li><strong>랭크</strong>는 소거 후 피벗의 개수이며, 그 행렬이 담고 있는 정보의 양이다. 열벡터 중 일차독립인 것의 최대 개수와 같고, 행에 대해서도 같은 값이다.</li>
 <li>벡터들이 <strong>일차독립</strong>이라는 것은 어느 하나도 나머지의 조합으로 만들 수 없다는 뜻이다. \(n\)차원 공간에서 \(n\)개를 넘는 벡터는 반드시 일차종속이다.</li>
+<li>벡터들의 선형결합을 모두 모은 집합을 그 벡터들이 <strong>생성하는 공간</strong>(span)이라 한다. 덧셈과 스칼라 곱에 대해 닫혀 있고 여덟 가지 성질을 만족하는 집합을 <strong>벡터공간</strong>, 그 안에서 다시 벡터공간이 되는 부분집합을 <strong>부분공간</strong>이라 한다.</li>
 <li><strong>열공간</strong> \(\Col(\mm{A})\)는 \(\mm{A}\vv{x}\)가 도달할 수 있는 모든 벡터의 집합(도착지)이고, <strong>영공간</strong> \(\Nul(\mm{A})\)는 \(\mm{A}\)에 의해 원점으로 눌리는 벡터의 집합(사라지는 방향)이다.</li>
 <li><strong>계수-퇴화차수 정리</strong>: \(\rank(\mm{A}) + \dim\Nul(\mm{A}) = n\). "살아남은 차원 + 사라진 차원 = 원래 차원"이라는 보존 법칙이다.</li>
 <li>해의 개수 판정: \(\rank(\mm{A}) < \rank([\mm{A}\mid\vv{b}])\)면 해가 없고, 두 랭크가 같으면서 \(\rank = n\)이면 유일한 해, \(\rank < n\)이면 무수히 많다.</li>

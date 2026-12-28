@@ -38,7 +38,7 @@
   vthree: ['{\\begin{bmatrix}#1\\\\ #2\\\\ #3\\end{bmatrix}}', 3],
   dash: '{\\;\\unicode{x2014}\\;}',
   ndash: '{\\unicode{x2013}}'
-}, tags: 'ams'}, svg: {fontCache: 'global'}};</script>
+}, tags: 'ams'}, svg: {fontCache: 'global', scale: 0.88}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
@@ -112,7 +112,7 @@
 <figure class="fig">
 <img class="gfx" src="img/ch03/ch03_img01.png" alt="figure" style="width:524px">
 <p><figcaption>그림 3.1: 수직선 위의 스칼라</figcaption></figure></p>
-<p>스칼라 값의 크기는 0에서 얼마나 멀리 떨어져 있는가를 뜻한다. 두 스칼라를 더하면 그 떨어진 정도가 더해진다. 스칼라가 가진 성질은 오직 이 <strong class="term-ko">크기</strong><sup class="term">magnitude</sup>뿐이다.</p>
+<p>스칼라 값의 크기는 0에서 얼마나 멀리 떨어져 있는가를 뜻한다. 스칼라가 가진 성질은 오직 이 <strong class="term-ko">크기</strong><sup class="term">magnitude</sup>뿐이다.</p>
 <h3>하나의 숫자로는 부족한 순간</h3>
 <p>이제 수직선 두 개가 직각으로 교차한다고 상상해 보자. 이 평면 위의 한 점을 어떻게 표현할까?</p>
 <p>원점에서 떨어진 거리 하나로 표현하면 어떨까? 그러면 곤란해진다. 원점에서 거리가 2인 점은 무수히 많다. 원점을 중심으로 하는 반지름 2짜리 원 위의 모든 점이 후보가 된다. 하나의 숫자로는 그중 어느 것인지 지정할 수 없다.</p>
@@ -337,6 +337,7 @@ a_{21} & a_{22} & \cdots & a_{2n} \\
 a_{m1} & a_{m2} & \cdots & a_{mn}
 \end{bmatrix}
 \]</div></p></div>
+<p>수식은 행과 열을 1번부터 세지만 넘파이는 0번부터 세므로, 수식의 \(a_{11}\)은 코드에서 <code>A[0, 0]</code>이다.</p>
 <figure class="fig">
 <img class="gfx" src="img/ch03/ch03_img06.png" alt="figure" style="width:196px">
 <p><figcaption>그림 3.6: 데이터 행렬의 행과 열이 뜻하는 것</figcaption></figure></p>
@@ -357,8 +358,8 @@ print('평균 키/몸무게:', X.mean(axis=0))</code></pre>
 <div class="listing-caption">코드 3.8: 데이터 행렬을 행과 열로 읽기</div></p>
 <div class="box note"><span class="chip">잠깐</span><span class="box-title">행렬의 두 얼굴</span><p>행렬에는 서로 다른 두 가지 역할이 있고, 이 책에서 둘 다 다룬다.
 <ul>
-<li><strong>데이터를 담는 그릇</strong>  위의 \(\mm{X}\)처럼 관측값을 모아 놓은 표. 11장의 주성분 분석이 다루는 대상이다.</li>
-<li><strong>공간을 변형하는 장치</strong>  벡터에 곱해져서 그 벡터를 회전·확대·전단시키는 연산자. 7–10장의 주제다.</li>
+<li><strong>데이터를 담는 그릇 (데이터로서의 행렬)</strong>  위의 \(\mm{X}\)처럼 관측값을 모아 놓은 표. 11장의 주성분 분석이 다루는 대상이다.</li>
+<li><strong>공간을 변형하는 장치 (선형변환으로서의 행렬)</strong>  벡터에 곱해져서 그 벡터를 회전·확대·전단시키는 연산자. 7–10장의 주제다.</li>
 </ul>
 같은 숫자 덩어리가 문맥에 따라 전혀 다른 의미를 가진다. 어떤 행렬을 볼 때 <strong>"이건 데이터인가 변환인가"</strong>를 먼저 묻는 습관이 큰 도움이 된다.</p></div>
 <h2 id="sec4">3.4 특별한 행렬들</h2>
@@ -413,14 +414,14 @@ for ax, D in zip(axs, mats.values()):
 tuvis_render()</code></pre>
 <div class="listing-caption">코드 3.10: 대각행렬은 축마다 따로 늘이거나 줄인다</div>
 <div class="center"><img class="tikz" src="img/ch03/fig05.svg" alt="figure" style="width:858px"></div>
-<p>단위행렬은 아무것도 바꾸지 않는다. \(\diag(2, 0.5)\)는 가로로 2배 늘이고 세로로 절반 줄여 정사각형을 납작한 직사각형으로 만들고, \(\diag(-1, 1.5)\)는 가로를 뒤집고 세로를 1.5배 늘인다. 어느 경우든 격자선은 여전히 가로·세로 방향이고, 빨간 화살표는 \(x\)축 위에, 파란 화살표는 \(y\)축 위에 머문다. <strong>대각행렬은 축의 방향을 바꾸지 않고 축마다 따로 배율만 곱한다.</strong> 10장의 대각화는 어떤 행렬이든 이렇게 단순하게 보이는 좌표축을 찾아내는 일이다.</p>
+<p>단위행렬은 아무것도 바꾸지 않는다. \(\diag(2, 0.5)\)는 가로로 2배 늘이고 세로로 절반 줄여 정사각형을 납작한 직사각형으로 만들고, \(\diag(-1, 1.5)\)는 가로를 뒤집고 세로를 1.5배 늘인다. 어느 경우든 격자선은 여전히 가로·세로 방향이고, 빨간 화살표는 \(x\)축 위에, 파란 화살표는 \(y\)축 위에 머문다. <strong>대각행렬은 축의 방향을 바꾸지 않고 축마다 따로 배율만 곱한다.</strong> 10장의 대각화는 행렬이 이렇게 단순하게 보이는 좌표축을 찾아내는 일이다.</p>
 <h3>삼각행렬</h3>
 <div class="box defbox"><span class="chip">정의 3.6</span><span class="box-title">상삼각행렬과 하삼각행렬</span><p>대각선 아래쪽 성분이 모두 0인 정방행렬을 <strong class="term-ko">상삼각행렬</strong><sup class="term">upper triangular matrix</sup>, 대각선 위쪽 성분이 모두 0인 정방행렬을 <strong class="term-ko">하삼각행렬</strong><sup class="term">lower triangular matrix</sup>이라 한다.
 <div class="mathblock">\[
 \mm{U} = \begin{bmatrix} 2&5&1 \\ 0&3&4 \\ 0&0&7 \end{bmatrix}, \qquad
 \mm{L} = \begin{bmatrix} 2&0&0 \\ 6&3&0 \\ 1&8&7 \end{bmatrix}
 \]</div></p></div>
-<p>삼각행렬이 중요한 이유는 <strong>연립방정식을 아주 쉽게 풀 수 있기</strong> 때문이다. 상삼각행렬 꼴이 되면 맨 아래 식에는 미지수가 하나뿐이라 즉시 풀리고, 그 값을 위로 대입해 가면 나머지도 차례로 풀린다. 이것이 8장에서 배울 가우스 소거법의 목표이고, 12장의 LU 분해가 하는 일이다.</p>
+<p>삼각행렬이 중요한 이유는 <strong>연립방정식을 아주 쉽게 풀 수 있기</strong> 때문이다. 상삼각행렬 꼴이 되면 맨 아래 식에는 미지수가 하나뿐이라 즉시 풀리고, 그 값을 위로 대입해 가면 나머지도 차례로 풀린다. 이것이 8장에서 배울 가우스 소거법의 목표이고, 8장의 LU 분해가 하는 일이다.</p>
 <h3>대칭행렬과 음행렬</h3>
 <div class="box defbox"><span class="chip">정의 3.7</span><span class="box-title">대칭행렬</span><p>\(\mm{A}\tp = \mm{A}\)를 만족하는 정방행렬을 <strong class="term-ko">대칭행렬</strong><sup class="term">symmetric matrix</sup>이라 한다. 즉 \(a_{ij} = a_{ji}\)이며, 대각선을 기준으로 접었을 때 딱 겹친다.</p></div>
 <p>대칭행렬은 실제 문제에서 놀랄 만큼 자주 등장한다. 두 도시 사이의 거리, 두 사람 사이의 친밀도, 두 특징 사이의 공분산  —  모두 순서를 바꿔도 값이 같으므로 대칭이다. 그리고 대칭행렬은 고유값이 반드시 실수이고 고유벡터가 서로 직교한다는 훌륭한 성질을 가진다(10장).</p>
@@ -515,7 +516,7 @@ for k in range(3):
 draw_vector(ax, v, color='seagreen', label='v = 4e1 + 3e2')
 tuvis_render()</code></pre>
 <div class="center"><img class="tikz" src="img/ch03/fig08.svg" alt="figure" style="width:314px"></div></li>
-<li><strong>데이터 행렬을 산점도로 그리자.</strong> 열 명의 (키, 몸무게)를 만들고 산점도로 그린 뒤, 평균 지점을 별표로 표시하시오.
+<li><strong>데이터 행렬을 산점도로 그리자.</strong> 열 명의 (키, 몸무게)를 만들고 산점도로 그린 뒤, 평균 지점을 큰 빨간 점으로 표시하시오.
 <pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
 
@@ -649,7 +650,7 @@ print(v[:, np.newaxis].shape)</code></pre></li>
 <div class="mathblock">\[
 \mm{A} = \begin{bmatrix} 2 & 5 & 1 \\ 3 & 4 & 0 \\ 7 & 2 & 6 \end{bmatrix}
 \]</div></li>
-<li class="ex-item" data-ex="9"><span class="diff"><span class="d2">★★</span></span>  \(\np{np.triu()}\)와 \(\np{np.tril()}\)을 사용하여 임의의 \(5 \times 5\) 행렬을 상삼각·하삼각·대각 부분으로 분해하고, 세 부분을 더하면 원래 행렬이 되는지 확인하시오. (주의: 대각성분이 중복되지 않도록 할 것)</li>
+<li class="ex-item" data-ex="9"><span class="diff"><span class="d2">★★</span></span>  <code>np.triu()</code>와 <code>np.tril()</code>을 사용하여 임의의 \(5 \times 5\) 행렬을 상삼각·하삼각·대각 부분으로 분해하고, 세 부분을 더하면 원래 행렬이 되는지 확인하시오. (주의: 대각성분이 중복되지 않도록 할 것)</li>
 <li class="ex-item" data-ex="10"><span class="diff"><span class="d3">★★★</span></span>  다섯 도시의 좌표를 정하고 모든 쌍의 거리를 담은 \(5 \times 5\) 거리 행렬을 반복문 없이 만드시오. 이 행렬이 대칭이고 대각성분이 0임을 확인하시오.</li>
 <li class="ex-item" data-ex="11"><span class="diff"><span class="d3">★★★</span></span>  \(16 \times 16\) 크기의 배열로 다음 무늬를 각각 만들고 <code>imshow</code>로 표시하시오.
 <ol>

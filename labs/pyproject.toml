@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tuvis"
 version = "1.0"
-description = "쓸모 있는 선형대수 with NumPy — 대화형 시각화 라이브러리"
+description = "인공지능 시대의 알짜 선형대수 — 대화형 시각화 라이브러리"
 requires-python = ">=3.10"
 dependencies = ["numpy", "plotly", "matplotlib"]
 

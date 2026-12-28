@@ -38,7 +38,7 @@
   vthree: ['{\\begin{bmatrix}#1\\\\ #2\\\\ #3\\end{bmatrix}}', 3],
   dash: '{\\;\\unicode{x2014}\\;}',
   ndash: '{\\unicode{x2013}}'
-}, tags: 'ams'}, svg: {fontCache: 'global'}};</script>
+}, tags: 'ams'}, svg: {fontCache: 'global', scale: 0.88}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
@@ -106,10 +106,10 @@
 <p>이 장에서 우리는 그 계산을 대신해 줄 도구인 <strong class="term-ko">넘파이</strong><sup class="term">NumPy</sup>를 익힌다. 다만 넘파이의 모든 기능을 훑는 대신, <strong>선형대수를 다루는 데 꼭 필요한 것</strong>에 집중한다. 그리고 마지막 절에서는 이 책의 나머지 열한 개 장에서 계속 사용할 시각화 모듈 <code>tuvis.py</code>를 준비한다. 넘파이와 plotly만으로 짠 작은 파일이라 속이 감춰져 있지 않고, 전체 소스는 부록 B에 실려 있다.</p>
 <h2 id="sec1">2.1 과학자들이 좋아하는 넘파이</h2>
 <h3>넘파이가 특별한 이유</h3>
-<p>2020년 9월, 저명한 과학 저널 <em>네이처</em>(Nature)에 「넘파이를 이용한 배열 프로그래밍」이라는 제목의 논문이 실렸다. 프로그래밍 라이브러리가 네이처의 표지를 장식하는 일은 흔치 않다. 이 논문은 <strong class="term-ko">텐서</strong><sup class="term">tensor</sup>라 불리는 다차원 배열을 효율적으로 다루는 넘파이가 과학 분야에 파이썬 생태계를 열어 주었고, 서로 다른 분야의 수치 계산 기술들이 서로 통할 수 있게 만들었다고 평가했다. 실제로 중력파 검출, 블랙홀 영상 재구성, 천문 데이터 분석 같은 굵직한 성과의 코드 안에는 어김없이 넘파이가 들어 있다.</p>
+<p>2020년 9월, 저명한 과학 저널 <em>네이처</em>(Nature)에 「넘파이를 이용한 배열 프로그래밍」이라는 제목의 논문이 실렸다. 프로그래밍 라이브러리가 이 저널에 소개되는 일은 흔치 않다. 이 논문은 <strong class="term-ko">텐서</strong><sup class="term">tensor</sup>라 불리는 다차원 배열을 효율적으로 다루는 넘파이가 과학 분야에 파이썬 생태계를 열어 주었고, 서로 다른 분야의 수치 계산 기술들이 서로 통할 수 있게 만들었다고 평가했다. 실제로 중력파 검출, 블랙홀 영상 재구성, 천문 데이터 분석 같은 굵직한 성과의 코드 안에는 어김없이 넘파이가 들어 있다.</p>
 <p>넘파이가 이토록 널리 쓰이는 이유는 다음과 같이 정리할 수 있다.</p>
-<div class="center"><div class="table-wrap"><table><tr><th> 특징</th><th> 설명</th></tr><tr><td>효율성</td><td>내부 루틴이 C로 작성되어 있어 대규모 행렬 연산을 빠르게 수행한다.</td></tr><tr><td>다차원 배열</td><td>벡터, 행렬, 텐서 등 선형대수의 모든 대상을 하나의 자료형으로 표현한다.</td></tr><tr><td>간결성</td><td>역행렬, 고유값, 특이값 분해 같은 고급 연산이 한 줄이다.</td></tr><tr><td>호환성</td><td>판다스, 사이킷런, 텐서플로, 파이토치가 모두 넘파이 배열 위에서 동작한다.</td></tr><tr><td>생태계</td><td>사용자가 많아 예제와 문서를 쉽게 구할 수 있다.</td></tr></table></div></div>
-<p>특히 마지막 항목이 중요하다. 딥러닝 프레임워크의 텐서는 사실상 "GPU에서 도는 넘파이 배열"이며, API도 의도적으로 비슷하게 설계되어 있다. <strong>넘파이를 익히는 것은 곧 딥러닝 프레임워크의 절반을 익히는 것</strong>이다.</p>
+<div class="center"><div class="table-wrap"><table><tr><th> 특징</th><th> 설명</th></tr><tr><td>효율성</td><td>내부 루틴이 C로 작성되어 있어 대규모 행렬 연산을 빠르게 수행한다.</td></tr><tr><td>다차원 배열</td><td>벡터, 행렬, 텐서 등 선형대수의 모든 대상을 하나의 자료형으로 표현한다.</td></tr><tr><td>간결성</td><td>역행렬, 고유값, 특이값 분해 같은 고급 연산이 한 줄이다.</td></tr><tr><td>호환성</td><td>판다스, 사이킷런, 텐서플로, 파이토치가 모두 넘파이 배열과 함께 쓸 수 있다.</td></tr><tr><td>생태계</td><td>사용자가 많아 예제와 문서를 쉽게 구할 수 있다.</td></tr></table></div></div>
+<p>특히 호환성이 중요하다. 딥러닝 프레임워크의 텐서는 사실상 "GPU에서 도는 넘파이 배열"이며, API도 의도적으로 비슷하게 설계되어 있다. <strong>넘파이를 익히는 것은 곧 딥러닝 프레임워크의 절반을 익히는 것</strong>이다.</p>
 <h3>왜 리스트가 아니라 배열인가</h3>
 <p>파이썬에는 이미 리스트라는 훌륭한 자료구조가 있다. 그런데 왜 굳이 새로운 배열이 필요할까? 두 가지 이유가 있다.</p>
 <p>첫째, <strong>메모리에 놓이는 방식이 다르다.</strong> 파이썬 리스트는 서로 다른 자료형을 섞어 담을 수 있다. 이 유연함의 대가로, 리스트는 값 자체가 아니라 값이 있는 곳을 가리키는 주소를 나란히 저장한다. 반면 넘파이 배열은 같은 자료형의 값만 담기 때문에 항목 하나의 크기가 일정하고, 그 값들이 메모리에 빈틈없이 이어져 놓인다. 몇 번째 항목이든 시작 주소에 "번호 \(\times\) 항목 크기"를 더하면 곧바로 찾아갈 수 있다.</p>
@@ -233,8 +233,8 @@ print(f'Speedup     : {t_py / t_np:.1f}x')</code></pre>
 NumPy array : 0.046 sec
 Speedup     : 13.6x</pre>
 <div class="listing-caption">코드 2.5: 벡터화 연산과 파이썬 반복문의 속도 비교</div></p>
-<p>수십 배의 차이다. 이 차이는 데이터가 커질수록 더 벌어진다. 딥러닝 모델의 학습이 현실적인 시간 안에 끝나는 것은 이런 벡터화가 밑바닥에서 받쳐 주기 때문이다.</p>
-<div class="box keypoint"><span class="chip">요점</span><p>넘파이를 쓸 때 <strong>반복문이 보이면 의심하라.</strong> 대부분의 원소별 반복은 벡터화 연산 한 줄로 바꿀 수 있으며, 그렇게 바꾸면 코드가 짧아지는 동시에 수십 배 빨라진다.</p></div>
+<p>열 배가 넘는 차이다(정확한 배수는 기기에 따라 다르다). 딥러닝 모델의 학습이 현실적인 시간 안에 끝나는 것은 이런 벡터화가 밑바닥에서 받쳐 주기 때문이다.</p>
+<div class="box keypoint"><span class="chip">요점</span><p>넘파이를 쓸 때 <strong>반복문이 보이면 의심하라.</strong> 대부분의 원소별 반복은 벡터화 연산 한 줄로 바꿀 수 있으며, 그렇게 바꾸면 코드가 짧아지는 동시에 훨씬 빨라진다.</p></div>
 <h3>브로드캐스팅  —  크기가 달라도 계산된다</h3>
 <p>배열과 스칼라를 연산하면 어떻게 될까? 크기가 다른 두 배열은?</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -369,8 +369,9 @@ eigenvectors:
  [[ 0.70710678 -0.4472136 ]
  [ 0.70710678  0.89442719]]</pre>
 <div class="listing-caption">코드 2.12: 선형대수 주요 계산 미리 맛보기</div></p>
+<p>넘파이 2.5부터는 <code>eig</code>의 결과가 항상 복소수로 나와 고유값이 <code>[5.+0.j 2.+0.j]</code>처럼 표시된다. <code>+0.j</code>는 허수부가 0이라는 뜻이므로 5, 2와 같은 값이다. 뒤에 나오는 <code>eig</code>의 출력도 마찬가지다.</p>
 <p>여덟 줄의 코드가 대학 선형대수 한 학기 분량의 계산을 해치웠다. 그렇다면 우리는 왜 이 책을 읽어야 할까? <strong>저 숫자들이 무엇을 뜻하는지 모르면 아무것도 할 수 없기 때문이다.</strong> 행렬식이 10이라는 것은 무슨 뜻인가? 고유값이 5와 2라는 것은? 고유벡터의 첫 열이 \((0.707, 0.707)\)이라는 것은? 이 질문들에 그림으로 답하는 것이 이 책이 하는 일이다.</p>
-<div class="box caution"><span class="chip">주의</span><p>위 출력에서 행렬식이 정확히 10이 아니라 <code>10.000000000000002</code>로 나왔다. 컴퓨터는 실수를 유한한 자릿수로만 저장하므로 미세한 오차가 늘 따라다닌다. 따라서 <strong><code>det(A) == 0</code>과 같은 비교는 절대 하면 안 된다.</strong> 대신 <code>abs(det(A)) &lt; 1e-10</code>처럼 허용 오차를 두고 판단해야 한다. 이 문제는 7장과 8장에서 다시 다룬다.</p></div>
+<div class="box caution"><span class="chip">주의</span><p>위 출력에서 행렬식이 정확히 10이 아니라 <code>10.000000000000002</code>로 나왔다. 컴퓨터는 실수를 유한한 자릿수로만 저장하므로 미세한 오차가 늘 따라다닌다. 따라서 <strong><code>det(A) == 0</code>과 같은 비교는 절대 하면 안 된다.</strong> 가역인 행렬도 행렬식이 아주 작을 수 있으므로, 되돌릴 수 있는 행렬인지는 행렬식 대신 랭크나 조건수로 판단한다. 이 문제는 7장과 8장에서 다시 다룬다.</p></div>
 <h3>자주 쓰는 배열 변형</h3>
 <p>계산 도중 배열의 모양을 바꿔야 하는 일이 자주 생긴다. 특히 <code>reshape</code>과 전치는 앞으로 계속 쓰인다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
@@ -404,13 +405,13 @@ print(rng.integers(1, 7, 5))        # 1~6 정수 5개 (주사위)</code></pre>
 [ 0.94056472 -1.95103519 -1.30217951]
 [5 5 5 5 4]</pre>
 <div class="listing-caption">코드 2.14: 시드를 고정한 난수 생성</div></p>
-<p>시드를 같은 값으로 두면 언제 어디서 실행해도 같은 난수가 나온다. 이 책의 난수 예제는 모두 <code>default_rng(42)</code>를 사용하므로, 여러분의 화면에도 책과 같은 숫자가 나타날 것이다.</p>
+<p>시드를 같은 값으로 두면 언제 어디서 실행해도 같은 난수가 나온다. 이 책의 난수 예제는 대부분 시드를 고정해 두었으므로, 여러분의 화면에도 책과 같은 숫자가 나타날 것이다.</p>
 <div class="box note"><span class="chip">잠깐</span><span class="box-title"><code>np.random.seed()</code>는 이제 옛 방식이다</span><p>예전 코드에서는 <code>np.random.seed(42)</code>와 <code>np.random.rand()</code>를 썼다. 지금도 동작하지만, 넘파이는 <code>default_rng()</code>로 생성기 객체를 만들어 쓰는 새로운 방식을 권장한다. 전역 상태를 건드리지 않아 여러 실험을 섞어 돌릴 때 안전하기 때문이다. 이 책은 새 방식을 따른다.</p></div>
 <h2 id="sec4">2.4 그리기 도구  —  <code>tuvis.py</code></h2>
 <h3>왜 그리기 도구가 필요한가</h3>
 <p>1장에서 벡터 하나를 그리는 데 여덟 줄이 필요했다. 축 범위를 정하고, 비율을 맞추고, 격자를 켜고, 좌표축을 그리고, 화살표를 놓았다. 이 여덟 줄을 앞으로 수백 번 반복해 적을 수는 없다.</p>
 <p>그래서 이 책은 자주 쓰는 그리기 코드를 <code>tuvis.py</code>라는 파일 하나에 모아 두었다. 넘파이와 plotly만으로 짠 평범한 파이썬 파일이라, 고수준 시각화 라이브러리처럼 속이 감춰져 있지 않다. 궁금할 때 언제든 열어 볼 수 있도록 <strong>전체 소스를 부록 B에 실었다.</strong> 이 책의 나머지 열한 개 장이 이 파일 위에서 돌아간다.</p>
-<div class="box keypoint"><span class="chip">요점</span><p>이 책의 그림은 <strong>전부 대화형</strong>이다. 3차원 그림은 마우스로 끌면 돌아가고, 휠을 굴리면 확대된다. 선형대수는 <em>공간</em>을 다루는 학문인데, 종이 위에 고정된 그림은 그 공간의 한 각도만 보여 준다. 직접 돌려 보면 <strong class="term-ko">외적</strong><sup class="term">cross product</sup>이 왜 두 벡터에 수직인지, 평행육면체의 부피가 왜 행렬식인지가 눈으로 들어온다.</p>
+<div class="box keypoint"><span class="chip">요점</span><p><code>tuvis</code>로 그린 그림은 <strong>모두 대화형</strong>이다. 3차원 그림은 마우스로 끌면 돌아가고, 휠을 굴리면 확대된다. 선형대수는 <em>공간</em>을 다루는 학문인데, 종이 위에 고정된 그림은 그 공간의 한 각도만 보여 준다. 직접 돌려 보면 <strong class="term-ko">외적</strong><sup class="term">cross product</sup>이 왜 두 벡터에 수직인지, 평행육면체의 부피가 왜 행렬식인지가 눈으로 들어온다.</p>
 <p>평면 그림은 회전을 막아 두었다. 좌표평면은 정면에서 보아야 각도와 길이가 바르게 보이기 때문이다. 대신 이동과 확대는 된다.</p></div>
 <p>이 절에서는 모듈을 한 줄씩 짜는 대신 <strong>쓰는 법</strong>을 익힌다. 함수는 여럿이지만 처음에는 다음 아홉 개면 충분하다. 나머지 함수와 각 함수의 인자는 부록 B의 함수 목록에서 찾아보면 된다.</p>
 <div class="center"><div class="table-wrap"><table><tr><th> 함수</th><th> 하는 일</th></tr><tr><td><code>tuvis_start()</code></td><td>그림을 시작한다. 비율이 맞고 축이 그려진 빈 좌표평면(또는 3차원 공간, 히트맵 캔버스)을 준비한다</td></tr><tr><td><code>tuvis_render()</code></td><td>다 그린 그림을 화면에 내보낸다</td></tr><tr><td><code>draw_vector()</code></td><td>화살표 하나를 그린다</td></tr><tr><td><code>draw_vectors()</code></td><td>여러 개의 화살표를 색을 바꿔 가며 그린다</td></tr><tr><td><code>draw_points()</code></td><td>점들을 찍는다</td></tr><tr><td><code>draw_polygon()</code></td><td>다각형을 색으로 채운다 (넓이 시각화)</td></tr><tr><td><code>draw_grid()</code></td><td>격자를 그린다. 행렬을 주면 변환된 격자를 그린다</td></tr><tr><td><code>transform()</code></td><td>점들의 묶음에 행렬을 적용한다</td></tr><tr><td><code>show_matrix()</code></td><td>행렬을 색과 숫자로 함께 보여 준다</td></tr></table></div></div>
@@ -438,7 +439,7 @@ tuvis_render()</code></pre>
 <p>1장에서 여덟 줄이었던 코드가 두 줄이 되었다. 앞으로 모든 예제는 이 형태로 시작한다. 그림이 뜨면 마우스로 끌어 옮기고 휠을 굴려 확대해 보자.</p>
 <p><strong>평면 그림은 돌아가지 않는다.</strong> 속은 3차원이지만 위에서 내려다보는 시점으로 고정해 두었기 때문이다(<code>dragmode='pan'</code>). 좌표평면이 비스듬히 기울면 각도와 길이가 왜곡되어 보여서 오히려 방해가 된다. 마우스로 돌려 보는 것은 <code>tuvis_start('3d')</code>로 시작한 3차원 그림에서 하면 된다.</p>
 <h3>맛보기  —  격자를 변형해 보기</h3>
-<p><code>draw_grid()</code>에 행렬을 넘기면 그 행렬이 평면을 어떻게 변형하는지 한눈에 보인다. 이것이 이 책의 후반부 전체를 관통하는 그림이다. 지금은 원리를 몰라도 좋으니, 숫자를 바꿔 가며 격자가 어떻게 휘는지 구경해 보자.</p>
+<p><code>draw_grid()</code>에 행렬을 넘기면 그 행렬이 평면을 어떻게 변형하는지 한눈에 보인다. 이것이 이 책의 후반부 전체를 관통하는 그림이다. 지금은 원리를 몰라도 좋으니, 숫자를 바꿔 가며 격자가 어떻게 변형되는지 구경해 보자.</p>
 <p><pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
 
@@ -667,7 +668,7 @@ print(D)</code></pre>
 <li>배열 생성 함수: <code>np.array()</code>, <code>np.zeros()</code>, <code>np.ones()</code>, <code>np.arange()</code>, <code>np.linspace()</code>, <code>np.eye()</code>.</li>
 <li>배열의 구조는 <code>shape</code>(각 축의 원소 수), <code>ndim</code>(축의 개수), <code>size</code>(전체 원소 수), <code>dtype</code>(원소의 자료형)으로 확인한다. 오류가 나면 가장 먼저 이 값들을 출력해 보아야 한다.</li>
 <li>정수 배열에 실수를 대입하면 소수점 아래가 <strong>경고 없이</strong> 잘려 나간다. 계산용 배열은 <code>dtype=float</code>로 만드는 습관을 들이자.</li>
-<li><strong>벡터화 연산</strong>은 반복문 없이 모든 원소에 연산을 적용한다. 자료형 확인을 한 번만 하고 C 루프로 계산하므로 파이썬 반복문보다 수십 배 빠르다. <code>np.sin</code>, <code>np.exp</code> 등 유니버설 함수도 마찬가지다.</li>
+<li><strong>벡터화 연산</strong>은 반복문 없이 모든 원소에 연산을 적용한다. 자료형 확인을 한 번만 하고 C 루프로 계산하므로 파이썬 반복문보다 훨씬 빠르다. <code>np.sin</code>, <code>np.exp</code> 등 유니버설 함수도 마찬가지다.</li>
 <li><strong>브로드캐스팅</strong>은 크기가 다른 배열끼리의 연산에서 작은 쪽을 자동으로 늘려 맞춘다. 형상을 오른쪽 끝에서부터 비교해 크기가 같거나 한쪽이 1이면 확장한다. 데이터 중심화(<code>X - X.mean(axis=0)</code>)가 대표적인 활용이다.</li>
 <li>집계 함수의 <code>axis</code> 인자는 <strong>"지정한 축이 사라진다"</strong>로 기억하면 된다. <code>(3,4)</code> 배열을 <code>axis=0</code>으로 합치면 <code>(4,)</code>가 된다.</li>
 <li>슬라이싱 <code>A[i, :]</code>는 \(i\)행 전체, <code>A[:, j]</code>는 \(j\)열 전체를 뜻한다. 슬라이싱 결과는 복사본이 아니라 <strong>뷰</strong>이므로, 원본을 지키려면 <code>.copy()</code>를 써야 한다.</li>

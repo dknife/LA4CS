@@ -38,7 +38,7 @@
   vthree: ['{\\begin{bmatrix}#1\\\\ #2\\\\ #3\\end{bmatrix}}', 3],
   dash: '{\\;\\unicode{x2014}\\;}',
   ndash: '{\\unicode{x2013}}'
-}, tags: 'ams'}, svg: {fontCache: 'global'}};</script>
+}, tags: 'ams'}, svg: {fontCache: 'global', scale: 0.88}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
@@ -98,7 +98,7 @@
 <details class="box goals"><summary class="box-head">이 장을 마치면</summary><div class="goals-body"><ul>
 <li>벡터의 덧셈과 뺄셈을 기하적으로 설명하고 그림으로 그릴 수 있다.</li>
 <li>벡터의 크기(노름)를 구하고 단위벡터로 정규화할 수 있다.</li>
-<li>아다마르곱·내적·외적의 차이를 설명하고 각각을 넘파이로 계산할 수 있다.</li>
+<li>아다마르 곱·내적·외적의 차이를 설명하고 각각을 넘파이로 계산할 수 있다.</li>
 <li>내적으로 두 벡터 사이의 각도와 코사인 유사도를 구할 수 있다.</li>
 <li>한 벡터를 다른 벡터 위에 정사영하고 그 결과를 그림으로 확인할 수 있다.</li>
 </ul></div></details></p></div>
@@ -344,7 +344,7 @@ tuvis_render()</code></pre>
 <img class="gfx" src="img/ch04/ch04_img04.png" alt="figure" style="width:326px">
 <p><figcaption>그림 4.4: 정규화하면 모든 벡터가 단위원 위에 놓인다</figcaption></figure></p>
 <p><code>np.linalg.norm(vs, axis=1, keepdims=True)</code>에서 두 인자가 중요하다. <code>axis=1</code>은 "각 행마다 노름을 구하라"는 뜻이고, <code>keepdims=True</code>는 결과의 형상을 <code>(4,)</code>가 아니라 <code>(4,1)</code>로 유지하라는 뜻이다. 후자가 있어야 브로드캐스팅으로 행마다 나눗셈이 제대로 이루어진다.</p>
-<div class="box caution"><span class="chip">주의</span><p><code>keepdims=True</code>를 빠뜨리면 형상이 <code>(4,)</code>가 되어, <code>(4,2)</code> 배열과 나눌 때 <strong>열 방향으로 브로드캐스팅</strong>되어 버린다. 오류는 나지 않지만 완전히 틀린 결과가 나온다. 형상이 맞는지 늘 확인하자.</p></div>
+<div class="box caution"><span class="chip">주의</span><p><code>keepdims=True</code>를 빠뜨리면 형상이 <code>(4,)</code>가 되어, <code>(4,2)</code> 배열과 나눌 때 <strong>형상이 맞지 않아 오류가 난다.</strong> 행과 열의 수가 같은 배열이면 오류 없이 틀린 결과가 나오므로 더 위험하다. 형상이 맞는지 늘 확인하자.</p></div>
 <p>정규화가 "크기를 버린다"는 말을 점 여러 개로 확인해 보자. 길이가 제각각인 벡터 30개의 끝점(파랑)을 찍고, 각 벡터를 정규화한 끝점(빨강)과 회색 선으로 잇는다. 점선 원은 단위원이다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
@@ -378,13 +378,13 @@ tuvis_render()</code></pre>
 </ul></div>
 <h2 id="sec3">4.3 벡터를 곱하는 여러 가지 방법</h2>
 <p>스칼라의 곱셈은 하나뿐이지만, 벡터의 곱셈은 셋이나 된다. 결과가 무엇인지에 따라 이름과 쓰임새가 달라진다.</p>
-<div class="center"><div class="table-wrap"><table><tr><th> 이름</th><th> 결과</th><th> 넘파이</th><th> 주된 쓰임</th></tr><tr><td>아다마르곱</td><td>벡터</td><td><code>a * b</code></td><td>성분별 가중치 적용, 마스킹</td></tr><tr><td>내적(점곱)</td><td>스칼라</td><td><code>a @ b</code></td><td>유사도, 각도, 정사영  —  이 책의 주역</td></tr><tr><td>외적(가위곱)</td><td>벡터</td><td><code>np.cross</code></td><td>3차원의 수직 방향, 넓이</td></tr></table></div></div>
-<h3>아다마르곱  —  성분끼리 곱하기</h3>
-<p><strong class="term-ko">아다마르곱</strong><sup class="term">Hadamard product</sup>은 같은 위치의 성분끼리 곱하는 가장 단순한 곱셈이다. 기호로는 \(\odot\)을 쓴다.</p>
+<div class="center"><div class="table-wrap"><table><tr><th> 이름</th><th> 결과</th><th> 넘파이</th><th> 주된 쓰임</th></tr><tr><td>아다마르 곱</td><td>벡터</td><td><code>a * b</code></td><td>성분별 가중치 적용, 마스킹</td></tr><tr><td>내적(점곱)</td><td>스칼라</td><td><code>a @ b</code></td><td>유사도, 각도, 정사영  —  이 책의 주역</td></tr><tr><td>외적(가위곱)</td><td>벡터</td><td><code>np.cross</code></td><td>3차원의 수직 방향, 넓이</td></tr></table></div></div>
+<h3>아다마르 곱  —  성분끼리 곱하기</h3>
+<p><strong class="term-ko">아다마르 곱</strong><sup class="term">Hadamard product</sup>은 같은 위치의 성분끼리 곱하는 가장 단순한 곱셈이다. 기호로는 \(\odot\)을 쓴다.</p>
 <div class="mathblock">\begin{equation}
 \vv{a} \odot \vv{b} = \begin{bmatrix} a_1 b_1 \\ a_2 b_2 \\ \vdots \\ a_n b_n \end{bmatrix}
 \end{equation}</div>
-<p>수학 교과서에서는 크게 다루지 않지만, 딥러닝에서는 매우 자주 등장한다. 각 뉴런에 개별 가중치를 곱할 때, LSTM의 게이트가 정보를 선택적으로 통과시킬 때, 드롭아웃이 일부 뉴런을 꺼 버릴 때 모두 아다마르곱이 쓰인다.</p>
+<p>수학 교과서에서는 크게 다루지 않지만, 딥러닝에서는 매우 자주 등장한다. 각 뉴런에 개별 가중치를 곱할 때, LSTM의 게이트가 정보를 선택적으로 통과시킬 때, 드롭아웃이 일부 뉴런을 꺼 버릴 때 모두 아다마르 곱이 쓰인다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 
 a = np.array([1., 2., 3., 4.])
@@ -394,8 +394,8 @@ print('a * a    :', a * a)            # 성분별 제곱
 print('마스킹   :', a * gate)         # 2번, 4번 성분을 차단</code></pre>
 <p><pre class="pyout">a * a    : [ 1.  4.  9. 16.]
 마스킹   : [1. 0. 3. 0.]</pre>
-<div class="listing-caption">코드 4.10: 아다마르곱으로 성분을 선택적으로 통과시키기</div></p>
-<div class="box caution"><span class="chip">주의</span><p>넘파이에서 <code>a * b</code>는 <strong>아다마르곱</strong>이지 내적이 아니다. 수학책에서 \(\vv{a}\vv{b}\)나 \(\vv{a}\cdot\vv{b}\)로 적힌 것을 코드로 옮길 때 <code>*</code>를 쓰면 완전히 다른 결과가 나온다. 내적은 반드시 <code>@</code> 또는 <code>np.dot()</code>을 써야 한다.</p></div>
+<div class="listing-caption">코드 4.10: 아다마르 곱으로 성분을 선택적으로 통과시키기</div></p>
+<div class="box caution"><span class="chip">주의</span><p>넘파이에서 <code>a * b</code>는 <strong>아다마르 곱</strong>이지 내적이 아니다. 수학책에서 \(\vv{a}\vv{b}\)나 \(\vv{a}\cdot\vv{b}\)로 적힌 것을 코드로 옮길 때 <code>*</code>를 쓰면 완전히 다른 결과가 나온다. 내적은 반드시 <code>@</code> 또는 <code>np.dot()</code>을 써야 한다.</p></div>
 <h3>내적  —  이 책에서 가장 중요한 연산</h3>
 <div class="box defbox"><span class="chip">정의 4.4</span><span class="box-title">내적(점곱)</span><p>\(\vv{a}, \vv{b} \in \Rsp{n}\)에 대하여 <strong class="term-ko">내적</strong><sup class="term">inner product</sup> 또는 <strong class="term-ko">점곱</strong><sup class="term">dot product</sup>은 성분별 곱을 모두 더한 <strong>스칼라</strong>이다.
 <div class="mathblock">\begin{equation}
@@ -656,7 +656,7 @@ tuvis_render()</code></pre>
 잔차와 b의 내적 : -8.881784197001252e-16</pre>
 <div class="listing-caption">코드 4.17: 정사영과 잔차, 그리고 직교성 확인</div></p>
 <div class="center"><img class="tikz" src="img/ch04/fig10.svg" alt="figure" style="width:314px"></div>
-<p>잔차와 \(\vv{b}\)의 내적이 정확히 0으로 나왔다. 이 성질  —  <strong>잔차는 언제나 투영 대상에 수직이다</strong>  —  는 우연이 아니라 정사영의 정의로부터 따라 나온다. 실제로</p>
+<p>잔차와 \(\vv{b}\)의 내적이 사실상 0으로 나왔다. 이 성질  —  <strong>잔차는 언제나 투영 대상에 수직이다</strong>  —  는 우연이 아니라 정사영의 정의로부터 따라 나온다. 실제로</p>
 <div class="mathblock">\begin{equation}
 (\vv{a} - \proj_{\vv{b}}\vv{a})\cdot\vv{b}
 = \vv{a}\cdot\vv{b} - \frac{\vv{a}\cdot\vv{b}}{\vv{b}\cdot\vv{b}}(\vv{b}\cdot\vv{b})
@@ -830,7 +830,7 @@ for k, T in enumerate(tris):
 triangle 1: normal=[1. 0. 0.], area=0.500
 triangle 2: normal=[0.577 0.577 0.577], area=0.866
 triangle 3: normal=[0. 0. 1.], area=0.500</pre>
-<p>3번 삼각형의 법선이 \((0.577, 0.577, 0.577)\)인 것은 세 축에 대해 똑같이 기울어진 면이기 때문이다. \(0.577 \approx 1/\sqrt{3}\)임을 확인해 보자.</li>
+<p>2번 삼각형의 법선이 \((0.577, 0.577, 0.577)\)인 것은 세 축에 대해 똑같이 기울어진 면이기 때문이다. \(0.577 \approx 1/\sqrt{3}\)임을 확인해 보자.</li>
 <li><strong>외적을 3차원에서 확인하자.</strong> 외적 \(\vv{a}\times\vv{b}\)가 정말 두 벡터에 수직인지, 그 크기가 평행사변형의 넓이인지는 3차원 그림으로 보아야 실감이 난다.</p>
 <pre class="line-numbers"><code class="language-python">import numpy as np
 from tuvis import *
@@ -864,7 +864,7 @@ b 와 수직 : True
 <li><strong>스칼라 곱</strong> \(c\vv{v}\)는 방향을 유지한 채 길이를 \(\abs{c}\)배 한다. \(c<0\)이면 방향이 뒤집히고, \(c=0\)이면 영벡터가 된다.</li>
 <li>벡터의 크기(<strong>노름</strong>)는 \(\norm{\vv{v}} = \sqrt{\sum_i v_i^2}\)이며 피타고라스 정리의 \(n\)차원 확장이다. <code>np.linalg.norm()</code>으로 구한다. \(L_1\) 노름(성분 절댓값의 합)과 \(L_\infty\) 노름(최대 절댓값)도 쓰인다.</li>
 <li><strong>정규화</strong> \(\hat{\vv{v}} = \vv{v}/\norm{\vv{v}}\)는 크기를 버리고 방향만 남긴다. 여러 벡터를 한꺼번에 정규화할 때는 <code>axis=1, keepdims=True</code>가 필요하다.</li>
-<li>벡터의 곱셈은 세 가지다. <strong>아다마르곱</strong>(<code>a * b</code>, 성분별 곱, 결과는 벡터), <strong>내적</strong>(<code>a @ b</code>, 결과는 스칼라), <strong>외적</strong>(<code>np.cross</code>, 3차원 전용, 결과는 벡터).</li>
+<li>벡터의 곱셈은 세 가지다. <strong>아다마르 곱</strong>(<code>a * b</code>, 성분별 곱, 결과는 벡터), <strong>내적</strong>(<code>a @ b</code>, 결과는 스칼라), <strong>외적</strong>(<code>np.cross</code>, 3차원 전용, 결과는 벡터).</li>
 <li><strong>내적</strong>은 \(\vv{a}\cdot\vv{b} = \sum_i a_ib_i = \norm{\vv{a}}\norm{\vv{b}}\cos\theta\)이다. 계산 공식과 기하적 의미가 만나는 지점이며, 이 책에서 가장 중요한 연산이다.</li>
 <li>내적의 부호가 관계를 알려 준다. <strong>양수면 예각, 0이면 직교, 음수면 둔각</strong>이다. 특히 내적이 0이라는 조건이 정사영·최소제곱·QR 분해·주성분 분석으로 이어진다.</li>
 <li>두 벡터 사이의 각은 \(\cos\theta = \frac{\vv{a}\cdot\vv{b}}{\norm{\vv{a}}\norm{\vv{b}}}\)로 구한다. <code>np.arccos()</code>에 넣기 전 <code>np.clip(cos, -1, 1)</code>로 부동소수점 오차를 막아야 한다.</li>

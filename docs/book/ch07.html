@@ -38,7 +38,7 @@
   vthree: ['{\\begin{bmatrix}#1\\\\ #2\\\\ #3\\end{bmatrix}}', 3],
   dash: '{\\;\\unicode{x2014}\\;}',
   ndash: '{\\unicode{x2013}}'
-}, tags: 'ams'}, svg: {fontCache: 'global'}};</script>
+}, tags: 'ams'}, svg: {fontCache: 'global', scale: 0.88}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
@@ -139,7 +139,7 @@ print('det(A) :', np.linalg.det(A))
 ax1, ax2 = tuvis_start(xlim=(-1, 5), ylim=(-1, 4), ncols=2,
                        titles=['area = 1', f'area = {np.linalg.det(A):.0f}'])
 
-draw_polygon(ax1, UNIT_SQUARE)                 # 단위정사각형과 e1, e2
+draw_polygon(ax1, UNIT_SQUARE)                 # 단위 정사각형과 e1, e2
 draw_columns(ax1, np.eye(2))
 
 draw_polygon(ax2, transform(A, UNIT_SQUARE))   # 옮겨 간 평행사변형과 A 의 열
@@ -160,23 +160,25 @@ rng = np.random.default_rng(42)
 N = 200_000
 P = rng.uniform(-1, 1, (N, 2))            # 한 변 2인 정사각형 안의 점들
 inside = (P[:, 0] ** 2 + P[:, 1] ** 2) &lt;= 1   # 반지름 1인 원 안의 점만
-circle = P[inside]
 
-area_before = np.pi                        # 원의 넓이
-Q = transform(A, circle)                   # 변환된 타원
+area_before = 4 * inside.mean()            # 정사각형 넓이 4 x 원에 든 비율
 
-# 변환된 도형의 넓이를 다시 몬테카를로로 추정
-lo, hi = Q.min(axis=0), Q.max(axis=0)
-box_area = np.prod(hi - lo)
-area_after = box_area * len(Q) / len(Q)    # (근사: 아래 설명 참조)
+# 변환된 타원의 넓이: 타원을 넉넉히 감싸는 한 변 8인 정사각형에 점을 다시 뿌린다
+box = rng.uniform(-4, 4, (N, 2))
+back = transform(np.linalg.inv(A), box)    # 변환을 되돌려서
+hit = (back[:, 0] ** 2 + back[:, 1] ** 2) &lt;= 1   # 원 안에 들면 타원 안의 점
+area_after = 64 * hit.mean()               # 정사각형 넓이 64 x 타원에 든 비율
 
-print('det(A)          :', np.linalg.det(A))
-print('예상 넓이       :', area_before * abs(np.linalg.det(A)))
-print('원의 넓이 x det :', np.pi * 5)</code></pre>
-<p><pre class="pyout">det(A)          : 5.000000000000001
-예상 넓이       : 15.70796326794897
-원의 넓이 x det : 15.707963267948966</pre>
+print('det(A)             :', round(np.linalg.det(A), 6))
+print('원의 넓이 (추정)   :', round(area_before, 3))
+print('타원의 넓이 (추정) :', round(area_after, 3))
+print('넓이의 비          :', round(area_after / area_before, 3))</code></pre>
+<p><pre class="pyout">det(A)             : 5.0
+원의 넓이 (추정)   : 3.141
+타원의 넓이 (추정) : 15.732
+넓이의 비          : 5.008</pre>
 <div class="listing-caption">코드 7.2: 원을 변환하면 넓이가 \(\abs{\det}\)배인 타원이 된다</div></p>
+<p>변환 전과 후의 넓이를 <strong>따로 재었는데도</strong> 그 비가 \(\abs{\det(\mm{A})} = 5\)와 거의 같다. 조금 어긋나는 것은 점을 무작위로 뿌려 추정했기 때문이며, 점을 늘리면 5에 더 가까워진다.</p>
 <div class="box note"><span class="chip">잠깐</span><span class="box-title">원이 타원이 되는 이유</span><p>선형변환은 직선을 직선으로 보내지만, 원은 원으로 보내지 않는다. 원은 <strong>타원</strong>이 된다. 왜냐하면 방향마다 늘어나는 정도가 다르기 때문이다. 그렇다면 어느 방향으로 얼마나 늘어날까? 이 질문의 완전한 답이 11장의 <strong>특이값 분해</strong>다. 특이값이 바로 그 늘어나는 비율이고, 모든 특이값의 곱이 곧 \(\abs{\det(\mm{A})}\)가 된다.</p></div>
 <h3>행렬식의 부호  —  뒤집혔는가</h3>
 <p>행렬식은 음수가 될 수도 있다. 넓이가 음수일 수는 없으니, 부호는 다른 정보를 담고 있다. 바로 <strong>방향(orientation)이 뒤집혔는지</strong>를 알려 준다.</p>
@@ -328,10 +330,10 @@ for n in [8, 9, 10]:
 n=9: 여인자 1.163s, 넘파이 0.000037s, 같은 값 True
 n=10: 여인자 11.458s, 넘파이 0.000033s, 같은 값 True</pre>
 <div class="listing-caption">코드 7.6: 여인자 전개는 크기가 조금만 커져도 감당할 수 없다</div></p>
-<p>\(n\)이 1 늘어날 때마다 시간이 약 10배씩 늘어난다. \(n=15\)면 몇 시간이 걸린다. <strong>좋은 알고리즘의 중요성</strong>을 보여 주는 좋은 예다.</p>
+<p>\(n\)이 1 늘어날 때마다 시간이 약 10배씩 늘어난다. \(n=15\)면 한 달이 넘게 걸린다. <strong>좋은 알고리즘의 중요성</strong>을 보여 주는 좋은 예다.</p>
 <h3>계산을 줄이는 요령</h3>
 <p>여인자 전개의 유일한 장점은 <strong>0이 많은 줄을 고르면 계산이 확 줄어든다</strong>는 것이다. \(a_{ij} = 0\)이면 그 항은 통째로 사라지기 때문이다.</p>
-<div class="box exbox"><span class="chip">예제 7.2</span><span class="box-title">0이 많은 줄을 고르기</span><p>\(\mm{B} = \begin{bmatrix} 3&0&0&2 \\ 1&5&0&0 \\ 4&2&1&0 \\ 0&1&3&2 \end{bmatrix}\)의 행렬식을 구할 때 어느 줄을 고르는 것이 좋은가?
+<div class="box exbox"><span class="chip">예제 7.2</span><span class="box-title">0이 많은 줄을 고르기</span><p>\(\mm{B} = \begin{bmatrix} 3&0&0&2 \\ 1&5&0&0 \\ 4&2&0&0 \\ 0&1&3&2 \end{bmatrix}\)의 행렬식을 구할 때 어느 줄을 고르는 것이 좋은가?
 <div class="solution-label">풀이</div>
 3열에 0이 세 개 있으므로 3열(인덱스로는 2번 열)을 따라 전개하면 항이 하나만 남는다. 또는 1행에 0이 둘 있으므로 1행도 좋은 선택이다.</p></div>
 <p>특별한 경우로, <strong>삼각행렬의 행렬식은 대각성분의 곱</strong>이다.</p>

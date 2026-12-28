@@ -753,7 +753,7 @@ def draw_transform(fig, A, shape=None, grid=True, columns=True,
                    color='goldenrod', alpha=0.35, n=4, labels=None):
     """2x2 행렬 A 가 평면을 어떻게 바꾸는지 한 번에 그린다.
 
-    변환된 격자(grid), 변환된 도형(shape, 기본은 단위정사각형),
+    변환된 격자(grid), 변환된 도형(shape, 기본은 단위 정사각형),
     A 의 열벡터(columns)를 함께 그린다. 필요 없는 것은 False 로 끈다.
     labels=['Ae1', 'Ae2'] 처럼 주면 열벡터에 이름을 붙인다.
     """

@@ -38,7 +38,7 @@
   vthree: ['{\\begin{bmatrix}#1\\\\ #2\\\\ #3\\end{bmatrix}}', 3],
   dash: '{\\;\\unicode{x2014}\\;}',
   ndash: '{\\unicode{x2013}}'
-}, tags: 'ams'}, svg: {fontCache: 'global'}};</script>
+}, tags: 'ams'}, svg: {fontCache: 'global', scale: 0.88}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
@@ -107,7 +107,7 @@
 <div class="center"><div class="table-wrap"><table><tr><th> 실수</th><th> 바로잡기</th></tr><tr><td><code>A * B</code>로 행렬 곱을 계산</td><td><code>A @ B</code>를 쓴다</td></tr><tr><td>1차원 배열에 <code>.T</code>를 적용</td><td><code>reshape(-1,1)</code>로 2차원으로 만든다</td></tr><tr><td><code>eig</code>의 고유벡터를 <code>V[k]</code>로 접근</td><td><code>V[:, k]</code>가 맞다 (열에 담김)</td></tr><tr><td><code>svd</code>의 세 번째 값을 \(\mm{V}\)로 착각</td><td>\(\mm{V}\tp\)다. <code>Vt</code>로 이름 짓자</td></tr><tr><td><code>det(A) == 0</code>으로 비교</td><td><code>np.isclose</code>나 <code>matrix_rank</code>를 쓴다</td></tr><tr><td>정수 배열에 실수를 대입</td><td><code>dtype=float</code>로 만든다</td></tr><tr><td>슬라이싱 결과를 수정</td><td>원본이 바뀐다. <code>.copy()</code>를 쓴다</td></tr><tr><td><code>norm(..., axis=1)</code>에서 <code>keepdims</code> 누락</td><td>브로드캐스팅 방향이 틀어진다</td></tr><tr><td><code>arccos</code>에 1을 넘는 값 입력</td><td><code>np.clip(x, -1, 1)</code>로 감싼다</td></tr><tr><td>정규방정식 \((\mm{A}\tp\mm{A})\inv\)을 직접 계산</td><td><code>lstsq</code>나 QR을 쓴다</td></tr><tr><td><code>inv(A) @ b</code>로 방정식 풀이</td><td><code>solve(A, b)</code>가 빠르고 정확하다</td></tr><tr><td>PCA 전에 중심화를 빠뜨림</td><td><code>X - X.mean(axis=0)</code></td></tr></table></div></div>
 <h2 id="sec6">맷플롯립 요약</h2>
 <div class="center"><div class="table-wrap"><table><tr><th><code>fig, ax = plt.subplots(m, n)</code></th><th>격자 형태의 그림판 만들기</th></tr><tr><td><code>ax.plot(x, y)</code></td><td>선 그래프</td></tr><tr><td><code>ax.scatter(x, y)</code></td><td>산점도</td></tr><tr><td><code>ax.quiver(x, y, u, v, ...)</code></td><td>화살표 (벡터)</td></tr><tr><td><code>ax.fill(x, y)</code></td><td>다각형 채우기</td></tr><tr><td><code>ax.imshow(A)</code></td><td>행렬을 이미지로</td></tr><tr><td><code>ax.contourf(X, Y, Z)</code></td><td>등고선 채우기</td></tr><tr><td><code>ax.set_aspect('equal')</code></td><td><strong>가로세로 비율 1:1 (필수)</strong></td></tr><tr><td><code>ax.set_xlim / set_ylim</code></td><td>축 범위 고정</td></tr><tr><td><code>ax.grid(True, alpha=0.3)</code></td><td>격자 표시</td></tr><tr><td><code>plt.tight_layout()</code></td><td>여백 자동 조정</td></tr><tr><td><code>plt.show()</code></td><td>화면에 출력</td></tr></table></div></div>
-<p><code>quiver</code>에는 반드시 <code>angles='xy', scale_units='xy', scale=1</code>을 함께 지정해야 화살표의 길이가 좌표와 일치한다. 이 책의 <code>draw_vector()</code>가 이 설정을 포함하고 있다.</p>
+<p><code>quiver</code>에는 반드시 <code>angles='xy', scale_units='xy', scale=1</code>을 함께 지정해야 화살표의 길이가 좌표와 일치한다. 이 책의 <code>draw_vector()</code>는 plotly로 그리므로 이 설정이 필요 없다.</p>
 <div class="pager-row"><a class="pager prev" href="apxb.html">&larr; 부록 B</a><a class="pager next" href="authors.html">저자 소개 &rarr;</a></div>
 </main>
 </div>

@@ -1,5 +1,5 @@
 # =====================================================================
-#  쓸모 있는 선형대수 with NumPy — 제9장 LAB
+#  인공지능 시대의 알짜 선형대수 — 제9장 LAB
 #  고유값과 고유벡터
 #
 #  이 파일은 원고에서 자동 생성되었습니다. 직접 고치지 마세요.
@@ -141,7 +141,7 @@ print('40년 후 실제              :', np.round(history[-1], 2))
 import numpy as np
 
 rng = np.random.default_rng(1)
-for k in range(5):
+for k in range(10):
     M = rng.normal(0, 1, (5, 5))
     S = (M + M.T) / 2
     w, V = np.linalg.eigh(S)
